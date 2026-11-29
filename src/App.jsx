@@ -12,6 +12,7 @@ import { useConversionHistory } from "./hooks/useConversionHistory";
 import ConversionChart from "./components/ConversionChart";
 import AnalyticsPanel from "./features/analytics/AnalyticsPanel";
 import IntelligenceCard from "./features/analytics/IntelligenceCard";
+import CurrencyRankings from "./features/rankings/CurrencyRankings";
 import { FEATURES } from "./config/features";
 import formatRate from "./services/rateFormatter";
 import {
@@ -443,6 +444,14 @@ function App() {
 						<AnalyticsPanel analytics={analytics} isLoading={isLoadingAnalytics} />
 					</ErrorBoundary>
 				</div>
+
+				{FEATURES.STRENGTH && (
+					<div className="mt-4">
+						<ErrorBoundary label="The currency rankings could not be displayed.">
+							<CurrencyRankings currencies={currencies} />
+						</ErrorBoundary>
+					</div>
+				)}
 				</div>
 
 				{/* Footer. The ExchangeRate-API attribution link is a licence
