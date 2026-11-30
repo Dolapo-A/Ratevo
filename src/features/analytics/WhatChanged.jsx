@@ -1,5 +1,12 @@
 import { FieldLabel, RegisterPill } from "./primitives";
 import { FEATURES } from "../../config/features";
+import {
+	changeComparisonSentence,
+	comparisonTitle,
+	paceVerdict,
+	spanPhrase,
+	windowPhrase,
+} from "../../services/plainLanguage";
 
 /**
  * "What changed?" — spec §10.
@@ -26,33 +33,6 @@ import { FEATURES } from "../../config/features";
  * rendering nothing and leaving the reader to wonder whether the comparison was
  * made and found unremarkable.
  */
-
-/** The figures that stop a delta being read in isolation. */
-function ContextLine({ analytics }) {
-	const rows = [
-		["Momentum", analytics.momentumLabel],
-		["Trend", analytics.trendLabel],
-		["Volatility", analytics.volatilityLabel],
-	].filter(([, value]) => value !== null && value !== undefined);
-
-	if (!rows.length) return null;
-
-	return (
-		<div className="mt-3">
-			<p className="mb-1.5 text-[11.5px] leading-relaxed text-slate-500">
-				Read alongside, so the figure above is not taken on its own:
-			</p>
-			<dl className="border-l-2 border-slate-200 pl-3">
-				{rows.map(([label, value]) => (
-					<div key={label} className="flex items-baseline gap-1.5">
-						<dt className="text-[12px] font-bold text-slate-700">{label}:</dt>
-						<dd className="text-[12px] text-slate-600">{value}</dd>
-					</div>
-				))}
-			</dl>
-		</div>
-	);
-}
 
 /**
  * Layer 2, reserved.
@@ -84,7 +64,7 @@ function InterpretationLayer({ analytics }) {
 		<div className="mt-4 rounded-xl border border-ai-line bg-ai-soft/60 p-3">
 			<div className="mb-1.5 flex items-center gap-2">
 				<FieldLabel>Why does it matter?</FieldLabel>
-				<RegisterPill kind="ai">Ratevo Intelligence</RegisterPill>
+				<RegisterPill kind="ai">AI summary</RegisterPill>
 			</div>
 			<p className="text-[12px] leading-relaxed text-slate-600">
 				Interpretation is not switched on. When it is, it will speak only about these
@@ -140,7 +120,7 @@ function fmtRate(value) {
  * state at any honest precision — and the row then shows the percentage alone
  * rather than a fabricated level.
  */
-function WindowBars({ now, prior, periodLabel, nowMove, priorMove }) {
+function WindowBars({ now, prior, days, nowMove, priorMove }) {
 	const maxAbs = Math.max(Math.abs(now), Math.abs(prior), 0.1);
 
 	const bar = (value, isNow, move) => {
@@ -166,13 +146,13 @@ function WindowBars({ now, prior, periodLabel, nowMove, priorMove }) {
 
 		return (
 			<div key={isNow ? "now" : "prior"} data-window={isNow ? "now" : "prior"}>
-				<div className="grid grid-cols-[72px_1fr_58px] items-center gap-3">
+				<div className="grid grid-cols-[96px_1fr_58px] items-center gap-3">
 					<span
-						className={`text-[11.5px] ${
+						className={`text-[11.5px] leading-tight ${
 							isNow ? "font-bold text-slate-700" : "text-slate-400"
 						}`}
 					>
-						{isNow ? `Last ${periodLabel}` : `Prior ${periodLabel}`}
+						{isNow ? windowPhrase(days).replace(/^./, (c) => c.toUpperCase()) : `The ${spanPhrase(days)} before`}
 					</span>
 					<span className="relative block h-5 overflow-hidden rounded-md bg-slate-50">
 						{/* The zero line, so direction is legible without reading the sign. */}
@@ -199,7 +179,7 @@ function WindowBars({ now, prior, periodLabel, nowMove, priorMove }) {
 				{levelText && (
 					<p
 						data-levels={isNow ? "now" : "prior"}
-						className="num mt-0.5 pl-[84px] text-right text-[11px] leading-tight tabular-nums text-slate-400"
+						className="num mt-0.5 pl-[108px] text-right text-[11px] leading-tight tabular-nums text-slate-400"
 					>
 						{levelText}
 					</p>
@@ -218,63 +198,72 @@ function WindowBars({ now, prior, periodLabel, nowMove, priorMove }) {
 
 export default function WhatChanged({ analytics }) {
 	const summary = analytics?.changeSummary;
-	const delta = analytics?.deltaPp;
+	const days = analytics?.range?.days ?? analytics?.period;
+	const base = analytics?.base;
+	const quote = analytics?.quote;
 
-	// The engine only composes a sentence when both windows were measured.
+	// The engine only composes a comparison when both windows were measured.
 	if (!summary) {
 		return (
 			<div>
-				<FieldLabel className="mb-2">What changed</FieldLabel>
+				<FieldLabel className="mb-2">{comparisonTitle(days)}</FieldLabel>
 				<div className="rounded-xl border border-possible-line bg-possible-soft px-3 py-2.5">
-					<p className="text-[12px] font-bold text-possible">
-						Not enough history to compare windows
-					</p>
+					<p className="text-[12px] font-bold text-possible">Not enough history to compare yet</p>
 					<p className="mt-0.5 text-[11.5px] leading-relaxed text-possible/90">
-						This comparison needs three full {analytics?.periodLabel} windows. Ratevo has{" "}
-						{analytics?.coverage?.available ?? 0} observations so far, so it is not shown
-						rather than estimated.
+						To compare the {windowPhrase(days)} with the {spanPhrase(days)} before, we need more days
+						of rates. This will appear automatically once we have them.
 					</p>
 				</div>
 			</div>
 		);
 	}
 
-	const up = delta > 0;
+	const verdict = paceVerdict({
+		changePct: analytics.changePct,
+		priorPeriod: analytics.priorPeriod,
+		dailyVolPct: analytics.dailyVolPct,
+		days,
+	});
+	const sentence = changeComparisonSentence({
+		changePct: analytics.changePct,
+		priorPeriod: analytics.priorPeriod,
+		verdict,
+		base,
+		quote,
+		days,
+	});
 
 	return (
 		<div>
-			<div className="mb-2.5 flex items-baseline gap-2">
-				<FieldLabel>What changed</FieldLabel>
-				<span className="text-[11px] text-slate-400">
-					this window against the one before it
-				</span>
-			</div>
+			<FieldLabel className="mb-2.5">{comparisonTitle(days)}</FieldLabel>
 
 			{/* ---- Layer 1: measured ---- */}
-			<p
-				className={`num text-[17px] font-bold leading-tight tabular-nums ${
-					up ? "text-direction-up" : "text-direction-down"
-				}`}
-			>
-				{up ? "+" : "−"}
-				{Math.abs(delta).toFixed(1)} percentage points
-			</p>
+			{verdict && (
+				<p
+					className={`text-[15px] font-semibold leading-tight ${
+						analytics.changePct >= 0 ? "text-direction-up" : "text-direction-down"
+					}`}
+					data-verdict={verdict.key}
+				>
+					{base ? `${base} ${verdict.headline.charAt(0).toLowerCase()}${verdict.headline.slice(1)}` : verdict.headline}
+				</p>
+			)}
 
 			<div className="mt-3">
 				<WindowBars
 					now={analytics.changePct}
 					prior={analytics.priorPeriod}
-					periodLabel={analytics.periodLabel}
+					days={days}
 					nowMove={analytics.move}
 					priorMove={analytics.priorMove}
 				/>
 			</div>
 
-			<blockquote className="mt-3 border-l-2 border-slate-200 pl-3 text-[12.5px] leading-relaxed text-slate-600">
-				{summary.text}
-			</blockquote>
-
-			<ContextLine analytics={analytics} />
+			{sentence && (
+				<p className="mt-3 border-l-2 border-slate-200 pl-3 text-[12.5px] leading-relaxed text-slate-600" data-summary>
+					{sentence}
+				</p>
+			)}
 
 			{/* ---- Layer 2: interpreted, flagged off ---- */}
 			<InterpretationLayer analytics={analytics} />

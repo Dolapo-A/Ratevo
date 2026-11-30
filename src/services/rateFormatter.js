@@ -17,7 +17,8 @@ function formatRate(rate) {
 	if (abs < 0.0001) return rate.toFixed(8);
 	if (abs < 0.01) return rate.toFixed(6);
 	if (abs < 1) return rate.toFixed(3);
-	return rate.toFixed(2);
+	// Grouped, so the converter and chart print 1,363.10 like the rate card does.
+	return rate.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 export default formatRate;

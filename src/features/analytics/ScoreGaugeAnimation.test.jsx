@@ -20,6 +20,7 @@ const ARC_LENGTH = Math.PI * 40;
 function analytics(score, positionPct) {
 	return {
 		period: 30,
+		currentRate: 1330,
 		range: {
 			requested: 30,
 			days: 30,
@@ -29,8 +30,8 @@ function analytics(score, positionPct) {
 			positionPct,
 			label: "Mid-range",
 		},
-		trend: "positive",
-		trendLabel: "Positive",
+		trend: "upward",
+		trendLabel: "Upward",
 		persistence: 0.4,
 		volatility: "low",
 		volatilityLabel: "Low",
@@ -95,8 +96,9 @@ function arcFill() {
 	return Number(gauge.querySelectorAll("path")[1].getAttribute("stroke-dashoffset"));
 }
 
-function barWidth() {
-	return document.querySelector(".bg-measured").style.width;
+/** Where today's marker sits on the range track. */
+function markerAt() {
+	return document.querySelector("[data-today-marker]").style.left;
 }
 
 describe("the score gauge and range bar animate in", () => {
@@ -154,12 +156,12 @@ describe("the score gauge and range bar animate in", () => {
 		expect(arcFill()).toBeCloseTo(ARC_LENGTH * (1 - 0.63), 5);
 	});
 
-	test("the range bar grows from nothing to where the rate sits", () => {
+	test("today's marker slides from the low end to where the rate sits", () => {
 		render(<IntelligenceCard analytics={analytics(63, 65)} {...props} />);
 
-		expect(barWidth()).toBe("0%");
+		expect(markerAt()).toBe("0%");
 		run();
-		expect(barWidth()).toBe("65%");
+		expect(markerAt()).toBe("65%");
 	});
 
 	test("a score of zero leaves the arc empty", () => {
@@ -179,7 +181,7 @@ describe("the score gauge and range bar animate in", () => {
 
 		const gauge = screen.getByLabelText(/Ratevo score/);
 		expect(gauge.querySelectorAll("path")[1].style.transition).toContain("stroke-dashoffset");
-		expect(document.querySelector(".bg-measured").style.transition).toContain("width");
+		expect(document.querySelector("[data-today-marker]").style.transition).toContain("left");
 	});
 
 	test("changing the score animates to the new value instead of snapping", () => {
@@ -222,7 +224,7 @@ describe("under reduced motion", () => {
 		// No count-up, no sweep, no growth — the reader asked for stillness, and a
 		// number that arrives by counting is motion.
 		expect(scoreNow()).toBe(63);
-		expect(barWidth()).toBe("65%");
+		expect(markerAt()).toBe("65%");
 		expect(arcFill()).toBeCloseTo(ARC_LENGTH * (1 - 0.63), 5);
 	});
 
@@ -231,6 +233,6 @@ describe("under reduced motion", () => {
 
 		const gauge = screen.getByLabelText(/Ratevo score/);
 		expect(gauge.querySelectorAll("path")[1].style.transition).toBe("");
-		expect(document.querySelector(".bg-measured").style.transition).toBe("");
+		expect(document.querySelector("[data-today-marker]").style.transition).toBe("");
 	});
 });

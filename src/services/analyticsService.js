@@ -46,3 +46,22 @@ export async function fetchAnalytics(base, quote, period = 30) {
 }
 
 export { fetchCurrencies, fetchQuote };
+
+/**
+ * Every supported currency, ranked by how it moved against `base` over
+ * `period` days. Served by /api/strength.
+ */
+export async function fetchStrength(base = "USD", period = 30) {
+	const response = await fetch(
+		`${API_BASE_URL}/api/strength?base=${encodeURIComponent(base)}&period=${encodeURIComponent(period)}`
+	);
+
+	if (!response.ok) {
+		const body = await response.json().catch(() => ({}));
+		const error = new Error(body.error || "Unable to load currency rankings");
+		if (response.status === 503) error.code = "HISTORY_UNAVAILABLE";
+		throw error;
+	}
+
+	return response.json();
+}
