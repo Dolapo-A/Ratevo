@@ -26,6 +26,7 @@ import {
 } from "./services/amountFormat";
 import { DEFAULT_PERIOD, getPeriod } from "./config/periods";
 import { useAnalytics } from "./hooks/useAnalytics";
+import { pickTargetCurrency, selectCurrency } from "./services/currencyPair";
 import { anomaliesInView } from "./services/plainLanguage";
 import ErrorBoundary from "./components/ErrorBoundary";
 import {
@@ -35,13 +36,6 @@ import {
 	IntelligenceCardSkeleton,
 	LoadingRegion,
 } from "./components/Skeleton";
-
-/**
- * Where to point when the visitor's own currency cannot be used — either it is
- * unsupported, or it is already the base currency on screen. Ordered so the most
- * widely traded pair comes first.
- */
-const DEFAULT_TARGET_CURRENCIES = ["EUR", "GBP", "JPY", "CAD", "AUD"];
 
 function App() {
 	const {
@@ -137,24 +131,18 @@ function App() {
 		// is only usable if we support it and it is not the base already on
 		// screen — otherwise a visitor in the US, or anyone whose location could
 		// not be resolved, was left looking at USD → USD.
-		const detected = locationData?.currency;
-		const isDetectedUsable =
-			detected && currencies[detected] && detected !== fromCurrency;
+		const { currency, unsupportedDetected } = pickTargetCurrency({
+			detected: locationData?.currency,
+			currencies,
+			fromCurrency,
+		});
+		setToCurrency(currency);
 
-		if (isDetectedUsable) {
-			setToCurrency(detected);
-		} else {
-			const fallback =
-				DEFAULT_TARGET_CURRENCIES.find((c) => currencies[c] && c !== fromCurrency) ||
-				"EUR";
-			setToCurrency(fallback);
-
-			if (detected && !currencies[detected]) {
-				console.warn(`Detected currency ${detected} is not supported`);
-				toast.error(
-					`We don't have rates for ${detected} yet, so we're showing ${fallback}. You can pick another currency any time.`
-				);
-			}
+		if (unsupportedDetected) {
+			console.warn(`Detected currency ${unsupportedDetected} is not supported`);
+			toast.error(
+				`We don't have rates for ${unsupportedDetected} yet, so we're showing ${currency}. You can pick another currency any time.`
+			);
 		}
 
 		setHasSetInitialCurrency(true);
@@ -176,7 +164,18 @@ function App() {
 		isLoadingQuote || isLoadingCurrencies || isLoadingLocation;
 	const quoteAsOf = quote?.base?.asOf ?? null;
 
-	// Add this function to handle swapping
+	// Picking the currency already on the other side swaps the pair rather than
+	// leaving both pickers on the same currency, which has no rate to show.
+	const handleSelectCurrency = (side) => (picked) => {
+		const next = selectCurrency(
+			{ from: fromCurrency, to: toCurrency },
+			side,
+			picked
+		);
+		setFromCurrency(next.from);
+		setToCurrency(next.to);
+	};
+
 	const handleSwapCurrencies = () => {
 		if (!toCurrency) return;
 		setFromCurrency(toCurrency);
@@ -416,7 +415,7 @@ function App() {
 							<CurrencyModal
 								isOpen={isFromModalOpen}
 								onClose={() => setIsFromModalOpen(false)}
-								onSelect={setFromCurrency}
+								onSelect={handleSelectCurrency("from")}
 								currencies={currencies}
 								selectedCurrency={fromCurrency}
 								returnFocusTo={fromTriggerRef}
@@ -425,7 +424,7 @@ function App() {
 							<CurrencyModal
 								isOpen={isToModalOpen}
 								onClose={() => setIsToModalOpen(false)}
-								onSelect={setToCurrency}
+								onSelect={handleSelectCurrency("to")}
 								currencies={currencies}
 								selectedCurrency={toCurrency}
 								returnFocusTo={toTriggerRef}
