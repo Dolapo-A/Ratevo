@@ -1,8 +1,8 @@
 import { Analytics } from "@vercel/analytics/react";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useFetchCurrencies } from "./hooks/useFetchCurrencies";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { ChevronDownIcon, ArrowsUpDownIcon, Bars3Icon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon, ArrowsUpDownIcon } from "@heroicons/react/24/outline";
 import CurrencyFlag from "./components/CurrencyFlag";
 import CurrencyModal from "./components/CurrencyModal";
 import { Toaster, toast } from "react-hot-toast";
@@ -13,7 +13,7 @@ import ConversionChart from "./components/ConversionChart";
 import AnalyticsPanel from "./features/analytics/AnalyticsPanel";
 import IntelligenceCard from "./features/analytics/IntelligenceCard";
 import CurrencyRankings from "./features/rankings/CurrencyRankings";
-import SidePanel from "./components/SidePanel";
+import PillNav from "./components/PillNav";
 import { ROUTES, useHashRoute } from "./hooks/useHashRoute";
 import { FEATURES } from "./config/features";
 import formatRate from "./services/rateFormatter";
@@ -66,9 +66,6 @@ function App() {
 	const toTriggerRef = useRef(null);
 	const [hasSetInitialCurrency, setHasSetInitialCurrency] = useState(false);
 	const route = useHashRoute();
-	const [isMenuOpen, setIsMenuOpen] = useState(false);
-	const menuButtonRef = useRef(null);
-	const closeMenu = useCallback(() => setIsMenuOpen(false), []);
 	const pages = [
 		{ route: ROUTES.home, label: "Converter" },
 		...(FEATURES.STRENGTH ? [{ route: ROUTES.rankings, label: "Currency rankings" }] : []),
@@ -226,32 +223,10 @@ function App() {
 					</div>
 				) : null}
 
-				<nav className="relative w-full bg-white border-b border-gray-200 mb-4">
-					<button
-						ref={menuButtonRef}
-						type="button"
-						onClick={() => setIsMenuOpen(true)}
-						aria-label="Open menu"
-						aria-expanded={isMenuOpen}
-						aria-controls="side-panel"
-						className="pressable-soft absolute left-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-gray-600 hover:bg-gray-100"
-					>
-						<Bars3Icon className="h-6 w-6" />
-					</button>
-					<div className="max-w-lg mx-auto py-4">
-						<a href="#" aria-label="Ratevo converter">
-							<img src="/logo.svg" alt="Ratevo" className="h-8 mx-auto" />
-						</a>
-					</div>
-				</nav>
-
-				<SidePanel
-					open={isMenuOpen}
-					onClose={closeMenu}
-					route={onRankings ? ROUTES.rankings : ROUTES.home}
-					pages={pages}
-					returnFocusTo={menuButtonRef}
-				/>
+				{/* A floating pill rather than a full-width bar: it holds the logo and
+				    one segment per page, stays reachable while scrolling, and scrolls
+				    sideways on a phone once more pages are added. */}
+				<PillNav pages={pages} route={onRankings ? ROUTES.rankings : ROUTES.home} />
 
 				{onRankings ? (
 					<main className="w-full max-w-screen-xl m-auto mt-4">
