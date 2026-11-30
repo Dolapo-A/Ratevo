@@ -1,3 +1,5 @@
+import { useId, useState } from "react";
+
 
 /**
  * Shared primitives for the analytics surfaces.
@@ -96,7 +98,7 @@ export function MeasuredRow({ label, value, unavailableReason, valueClassName = 
 }
 
 /** The card every analytics surface sits in. */
-export function AnalyticsCard({ title, note, pill = "measured", children, className = "", action }) {
+export function AnalyticsCard({ title, note, pill = null, children, className = "", action }) {
 	return (
 		<section className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-card ${className}`}>
 			{(title || action) && (
@@ -113,5 +115,40 @@ export function AnalyticsCard({ title, note, pill = "measured", children, classN
 			)}
 			{children}
 		</section>
+	);
+}
+
+/**
+ * A tap-friendly definition: an ⓘ button that opens one or two sentences.
+ *
+ * Hover-only `title` tooltips do not exist on phones, which is where most
+ * currency checks happen, so every definition a reader needs sits behind a real
+ * button that works with a tap, a click or the keyboard.
+ */
+export function InfoTip({ label, children, className = "" }) {
+	const [open, setOpen] = useState(false);
+	const id = useId();
+	return (
+		<span className={`inline ${className}`}>
+			<button
+				type="button"
+				aria-expanded={open}
+				aria-controls={id}
+				aria-label={open ? `Hide: what is ${label}?` : `What is ${label}?`}
+				onClick={() => setOpen((v) => !v)}
+				className="pressable-soft ml-1 inline-grid h-4 w-4 place-items-center rounded-full border border-slate-300 align-[-3px] text-[10px] font-bold normal-case leading-none tracking-normal text-slate-400 hover:border-slate-400 hover:text-slate-600"
+			>
+				i
+			</button>
+			{open && (
+				<span
+					id={id}
+					role="note"
+					className="mt-1.5 block rounded-lg bg-slate-50 px-2.5 py-2 text-[12px] font-normal normal-case leading-snug tracking-normal text-slate-500"
+				>
+					{children}
+				</span>
+			)}
+		</span>
 	);
 }

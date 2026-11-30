@@ -1,0 +1,99 @@
+import { describe, test, expect } from "vitest";
+import {
+	anomaliesInView,
+	chipLabel,
+	moveSentence,
+	paceVerdict,
+	rangePositionPhrase,
+	scoreBandName,
+	summarySentence,
+	trendHeadline,
+	typicalDayMove,
+	unusualDaySentence,
+	volatilityName,
+	windowPhrase,
+} from "./plainLanguage";
+
+describe("plain-language wording", () => {
+	test("every direction names the currency that moved", () => {
+		expect(trendHeadline("upward", "USD", "NGN")).toBe("USD rising against NGN");
+		expect(trendHeadline("strong_downward", "EUR", "GBP")).toBe("EUR falling sharply against GBP");
+		expect(trendHeadline("neutral", "USD", "NGN")).toBe("No clear direction");
+		expect(trendHeadline(null, "USD", "NGN")).toBeNull();
+	});
+
+	test("range position uses the engine's cut points, in words", () => {
+		expect(rangePositionPhrase(0.9, 30)).toBe("Near its 30-day high");
+		expect(rangePositionPhrase(0.7, 30)).toBe("Higher than most of the last 30 days");
+		expect(rangePositionPhrase(0.5, 365)).toBe("About in the middle of its 1-year range");
+		expect(rangePositionPhrase(0.2, 7)).toBe("Lower than most of the last 7 days");
+		expect(rangePositionPhrase(0.05, 180)).toBe("Near its 6-month low");
+		expect(rangePositionPhrase(null, 30)).toBeNull();
+	});
+
+	test("volatility becomes a typical day's move in money", () => {
+		expect(volatilityName("very_high")).toBe("Very large swings");
+		expect(typicalDayMove(0.578, 1363.1, "USD", "NGN")).toBe(
+			"On a typical day the rate moves about 0.6%, roughly 8 NGN per USD."
+		);
+		// A small rate keeps its decimals instead of rounding to zero.
+		expect(typicalDayMove(0.3, 0.92, "USD", "EUR")).toBe(
+			"On a typical day the rate moves about 0.3%, roughly 0.0028 EUR per USD."
+		);
+		expect(typicalDayMove(null, 1363.1, "USD", "NGN")).toBeNull();
+	});
+
+	test("a move is said as how much more or less one unit buys", () => {
+		expect(moveSentence({ abs: 16.88 }, 1.25, "USD", "NGN", 30)).toBe(
+			"1 USD now buys 16.88 more NGN than 30 days ago (+1.3%)."
+		);
+		expect(moveSentence(null, -0.4, "USD", "EUR", 1)).toBe("1 USD buys less EUR than yesterday (−0.4%).");
+		expect(moveSentence(null, null, "USD", "EUR", 30)).toBeNull();
+	});
+
+	test("the summary combines position, direction and swings", () => {
+		expect(
+			summarySentence(
+				{ range: { days: 7, position: 0.9 }, trend: "strong_downward", volatility: "high" },
+				"GBP",
+				"JPY"
+			)
+		).toBe(
+			"Today's rate is close to its highest point of the last 7 days. GBP has been losing ground fast to JPY, with large day-to-day swings."
+		);
+		expect(summarySentence({ range: null, trend: null, volatility: null }, "A", "B")).toBeNull();
+	});
+
+	test("a tiny difference between windows is not announced as a change of pace", () => {
+		expect(paceVerdict({ changePct: 1.25, priorPeriod: 1.43, dailyVolPct: 0.578, days: 30 }).key).toBe("same");
+		expect(paceVerdict({ changePct: 4, priorPeriod: 1, dailyVolPct: 0.2, days: 30 }).key).toBe("faster");
+		expect(paceVerdict({ changePct: 0.5, priorPeriod: 3, dailyVolPct: 0.2, days: 30 }).key).toBe("slower");
+		expect(paceVerdict({ changePct: -1, priorPeriod: 2, dailyVolPct: 0.2, days: 30 }).key).toBe("turned_down");
+		expect(paceVerdict({ changePct: null, priorPeriod: 2 })).toBeNull();
+	});
+
+	test("unusual days are scaled against a normal day and limited to the period on screen", () => {
+		expect(unusualDaySentence({ date: "2026-11-20", pct: 1.76, z: 5.31 }, "USD", "NGN")).toMatch(
+			/^20 Nov.*: USD rose 1\.76% against NGN in a single day, about 5 times a normal day's move\.$/
+		);
+		expect(unusualDaySentence({ date: "2026-11-20", pct: -2.1, z: -3.2 }, "USD", "NGN")).toMatch(/USD fell 2\.10%/);
+
+		const analytics = {
+			measured: { fromDate: "2026-10-30" },
+			anomalies: [
+				{ date: "2026-10-26", pct: 1.92 },
+				{ date: "2026-11-20", pct: 1.76 },
+			],
+		};
+		expect(anomaliesInView(analytics).map((a) => a.date)).toEqual(["2026-11-20"]);
+	});
+
+	test("labels for windows, chips and score bands", () => {
+		expect(windowPhrase(30)).toBe("last 30 days");
+		expect(windowPhrase(1)).toBe("since yesterday");
+		expect(chipLabel("24H")).toBe("1D");
+		expect(chipLabel("30D")).toBe("30D");
+		expect(scoreBandName("balanced")).toBe("Steady");
+		expect(scoreBandName("weak")).toBe("Falling");
+	});
+});

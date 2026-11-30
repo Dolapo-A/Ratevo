@@ -15,8 +15,11 @@ import WhatChanged from "./WhatChanged";
 
 function analyticsWith(overrides = {}) {
 	return {
+		base: "USD",
+		quote: "NGN",
 		period: 30,
 		periodLabel: "30D",
+		dailyVolPct: 0.2,
 		changePct: 0.11,
 		priorPeriod: -2.61,
 		deltaPp: 2.72,
@@ -37,23 +40,40 @@ function analyticsWith(overrides = {}) {
 }
 
 describe("WhatChanged", () => {
-	test("leads with the difference in percentage points", () => {
+	test("leads with a verdict that names the currency, not percentage points", () => {
 		render(<WhatChanged analytics={analyticsWith()} />);
-		expect(screen.getByText("+2.7 percentage points")).toBeInTheDocument();
+		expect(screen.getByText("This month vs the month before")).toBeInTheDocument();
+		expect(screen.getByText("USD rising again after a fall")).toBeInTheDocument();
+		expect(screen.queryByText(/percentage points/)).not.toBeInTheDocument();
+	});
+
+	test("a difference too small to mean anything reads as the same pace", () => {
+		// +1.3% against +1.4% used to be announced as "weaker".
+		render(
+			<WhatChanged
+				analytics={analyticsWith({ changePct: 1.25, priorPeriod: 1.43, deltaPp: -0.18, dailyVolPct: 0.578 })}
+			/>
+		);
+		expect(screen.getByText("USD rising at about the same pace")).toBeInTheDocument();
+		expect(screen.getByText(/That's about the same as the 30 days before, when it gained 1\.4%\./)).toBeInTheDocument();
 	});
 
 	test("shows both windows as bars, labelled and signed", () => {
 		render(<WhatChanged analytics={analyticsWith()} />);
 
-		expect(screen.getByText("Last 30D")).toBeInTheDocument();
-		expect(screen.getByText("Prior 30D")).toBeInTheDocument();
+		expect(screen.getByText("Last 30 days")).toBeInTheDocument();
+		expect(screen.getByText("The 30 days before")).toBeInTheDocument();
 		expect(screen.getByText("+0.1%")).toBeInTheDocument();
 		expect(screen.getByText("−2.6%")).toBeInTheDocument();
 	});
 
-	test("renders the engine's sentence rather than composing one here", () => {
+	test("explains the comparison in one sentence that names both currencies", () => {
 		render(<WhatChanged analytics={analyticsWith()} />);
-		expect(screen.getByText(/The pair gained 0\.1%/)).toBeInTheDocument();
+		expect(
+			screen.getByText(
+				"USD gained 0.1% against NGN in the last 30 days. In the 30 days before it went the other way: it lost 2.6%."
+			)
+		).toBeInTheDocument();
 	});
 
 	/* ------------------------------------------------------------------ *
@@ -182,15 +202,6 @@ describe("WhatChanged", () => {
 		expect(screen.getByText("8.00 → 9.00 (+1.00)")).toBeInTheDocument();
 	});
 
-	test("the context line names momentum, trend and volatility", () => {
-		// This is what stops the delta being read on its own.
-		render(<WhatChanged analytics={analyticsWith()} />);
-		expect(screen.getByText("Momentum:")).toBeInTheDocument();
-		expect(screen.getByText("Trend:")).toBeInTheDocument();
-		expect(screen.getByText("Volatility:")).toBeInTheDocument();
-		expect(screen.getByText("Moderate")).toBeInTheDocument();
-	});
-
 	test("a negative delta is shown as a loss, never as a minus-signed gain", () => {
 		render(
 			<WhatChanged
@@ -202,8 +213,9 @@ describe("WhatChanged", () => {
 				})}
 			/>
 		);
-		expect(screen.getByText("−2.0 percentage points")).toBeInTheDocument();
-		expect(screen.getByText("Last 30D")).toBeInTheDocument();
+		expect(screen.getByText("USD falling faster than before")).toBeInTheDocument();
+		expect(screen.getByText("−2.8%")).toBeInTheDocument();
+		expect(screen.getByText(/USD lost 2\.8% against NGN/)).toBeInTheDocument();
 	});
 
 	test("an unmeasured comparison renders no figures at all", () => {
@@ -214,23 +226,23 @@ describe("WhatChanged", () => {
 			/>
 		);
 
-		expect(screen.getByText(/Not enough history to compare windows/)).toBeInTheDocument();
+		expect(screen.getByText(/Not enough history to compare yet/)).toBeInTheDocument();
 		expect(screen.queryByText(/percentage points/)).not.toBeInTheDocument();
-		expect(screen.queryByText("Last 30D")).not.toBeInTheDocument();
+		expect(screen.queryByText("Last 30 days")).not.toBeInTheDocument();
 		expect(container.textContent).not.toMatch(/[-+]\d+\.\d%/);
 	});
 
-	test("the withheld state states how many windows the comparison needs", () => {
-		// Saying "two" when it needs three leaves a reader unable to work out why.
+	test("the withheld state says what it is waiting for", () => {
 		render(<WhatChanged analytics={analyticsWith({ changeSummary: null })} />);
-		expect(screen.getByText(/three full 30D windows/)).toBeInTheDocument();
-		expect(screen.getByText(/359 observations/)).toBeInTheDocument();
+		expect(
+			screen.getByText(/To compare the last 30 days with the 30 days before, we need more days of rates/)
+		).toBeInTheDocument();
 	});
 
 	test("Layer 2 is invisible while its flag is off", () => {
 		render(<WhatChanged analytics={analyticsWith()} />);
 		expect(screen.queryByText("Why does it matter?")).not.toBeInTheDocument();
-		expect(screen.queryByText("Ratevo Intelligence")).not.toBeInTheDocument();
+		expect(screen.queryByText("AI summary")).not.toBeInTheDocument();
 	});
 
 	test("no causal language appears anywhere in the card", () => {
@@ -240,14 +252,5 @@ describe("WhatChanged", () => {
 		expect(container.textContent).not.toMatch(
 			/because|due to|driven by|caused|thanks to|as a result/i
 		);
-	});
-
-	test("context rows with no value are omitted rather than shown blank", () => {
-		render(
-			<WhatChanged analytics={analyticsWith({ momentumLabel: null, volatilityLabel: null })} />
-		);
-		expect(screen.queryByText("Momentum:")).not.toBeInTheDocument();
-		expect(screen.queryByText("Volatility:")).not.toBeInTheDocument();
-		expect(screen.getByText("Trend:")).toBeInTheDocument();
 	});
 });

@@ -35,7 +35,7 @@ export const PHASE_2_PLUS = {
 	WHAT_CHANGED: true, // needs two full windows of history, so it self-hides until then
 	INSIGHT_PANEL: false, // the measured | interpretation split
 	SCORE_METHOD: true, // the "how this is calculated" disclosure
-	STRENGTH: false, // basket-relative index, needs a multi-currency endpoint
+	STRENGTH: true, // currency rankings table, served by /api/strength
 	COMPARE: false, // side-by-side pair intelligence
 	HISTORICAL_VALUE: false, // what a conversion was worth on a past date
 };
