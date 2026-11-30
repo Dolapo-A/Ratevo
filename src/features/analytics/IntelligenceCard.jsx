@@ -50,16 +50,16 @@ function Measure({ label, info, value, detail, unavailable, children }) {
 			</FieldLabel>
 			{missing ? (
 				<>
-					<p className="mt-1.5 text-[18px] font-bold leading-tight text-slate-300">—</p>
-					<p className="mt-1.5 text-[13px] leading-snug text-slate-500">
+					<p className="mt-1.5 text-[19px] font-bold leading-tight text-slate-300">—</p>
+					<p className="mt-1.5 text-[12px] leading-snug text-slate-400">
 						{unavailable || notReadyYet()}
 					</p>
 				</>
 			) : (
 				<>
-					<p className="mt-1.5 text-[17px] font-bold leading-snug text-slate-900">{value}</p>
+					<p className="mt-1.5 text-[15px] font-semibold leading-snug text-slate-900">{value}</p>
 					{detail && (
-						<p className="mt-1.5 text-[13px] leading-snug text-slate-600">{detail}</p>
+						<p className="mt-1.5 text-[12px] leading-snug text-slate-500">{detail}</p>
 					)}
 					{children}
 				</>
@@ -81,9 +81,17 @@ function RangeTrack({ positionPct, rate, revealed, reducedMotion }) {
 	const labelShift = at < 15 ? "translate-x-0" : at > 85 ? "-translate-x-full" : "-translate-x-1/2";
 
 	return (
-		<span className="relative mt-8 block h-1.5 w-full rounded-full bg-slate-200" data-range-track>
+		<span className="relative mt-7 block h-1 w-full rounded-full bg-slate-100" data-range-track>
 			<span
-				className={`absolute bottom-3 whitespace-nowrap text-[12px] font-bold text-measured ${labelShift}`}
+				aria-hidden="true"
+				className="absolute left-0 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-slate-400 ring-2 ring-white"
+			/>
+			<span
+				aria-hidden="true"
+				className="absolute right-0 top-1/2 h-2 w-2 -translate-y-1/2 translate-x-1/2 rounded-full bg-measured-deep ring-2 ring-white"
+			/>
+			<span
+				className={`absolute bottom-2.5 whitespace-nowrap text-[11px] font-semibold text-measured ${labelShift}`}
 				style={{ left: `${at}%` }}
 			>
 				Today {fmtRate(rate)}
@@ -91,7 +99,7 @@ function RangeTrack({ positionPct, rate, revealed, reducedMotion }) {
 			<span
 				aria-hidden="true"
 				data-today-marker
-				className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-measured shadow"
+				className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-measured shadow"
 				style={{
 					left: `${revealed || reducedMotion ? at : 0}%`,
 					transition: reducedMotion ? undefined : "left 800ms cubic-bezier(0.22, 1, 0.36, 1)",
@@ -244,15 +252,15 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 			{/* ---- today's rate, and what it means in one sentence ---- */}
 			<div className="px-5 pb-4 pt-5">
 				{pairKnown ? (
-					<p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-slate-500">
-						<span className="inline-flex items-center gap-1 font-semibold text-slate-700">
+					<p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] text-slate-400">
+						<span className="inline-flex items-center gap-1 font-semibold text-slate-600">
 							<CurrencyFlag code={base} />
 							{base}
 						</span>
-						<span aria-hidden="true" className="text-slate-400">
+						<span aria-hidden="true" className="text-slate-300">
 							→
 						</span>
-						<span className="inline-flex items-center gap-1 font-semibold text-slate-700">
+						<span className="inline-flex items-center gap-1 font-semibold text-slate-600">
 							<CurrencyFlag code={quote} />
 							{quote}
 						</span>
@@ -273,13 +281,13 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 					</p>
 				) : null}
 				<p
-					className="num mt-1.5 text-[26px] font-extrabold leading-tight tracking-tight tabular-nums text-slate-900 sm:text-[30px]"
+					className="num mt-1 text-[19px] font-bold leading-tight tabular-nums text-slate-900"
 					data-rate-line
 				>
 					{rateLine ?? "Choose two currencies to see their rate"}
 				</p>
 				{summary && (
-					<p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-700" data-summary>
+					<p className="mt-1.5 max-w-3xl text-[13px] leading-relaxed text-slate-500" data-summary>
 						{summary}
 					</p>
 				)}
@@ -287,7 +295,7 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 					type="button"
 					onClick={() => setShowDetails((v) => !v)}
 					aria-expanded={showDetails}
-					className="pressable mt-3 rounded-lg px-0 py-1 text-[14px] font-semibold text-measured sm:hidden"
+					className="pressable mt-2 rounded-lg px-0 py-1 text-[13px] font-semibold text-measured sm:hidden"
 				>
 					{showDetails ? "Hide the details" : "See the details"}
 				</button>
@@ -322,7 +330,7 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 							trendHead ? (
 								<>
 									{arrow && (
-										<span aria-hidden="true" className="mr-1 text-measured">
+										<span aria-hidden="true" className="mr-1">
 											{arrow}
 										</span>
 									)}
@@ -353,25 +361,25 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 						{scoreMissing ? (
 							<div className="min-w-0">
 								<div className="flex items-center gap-2">
-									<span className="text-[14px] font-bold text-slate-500">Ratevo score</span>
+									<span className="text-[13px] font-bold text-slate-400">Ratevo score</span>
 									<RegisterPill kind="possible">Not ready yet</RegisterPill>
 								</div>
-								<p className="mt-1 text-[13px] leading-snug text-slate-600">{SCORE_NOT_READY}</p>
+								<p className="mt-1 text-[12px] leading-snug text-possible">{SCORE_NOT_READY}</p>
 							</div>
 						) : (
 							<>
 								<ScoreGauge score={score} band={bandName} />
 								<div className="min-w-0 flex-1 basis-[14rem]">
-									<p className="text-[15px] font-bold text-slate-900">
-										Ratevo score <span className="font-semibold text-slate-500">{score} / 100</span>
+									<p className="text-[13px] font-bold text-slate-900">
+										Ratevo score <span className="font-medium text-slate-400">{score} / 100</span>
 										<span className="text-slate-400"> · </span>
 										<span className="text-measured">{bandName}</span>
 									</p>
-									<p className="mt-1 max-w-2xl text-[13px] leading-snug text-slate-600">
+									<p className="mt-1 max-w-2xl text-[12px] leading-snug text-slate-500">
 										{pairKnown ? scoreDefinition(base, quote, days) : null}
 									</p>
 									{windowNote && (
-										<p className="mt-1 text-[12.5px] leading-snug text-slate-500">{windowNote}</p>
+										<p className="mt-1 text-[11px] leading-snug text-slate-400">{windowNote}</p>
 									)}
 								</div>
 							</>
@@ -382,7 +390,7 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 								type="button"
 								onClick={() => setShowBreakdown((v) => !v)}
 								aria-expanded={showBreakdown}
-								className="pressable ml-auto flex w-full shrink-0 items-center justify-end gap-1 self-start rounded-lg px-2 py-1.5 text-[14px] font-semibold text-measured hover:bg-measured-soft active:bg-measured-line sm:w-auto sm:justify-start"
+								className="pressable ml-auto flex w-full shrink-0 items-center justify-end gap-1 self-start rounded-lg px-2 py-1.5 text-[13px] font-semibold text-measured hover:bg-measured-soft active:bg-measured-line sm:w-auto sm:justify-start"
 							>
 								{showBreakdown ? "Hide" : "What makes up this score"}
 								<span aria-hidden="true" className="text-[15px] leading-none">
@@ -400,26 +408,28 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 									return (
 										<li key={c.key} className="py-2.5" data-factor={c.key}>
 											<div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_28px] items-center gap-3">
-												<span className="min-w-0 text-[13.5px] font-semibold text-slate-800">
+												<span className="min-w-0 text-[11.5px] font-semibold text-slate-500">
 													{f.name}
 													{f.big && (
-														<span className="ml-1.5 text-[12px] font-medium text-slate-500">
+														<span className="ml-1.5 text-[10px] font-bold text-slate-300">
 															big factor
 														</span>
 													)}
 												</span>
 												<span className="block h-1.5 overflow-hidden rounded-full bg-slate-100">
 													<span
-														className="block h-full rounded-full bg-measured"
+														className={`block h-full rounded-full ${
+															c.key === "stability" && c.value < 50 ? "bg-possible" : "bg-measured"
+														}`}
 														style={{ width: `${c.value}%` }}
 													/>
 												</span>
-												<span className="num text-right text-[13px] font-bold tabular-nums text-slate-900">
+												<span className="num text-right text-[12px] font-bold tabular-nums text-slate-900">
 													{c.value}
 												</span>
 											</div>
 											{f.status && (
-												<p className="mt-0.5 text-[13px] leading-snug text-slate-600">{f.status}</p>
+												<p className="mt-0.5 text-[11.5px] leading-snug text-slate-400">{f.status}</p>
 											)}
 										</li>
 									);
@@ -430,14 +440,14 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 								type="button"
 								onClick={() => setShowMethod((v) => !v)}
 								aria-expanded={showMethod}
-								className="pressable mt-2 rounded-lg py-1 text-[13px] font-semibold text-measured underline underline-offset-2"
+								className="pressable mt-2 rounded-lg py-1 text-[12px] font-semibold text-measured underline underline-offset-2"
 							>
 								{showMethod ? "Hide how we calculate the score" : "How we calculate the score"}
 							</button>
 
 							{showMethod && (
-								<div className="mt-2 text-[13px] leading-relaxed text-slate-600">
-									<div className="num rounded-lg bg-slate-50 px-2.5 py-2 text-[12px] text-slate-700">
+								<div className="mt-2 text-[11.5px] leading-relaxed text-slate-500">
+									<div className="num rounded-lg bg-slate-50 px-2.5 py-2 text-[11px] text-slate-600">
 										score = 0.30·how far it moved + 0.25·speeding up or slowing down +
 										0.25·direction + 0.20·steadiness
 									</div>

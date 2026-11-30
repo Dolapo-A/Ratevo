@@ -1,8 +1,8 @@
 import { Analytics } from "@vercel/analytics/react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useFetchCurrencies } from "./hooks/useFetchCurrencies";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { ChevronDownIcon, ArrowsUpDownIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon, ArrowsUpDownIcon, Bars3Icon } from "@heroicons/react/24/outline";
 import CurrencyFlag from "./components/CurrencyFlag";
 import CurrencyModal from "./components/CurrencyModal";
 import { Toaster, toast } from "react-hot-toast";
@@ -13,6 +13,8 @@ import ConversionChart from "./components/ConversionChart";
 import AnalyticsPanel from "./features/analytics/AnalyticsPanel";
 import IntelligenceCard from "./features/analytics/IntelligenceCard";
 import CurrencyRankings from "./features/rankings/CurrencyRankings";
+import SidePanel from "./components/SidePanel";
+import { ROUTES, useHashRoute } from "./hooks/useHashRoute";
 import { FEATURES } from "./config/features";
 import formatRate from "./services/rateFormatter";
 import { formatDate } from "./services/dateFormat";
@@ -63,6 +65,15 @@ function App() {
 	const fromTriggerRef = useRef(null);
 	const toTriggerRef = useRef(null);
 	const [hasSetInitialCurrency, setHasSetInitialCurrency] = useState(false);
+	const route = useHashRoute();
+	const [isMenuOpen, setIsMenuOpen] = useState(false);
+	const menuButtonRef = useRef(null);
+	const closeMenu = useCallback(() => setIsMenuOpen(false), []);
+	const pages = [
+		{ route: ROUTES.home, label: "Converter" },
+		...(FEATURES.STRENGTH ? [{ route: ROUTES.rankings, label: "Currency rankings" }] : []),
+	];
+	const onRankings = FEATURES.STRENGTH && route === ROUTES.rankings;
 	// One period, driving both the chart and the analytics. Selecting 3M on the
 	// chart now gives 3M analytics without a second click.
 	const [period, setPeriod] = useState(DEFAULT_PERIOD.historyDays);
@@ -215,11 +226,41 @@ function App() {
 					</div>
 				) : null}
 
-				<nav className="w-full bg-white border-b border-gray-200 mb-4">
+				<nav className="relative w-full bg-white border-b border-gray-200 mb-4">
+					<button
+						ref={menuButtonRef}
+						type="button"
+						onClick={() => setIsMenuOpen(true)}
+						aria-label="Open menu"
+						aria-expanded={isMenuOpen}
+						aria-controls="side-panel"
+						className="pressable-soft absolute left-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-gray-600 hover:bg-gray-100"
+					>
+						<Bars3Icon className="h-6 w-6" />
+					</button>
 					<div className="max-w-lg mx-auto py-4">
-						<img src="/logo.svg" alt="Ratevo" className="h-8 mx-auto" />
+						<a href="#" aria-label="Ratevo converter">
+							<img src="/logo.svg" alt="Ratevo" className="h-8 mx-auto" />
+						</a>
 					</div>
 				</nav>
+
+				<SidePanel
+					open={isMenuOpen}
+					onClose={closeMenu}
+					route={onRankings ? ROUTES.rankings : ROUTES.home}
+					pages={pages}
+					returnFocusTo={menuButtonRef}
+				/>
+
+				{onRankings ? (
+					<main className="w-full max-w-screen-xl m-auto mt-4">
+						<ErrorBoundary label="The currency rankings could not be displayed.">
+							<CurrencyRankings currencies={currencies} />
+						</ErrorBoundary>
+					</main>
+				) : (
+				<>
 
 				{/* The page says what Ratevo is before it asks for anything.
 				    The converter is how people arrive, but a converter is the one
@@ -331,7 +372,7 @@ function App() {
 							{/* Amount to Receive */}
 							<div className="mb-6">
 								<label className="block text-gray-600 mb-2">
-									You get <span className="text-[13px] text-gray-500">(at the mid-market rate)</span>
+									You get <span className="text-[12px] text-gray-400">(at the mid-market rate)</span>
 								</label>
 								<div className="p-4 rounded-2xl bg-white border border-gray-200 flex justify-between items-center gap-3 figure-fit">
 									{isLoadingLocation || isLoadingCurrencies || isLoadingQuote ? (
@@ -386,11 +427,11 @@ function App() {
 									)}
 								</div>
 								{conversionRate && fromCurrency !== toCurrency ? (
-									<p className="num text-[13px] tabular-nums text-gray-500">
+									<p className="num text-[12px] tabular-nums text-gray-500">
 										1 {toCurrency} = {formatRate(1 / conversionRate)} {fromCurrency}
 									</p>
 								) : null}
-								<p className="pt-1 text-[13px] leading-snug text-gray-500">
+								<p className="pt-1 text-[12px] leading-snug text-gray-400">
 									Banks and money transfer services usually give you less than this, because
 									they add a fee or a margin.
 								</p>
@@ -452,14 +493,9 @@ function App() {
 					</ErrorBoundary>
 				</div>
 
-				{FEATURES.STRENGTH && (
-					<div className="mt-4">
-						<ErrorBoundary label="The currency rankings could not be displayed.">
-							<CurrencyRankings currencies={currencies} />
-						</ErrorBoundary>
-					</div>
-				)}
 				</div>
+				</>
+				)}
 
 				{/* Footer. The ExchangeRate-API attribution link is a licence
 				    requirement of the free tier we depend on, not decoration —

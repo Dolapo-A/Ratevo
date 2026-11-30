@@ -41,9 +41,18 @@ function PeriodFilter({ value, onchange, change, base, quote }) {
 				// On the selected segment the percentage sits on a solid blue field,
 				// where the usual direction colours have too little contrast to be
 				// worth reading. The selection itself already carries the meaning.
-				// One neutral tone with an arrow. Whether "up" is good depends on whether
-				// you are sending or receiving, which the page does not know.
-				const pctTone = isActive ? "text-blue-100" : hasPct ? "text-slate-600" : "text-slate-400";
+				// On the selected segment the percentage sits on a solid blue field,
+				// where the usual direction colours have too little contrast to be
+				// worth reading. The selection itself already carries the meaning.
+				const pctTone = isActive
+					? "text-blue-100"
+					: !hasPct
+						? "text-slate-400"
+						: pct > 0
+							? "text-direction-up"
+							: pct < 0
+								? "text-direction-down"
+								: "text-slate-500";
 
 				const span = spanPhrase(days);
 				const unavailable = hasPct

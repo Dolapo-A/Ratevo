@@ -148,8 +148,8 @@ function WindowBars({ now, prior, days, nowMove, priorMove }) {
 			<div key={isNow ? "now" : "prior"} data-window={isNow ? "now" : "prior"}>
 				<div className="grid grid-cols-[96px_1fr_58px] items-center gap-3">
 					<span
-						className={`text-[12.5px] leading-tight ${
-							isNow ? "font-bold text-slate-800" : "text-slate-500"
+						className={`text-[11.5px] leading-tight ${
+							isNow ? "font-bold text-slate-700" : "text-slate-400"
 						}`}
 					>
 						{isNow ? windowPhrase(days).replace(/^./, (c) => c.toUpperCase()) : `The ${spanPhrase(days)} before`}
@@ -162,12 +162,15 @@ function WindowBars({ now, prior, days, nowMove, priorMove }) {
 							style={{
 								left: `${left}%`,
 								width: `${half}%`,
-								background: isNow ? "rgba(43,78,216,.35)" : "rgba(43,78,216,.16)",
+								background:
+									value >= 0 ? "rgba(15,122,83,.22)" : "rgba(179,38,63,.2)",
 							}}
 						/>
 					</span>
 					<span
-						className="num text-right text-[12.5px] font-bold tabular-nums text-slate-800"
+						className={`num text-right text-[11.5px] font-bold tabular-nums ${
+							value >= 0 ? "text-direction-up" : "text-direction-down"
+						}`}
 					>
 						{value >= 0 ? "+" : "−"}
 						{Math.abs(value).toFixed(1)}%
@@ -176,7 +179,7 @@ function WindowBars({ now, prior, days, nowMove, priorMove }) {
 				{levelText && (
 					<p
 						data-levels={isNow ? "now" : "prior"}
-						className="num mt-0.5 pl-[108px] text-right text-[12px] leading-tight tabular-nums text-slate-500"
+						className="num mt-0.5 pl-[108px] text-right text-[11px] leading-tight tabular-nums text-slate-400"
 					>
 						{levelText}
 					</p>
@@ -203,10 +206,10 @@ export default function WhatChanged({ analytics }) {
 	if (!summary) {
 		return (
 			<div>
-				<h3 className="text-[15px] font-bold text-slate-900">{comparisonTitle(days)}</h3>
-				<div className="mt-2 rounded-xl border border-possible-line bg-possible-soft px-3 py-2.5">
-					<p className="text-[13.5px] font-bold text-possible">Not enough history to compare yet</p>
-					<p className="mt-0.5 text-[13px] leading-relaxed text-possible">
+				<FieldLabel className="mb-2">{comparisonTitle(days)}</FieldLabel>
+				<div className="rounded-xl border border-possible-line bg-possible-soft px-3 py-2.5">
+					<p className="text-[12px] font-bold text-possible">Not enough history to compare yet</p>
+					<p className="mt-0.5 text-[11.5px] leading-relaxed text-possible/90">
 						To compare the {windowPhrase(days)} with the {spanPhrase(days)} before, we need more days
 						of rates. This will appear automatically once we have them.
 					</p>
@@ -232,11 +235,16 @@ export default function WhatChanged({ analytics }) {
 
 	return (
 		<div>
-			<h3 className="text-[15px] font-bold text-slate-900">{comparisonTitle(days)}</h3>
+			<FieldLabel className="mb-2.5">{comparisonTitle(days)}</FieldLabel>
 
 			{/* ---- Layer 1: measured ---- */}
 			{verdict && (
-				<p className="mt-1 text-[18px] font-bold leading-tight text-slate-900" data-verdict={verdict.key}>
+				<p
+					className={`text-[15px] font-semibold leading-tight ${
+						analytics.changePct >= 0 ? "text-direction-up" : "text-direction-down"
+					}`}
+					data-verdict={verdict.key}
+				>
 					{base ? `${base} ${verdict.headline.charAt(0).toLowerCase()}${verdict.headline.slice(1)}` : verdict.headline}
 				</p>
 			)}
@@ -252,7 +260,7 @@ export default function WhatChanged({ analytics }) {
 			</div>
 
 			{sentence && (
-				<p className="mt-3 text-[13.5px] leading-relaxed text-slate-700" data-summary>
+				<p className="mt-3 border-l-2 border-slate-200 pl-3 text-[12.5px] leading-relaxed text-slate-600" data-summary>
 					{sentence}
 				</p>
 			)}

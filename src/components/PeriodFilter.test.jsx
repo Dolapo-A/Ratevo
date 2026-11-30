@@ -122,11 +122,10 @@ describe("PeriodFilter", () => {
 		);
 	});
 
-	test("direction uses one neutral colour, since up is not always good", () => {
+	test("rises and falls keep their green and red", () => {
 		render(<ChangeFixture change={changeFor([0.07, 0.02, 0.37, 3.04, -3.67, -10.58])} />);
-		const html = document.body.innerHTML;
-		expect(html).not.toContain("text-direction-up");
-		expect(html).not.toContain("text-direction-down");
+		expect(screen.getByText("↑ 3.04%").className).toContain("text-direction-up");
+		expect(screen.getByText("↓ 10.58%").className).toContain("text-direction-down");
 	});
 
 	test("direction is stated with an arrow as well as a sign", () => {

@@ -28,7 +28,7 @@ export default function MissingDays({ analytics }) {
 				<button
 					type="button"
 					onClick={() => setExpanded((v) => !v)}
-					className="pressable font-semibold text-measured underline underline-offset-2"
+					className="pressable font-bold text-possible underline underline-offset-2"
 					aria-expanded={expanded}
 				>
 					{expanded ? "Hide dates" : n === 1 ? "Show the date" : `Show the ${n} dates`}
@@ -40,7 +40,7 @@ export default function MissingDays({ analytics }) {
 					{days.map((iso) => (
 						<li
 							key={iso}
-							className="num rounded-md border border-slate-200 bg-white px-2 py-1 text-[12.5px] font-semibold text-slate-700"
+							className="num rounded-md border border-possible-line bg-white px-2 py-1 text-[11px] font-semibold text-possible"
 						>
 							{formatDate(iso, { long: true })}
 						</li>

@@ -13,11 +13,11 @@ import { fmtRate } from "../../services/rateFormat";
 function Extreme({ label, value, date, align }) {
 	return (
 		<div className={`min-w-0 ${align === "right" ? "text-right" : ""}`} data-extreme-label={label}>
-			<span className="block text-[13px] leading-tight text-slate-600">
-				<span className="font-semibold text-slate-800">{label}</span>{" "}
+			<span className="block text-[11px] leading-tight text-slate-500">
+				<span className="font-semibold text-slate-700">{label}</span>{" "}
 				<span className="num tabular-nums">{fmtRate(value)}</span>
 			</span>
-			<span className="block whitespace-nowrap text-[12.5px] leading-tight text-slate-500">
+			<span className="block whitespace-nowrap text-[11px] leading-tight text-slate-400">
 				{formatDate(date)}
 			</span>
 		</div>

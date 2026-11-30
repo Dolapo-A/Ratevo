@@ -40,7 +40,7 @@ export function RegisterPill({ kind = "measured", children }) {
 export function FieldLabel({ children, className = "" }) {
 	return (
 		<span
-			className={`block text-[12.5px] font-semibold text-slate-500 ${className}`}
+			className={`block text-[11px] font-bold uppercase tracking-[.08em] text-slate-400 ${className}`}
 		>
 			{children}
 		</span>
@@ -104,7 +104,7 @@ export function AnalyticsCard({ title, note, pill = null, children, className = 
 			{(title || action) && (
 				<header className="mb-4 flex items-center gap-3">
 					{title && <h3 className="text-[15px] font-bold text-slate-900">{title}</h3>}
-					{note && <span className="text-[12.5px] text-slate-500">{note}</span>}
+					{note && <span className="text-[11.5px] text-slate-400">{note}</span>}
 					{pill && (
 						<div className="ml-auto">
 							<RegisterPill kind={pill}>{pill === "measured" ? "Measured" : pill}</RegisterPill>
@@ -136,7 +136,7 @@ export function InfoTip({ label, children, className = "" }) {
 				aria-controls={id}
 				aria-label={open ? `Hide: what is ${label}?` : `What is ${label}?`}
 				onClick={() => setOpen((v) => !v)}
-				className="pressable-soft ml-1 inline-grid h-[18px] w-[18px] place-items-center rounded-full border border-slate-300 align-[-3px] text-[11px] font-bold leading-none text-slate-500 hover:border-slate-400 hover:text-slate-700"
+				className="pressable-soft ml-1 inline-grid h-4 w-4 place-items-center rounded-full border border-slate-300 align-[-3px] text-[10px] font-bold normal-case leading-none tracking-normal text-slate-400 hover:border-slate-400 hover:text-slate-600"
 			>
 				i
 			</button>
@@ -144,7 +144,7 @@ export function InfoTip({ label, children, className = "" }) {
 				<span
 					id={id}
 					role="note"
-					className="mt-1.5 block rounded-lg bg-slate-50 px-2.5 py-2 text-[13px] font-normal normal-case leading-snug tracking-normal text-slate-600"
+					className="mt-1.5 block rounded-lg bg-slate-50 px-2.5 py-2 text-[12px] font-normal normal-case leading-snug tracking-normal text-slate-500"
 				>
 					{children}
 				</span>

@@ -69,8 +69,8 @@ function ChartHeader({
 						? `${base} to ${quote}, ${windowPhrase(getPeriod(period).analyticsDays)}`
 						: "Past rates"}
 				</h2>
-				{rangeLabel && <p className="mt-0.5 text-[13px] text-slate-500">{rangeLabel}</p>}
-				<p className="num mt-1 text-base font-semibold text-slate-700">{rateLine}</p>
+				{rangeLabel && <p className="mt-0.5 text-[12px] text-gray-500">{rangeLabel}</p>}
+				<p className="num mt-1 text-base font-semibold text-gray-500">{rateLine}</p>
 			</div>
 
 			<PeriodFilter
@@ -188,16 +188,16 @@ export default function ConversionChart({
 									key={a.date}
 									x={plotted.get(a.date).date}
 									y={plotted.get(a.date).value}
-									r={6}
-									fill="#8f5605"
+									r={5}
+									fill="#007BFF"
 									stroke="#fff"
 									strokeWidth={2}
 									ifOverflow="extendDomain"
 									label={{
 										value: "Unusual day",
 										position: "top",
-										fontSize: 12,
-										fill: "#8f5605",
+										fontSize: 11,
+										fill: "#6b7280",
 									}}
 								/>
 							))}

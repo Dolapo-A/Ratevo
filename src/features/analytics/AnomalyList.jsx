@@ -26,24 +26,28 @@ export default function AnomalyList({ analytics }) {
 
 	return (
 		<div>
-			<h3 className="text-[15px] font-bold text-slate-900">Unusual days</h3>
-			<p className="mt-0.5 text-[13px] text-slate-600">
-				{n} {n === 1 ? "day" : "days"} in the {windowPhrase(days)} moved much more than normal.
-			</p>
+			<div className="mb-2.5 flex flex-wrap items-center gap-2">
+				<span className="rounded bg-possible-soft px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-possible">
+					Unusual days
+				</span>
+				<span className="text-[12.5px] font-bold text-slate-900">
+					{n} {n === 1 ? "day" : "days"} in the {windowPhrase(days)} moved much more than normal
+				</span>
+			</div>
 
-			<ul className="mt-3 space-y-3">
+			<ul className="space-y-2.5">
 				{recent.map((a) => (
 					<li key={`${a.date}-${a.pct}`} className="flex items-start gap-2.5">
-						<span aria-hidden="true" className="pt-0.5 text-[13px] font-bold text-possible">
+						<span aria-hidden="true" className="pt-0.5 text-[11px] text-possible">
 							{a.pct >= 0 ? "↑" : "↓"}
 						</span>
-						<p className="min-w-0 text-[13.5px] leading-snug text-slate-800">
+						<p className="min-w-0 text-[12.5px] leading-snug text-slate-800">
 							{unusualDaySentence(a, base, quote)}
 							<span
-								className={`ml-1.5 inline-block rounded px-1.5 py-0.5 text-[11.5px] font-semibold ${
+								className={`ml-1.5 inline-block rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
 									a.severity === "high"
 										? "bg-possible-soft text-possible"
-										: "bg-slate-100 text-slate-600"
+										: "bg-slate-100 text-slate-500"
 								}`}
 							>
 								{severityName(a.severity)}
@@ -53,7 +57,7 @@ export default function AnomalyList({ analytics }) {
 				))}
 			</ul>
 
-			<p className="mt-3 text-[12.5px] leading-relaxed text-slate-500">
+			<p className="mt-2.5 text-[11px] leading-relaxed text-slate-400">
 				We spot these from the rate alone, so we can&apos;t say what caused them. They&apos;re
 				marked on the chart.
 			</p>

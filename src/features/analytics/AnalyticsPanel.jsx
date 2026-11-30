@@ -29,20 +29,20 @@ function AboutThisData({ analytics }) {
 	const version = analytics?.scoreDetail?.version || analytics?.version;
 
 	return (
-		<section className="rounded-2xl border border-slate-200 bg-white" data-about-data>
+		<section className="rounded-xl border border-possible-line bg-possible-soft" data-about-data>
 			<button
 				type="button"
 				onClick={() => setOpen((v) => !v)}
 				aria-expanded={open}
-				className="pressable-soft flex w-full items-center gap-2 px-5 py-3.5 text-left"
+				className="pressable-soft flex w-full items-center gap-2 px-3 py-2.5 text-left active:opacity-80"
 			>
-				<span className="text-[14px] font-bold text-slate-800">About this data</span>
-				<span className="ml-auto text-[13px] font-semibold text-measured">
+				<span className="text-[12px] font-bold text-possible">About this data</span>
+				<span className="ml-auto text-[11px] font-bold text-possible/70">
 					{open ? "Hide" : "Show"}
 				</span>
 			</button>
 			{open && (
-				<div className="space-y-3 px-5 pb-5 text-[13.5px] leading-relaxed text-slate-600">
+				<div className="space-y-2 px-3 pb-3 text-[11.5px] leading-relaxed text-possible/90">
 					<p>
 						These are mid-market rates from ExchangeRate-API: the midpoint between buying and
 						selling prices, recorded once a day. Banks and money transfer services usually give you
@@ -51,7 +51,7 @@ function AboutThisData({ analytics }) {
 					{FEATURES.COVERAGE && <CoverageNote analytics={analytics} />}
 					{FEATURES.MISSING_DAYS && <MissingDays analytics={analytics} />}
 					{version && (
-						<p className="text-[12.5px] text-slate-500">
+						<p className="text-possible/80">
 							Figures calculated by Ratevo&apos;s analytics, method version {version}.
 						</p>
 					)}
