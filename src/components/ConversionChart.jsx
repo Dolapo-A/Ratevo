@@ -7,11 +7,15 @@ import {
 	CartesianGrid,
 	ResponsiveContainer,
 	Area,
+	ReferenceDot,
 } from "recharts";
 import { LoadingRegion } from "./Skeleton";
 import LoadingComponent from "./LoadingComponent";
 import PeriodFilter from "./PeriodFilter";
 import formatRate from "../services/rateFormatter";
+import { formatDate } from "../services/dateFormat";
+import { windowPhrase } from "../services/plainLanguage";
+import { getPeriod } from "../config/periods";
 
 /**
  * The header — title, live rate and the period filter — always renders.
@@ -30,7 +34,6 @@ function ChartHeader({
 	setPeriod,
 	rangeLabel,
 	change,
-	changeLabel,
 }) {
 	// The rate is legitimately null while the quote loads or the pair is changing.
 	const hasRate = conversionRate !== null && Number.isFinite(conversionRate);
@@ -47,7 +50,7 @@ function ChartHeader({
 		quote.length > 0;
 	const rateLine = hasRate && pairKnown
 		? `1 ${base} = ${formatRate(conversionRate)} ${quote}`
-		: "Loading current rate…";
+		: "Getting today's rate…";
 
 	// Title and rate on the left, the control on the right, sharing one baseline
 	// row. The filter sits opposite the figures it changes them, and above it on
@@ -60,16 +63,22 @@ function ChartHeader({
 	// screen, with no scrollbar to reveal it.
 	return (
 		<div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 p-4 pb-0 mb-8">
-			<div className="min-w-0 flex-1">
-				<p className="text-lg font-semibold tracking-tight">{rangeLabel}</p>
-				<p className="mt-1 text-base font-semibold text-gray-500">{rateLine}</p>
+			<div className="min-w-0 flex-1 basis-[14rem]">
+				<h2 className="text-lg font-semibold tracking-tight">
+					{pairKnown
+						? `${base} to ${quote}, ${windowPhrase(getPeriod(period).analyticsDays)}`
+						: "Past rates"}
+				</h2>
+				{rangeLabel && <p className="mt-0.5 text-[12px] text-gray-500">{rangeLabel}</p>}
+				<p className="num mt-1 text-base font-semibold text-gray-500">{rateLine}</p>
 			</div>
 
 			<PeriodFilter
 				value={period}
 				onchange={setPeriod}
 				change={change}
-				changeLabel={changeLabel}
+				base={pairKnown ? base : null}
+				quote={pairKnown ? quote : null}
 			/>
 		</div>
 	);
@@ -85,26 +94,19 @@ export default function ConversionChart({
 	period,
 	setPeriod,
 	change,
-	changeLabel,
+	anomalies = [],
 }) {
 	const hasData = Array.isArray(data) && data.length > 0;
 
-	let rangeLabel;
-	if (hasData) {
-		const from = new Date(data[0].date).toLocaleDateString("en-US", {
-			year: "numeric",
-			month: "short",
-			day: "numeric",
-		});
-		const to = new Date(data[data.length - 1].date).toLocaleDateString("en-US", {
-			year: "numeric",
-			month: "short",
-			day: "numeric",
-		});
-		rangeLabel = `${from} ‒ ${to}`;
-	} else {
-		rangeLabel = "Exchange-rate history";
-	}
+	const firstDate = hasData ? String(data[0].date).slice(0, 10) : null;
+	const lastDate = hasData ? String(data[data.length - 1].date).slice(0, 10) : null;
+	const rangeLabel = hasData
+		? `${formatDate(firstDate, { long: true })} – ${formatDate(lastDate, { long: true })}`
+		: null;
+
+	// Unusual days that fall on a plotted date, so the marker sits on the line.
+	const plotted = hasData ? new Map(data.map((d) => [String(d.date).slice(0, 10), d])) : new Map();
+	const markers = (anomalies || []).filter((a) => plotted.has(a.date));
 
 	return (
 		<div className="w-full h-full flex flex-col">
@@ -116,7 +118,6 @@ export default function ConversionChart({
 				setPeriod={setPeriod}
 				rangeLabel={rangeLabel}
 				change={change}
-				changeLabel={changeLabel}
 			/>
 
 			<div className="flex-1 min-h-[450px] lg:min-h-96 pr-4 pb-4">
@@ -130,13 +131,13 @@ export default function ConversionChart({
 
 				{!isLoading && error && (
 					<div className="p-6 text-center text-gray-600">
-						Unable to load exchange-rate history. Please try again shortly.
+						Couldn&apos;t load past rates. Check your connection and refresh the page.
 					</div>
 				)}
 
 				{!isLoading && !error && !hasData && (
 					<div className="p-6 text-center text-gray-600">
-						No exchange-rate history is available for this currency pair yet.
+						We don&apos;t have past rates for this pair yet. Today&apos;s rate is shown above.
 					</div>
 				)}
 
@@ -152,12 +153,7 @@ export default function ConversionChart({
 							<CartesianGrid strokeDasharray="4" />
 							<XAxis
 								dataKey="date"
-								tickFormatter={(d) =>
-									new Date(d).toLocaleDateString("en-GB", {
-										day: "2-digit",
-										month: "2-digit",
-									})
-								}
+								tickFormatter={(d) => formatDate(String(d).slice(0, 10)).replace(/ \d{4}$/, "")}
 								fontSize={14}
 							/>
 							<YAxis
@@ -167,18 +163,16 @@ export default function ConversionChart({
 								fontSize={14}
 							/>
 							<Tooltip
-								formatter={(value) =>
-									value === null || value === undefined ? "—" : formatRate(value)
-								}
+								formatter={(value) => [
+									value === null || value === undefined
+										? "—"
+										: `1 ${base} = ${formatRate(value)} ${quote}`,
+									null,
+								]}
+								separator=""
 								cursorStyle={{ opacity: 0.1 }}
 								wrapperStyle={{ backgroundColor: "#000" }}
-								labelFormatter={(label) =>
-									`Date: ${new Date(label).toLocaleDateString("en-US", {
-										year: "numeric",
-										month: "short",
-										day: "numeric",
-									})}`
-								}
+								labelFormatter={(label) => formatDate(String(label).slice(0, 10), { long: true })}
 							/>
 
 							<Area
@@ -189,6 +183,24 @@ export default function ConversionChart({
 								fillOpacity={1}
 								fill="url(#colorRate)"
 							/>
+							{markers.map((a) => (
+								<ReferenceDot
+									key={a.date}
+									x={plotted.get(a.date).date}
+									y={plotted.get(a.date).value}
+									r={5}
+									fill="#007BFF"
+									stroke="#fff"
+									strokeWidth={2}
+									ifOverflow="extendDomain"
+									label={{
+										value: "Unusual day",
+										position: "top",
+										fontSize: 11,
+										fill: "#6b7280",
+									}}
+								/>
+							))}
 						</AreaChart>
 					</ResponsiveContainer>
 				)}

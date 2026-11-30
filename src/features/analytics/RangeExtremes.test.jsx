@@ -79,9 +79,10 @@ describe("RangeExtremes", () => {
 			<RangeExtremes range={rangeWith({ lowDate: "2026-09-08", highDate: "2026-09-20" })} />
 		);
 
-		const text = container.textContent;
-		expect(text).toMatch(/Low\s+8 Sept/);
-		expect(text).toMatch(/High\s+20 Sept/);
+		const low = container.querySelector('[data-extreme-label="Low"]').textContent;
+		const high = container.querySelector('[data-extreme-label="High"]').textContent;
+		expect(low).toMatch(/1,321\.23.*8 Sept/);
+		expect(high).toMatch(/1,335\.69.*20 Sept/);
 	});
 
 	test("shows nothing at all when the engine withheld both dates", () => {
@@ -109,17 +110,13 @@ describe("RangeExtremes", () => {
 		expect(render(<RangeExtremes />).container).toBeEmptyDOMElement();
 	});
 
-	test("carries a word beside every colour, so colour is never the only signal", () => {
-		// A red/green pair is invisible to a red-green colourblind reader. Each dot
-		// is paired with its own word for exactly that reason.
-		const { container } = render(<RangeExtremes range={rangeWith()} />);
+	test("each end carries its word and its figure, so colour is never the only signal", () => {
+		render(<RangeExtremes range={rangeWith()} />);
 
-		const labels = container.querySelectorAll("[data-tone]");
-		expect(labels).toHaveLength(2);
 		expect(screen.getByText("Low")).toBeInTheDocument();
 		expect(screen.getByText("High")).toBeInTheDocument();
-
-		labels.forEach((dot) => expect(dot).toHaveAttribute("aria-hidden", "true"));
+		expect(screen.getByText("1,321.23")).toBeInTheDocument();
+		expect(screen.getByText("1,335.69")).toBeInTheDocument();
 	});
 
 	test("uses dashes rather than printing an unusable date", () => {
