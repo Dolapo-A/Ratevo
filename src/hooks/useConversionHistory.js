@@ -9,7 +9,9 @@ export function useConversionHistory(currencyA, currencyB, period = 1) {
 	} = useQuery({
 		queryKey: ["conversionhistory", currencyA, currencyB, period],
 		queryFn: () => getconversionHistoryApi(currencyA, currencyB, period),
-		enabled: !!currencyA && !!currencyB,
+		// A currency against itself is a flat line at 1, so there is nothing to
+		// fetch. Matches useQuote and useAnalytics.
+		enabled: !!currencyA && !!currencyB && currencyA !== currencyB,
 		staleTime: 1000 * 60 * 10,
 		refetchInterval: 1000 * 60 * 60,
 		retry: true,
