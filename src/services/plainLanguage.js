@@ -1,0 +1,354 @@
+/**
+ * Plain-language wording for the engine's measurements.
+ *
+ * The engine returns stable keys (`trend: "upward"`, `volatility: "moderate"`,
+ * `range.position: 0.51`, `scoreDetail.band: "balanced"`) alongside its own
+ * labels. Those labels were written for an analyst ("Upward", "11.0%
+ * annualised", "Mid-range · 51%"), and none of them says which currency got
+ * stronger. This module turns the keys into words a person converting money can
+ * repeat back, and it always names the currencies.
+ *
+ * Everything here works from figures the engine already measured. The only
+ * arithmetic is unit conversion (a percentage of today's rate, a share of days);
+ * nothing is estimated, and every function returns null when its input is
+ * missing so the caller can show its "not ready yet" state instead.
+ */
+
+import { fmtRate } from "./rateFormat";
+import { formatDate } from "./dateFormat";
+
+const isNum = (v) => v !== null && v !== undefined && Number.isFinite(v);
+
+/** "last 30 days", "last 7 days", "since yesterday". */
+export function windowPhrase(days) {
+	if (!isNum(days)) return "this period";
+	if (days <= 1) return "since yesterday";
+	if (days === 180) return "last 6 months";
+	if (days === 365) return "last year";
+	return `last ${days} days`;
+}
+
+/** "30 days", "6 months", "1 day", for use after "the". */
+export function spanPhrase(days) {
+	if (!isNum(days)) return "period";
+	if (days <= 1) return "day";
+	if (days === 180) return "6 months";
+	if (days === 365) return "year";
+	return `${days} days`;
+}
+
+/** "30-day", "6-month", "1-year", for use before a noun. */
+export function spanAdjective(days) {
+	if (!isNum(days)) return "period";
+	if (days <= 1) return "1-day";
+	if (days === 180) return "6-month";
+	if (days === 365) return "1-year";
+	return `${days}-day`;
+}
+
+/** Period chip labels. The shortest window is the change since the previous daily rate, not a rolling 24 hours. */
+export function chipLabel(label) {
+	return label === "24H" ? "1D" : label;
+}
+
+/**
+ * Where today's rate sits inside the period's low–high range.
+ * Same cut points as the engine's `positionLabel`, so the two can never disagree.
+ */
+export function rangePositionPhrase(position, days) {
+	if (!isNum(position)) return null;
+	const span = spanAdjective(days);
+	if (position >= 0.85) return `Near its ${span} high`;
+	if (position >= 0.65) return `Higher than most of the ${windowPhrase(days)}`;
+	if (position > 0.35) return `About in the middle of its ${span} range`;
+	if (position > 0.15) return `Lower than most of the ${windowPhrase(days)}`;
+	return `Near its ${span} low`;
+}
+
+/** The same position as a short clause for the summary sentence. */
+function rangePositionClause(position, days) {
+	if (!isNum(position)) return null;
+	const span = windowPhrase(days);
+	if (position >= 0.85) return `close to its highest point of the ${span}`;
+	if (position >= 0.65) return `higher than usual for the ${span}`;
+	if (position > 0.35) return `about average for the ${span}`;
+	if (position > 0.15) return `lower than usual for the ${span}`;
+	return `close to its lowest point of the ${span}`;
+}
+
+const TREND = {
+	strong_upward: { head: "rising strongly against", verb: "has been gaining strongly against", arrow: "↑" },
+	upward: { head: "rising against", verb: "has been slowly gaining against", arrow: "↑" },
+	neutral: { head: null, verb: null, arrow: "→" },
+	downward: { head: "falling against", verb: "has been slowly losing ground to", arrow: "↓" },
+	strong_downward: { head: "falling sharply against", verb: "has been losing ground fast to", arrow: "↓" },
+};
+
+/** "USD rising against NGN", "No clear direction". */
+export function trendHeadline(trend, base, quote) {
+	const t = TREND[trend];
+	if (!t) return null;
+	if (!t.head) return "No clear direction";
+	return `${base} ${t.head} ${quote}`;
+}
+
+export function trendArrow(trend) {
+	return TREND[trend]?.arrow ?? null;
+}
+
+const VOLATILITY = {
+	low: { name: "Calm", clause: "small day-to-day moves" },
+	moderate: { name: "Moderate swings", clause: "moderate day-to-day swings" },
+	high: { name: "Large swings", clause: "large day-to-day swings" },
+	very_high: { name: "Very large swings", clause: "very large day-to-day swings" },
+};
+
+export function volatilityName(volatility) {
+	return VOLATILITY[volatility]?.name ?? null;
+}
+
+/**
+ * "On a typical day the rate moves about 0.6%, roughly 8 NGN per USD."
+ *
+ * `dailyVolPct` is the engine's own day-to-day spread; multiplying it by today's
+ * rate only changes the unit from percent to the quote currency.
+ */
+export function typicalDayMove(dailyVolPct, rate, base, quote) {
+	if (!isNum(dailyVolPct)) return null;
+	const pct = dailyVolPct < 0.1 ? dailyVolPct.toFixed(2) : dailyVolPct.toFixed(1);
+	const lead = `On a typical day the rate moves about ${pct}%`;
+	if (!isNum(rate) || !base || !quote) return `${lead}.`;
+	const abs = (dailyVolPct / 100) * rate;
+	// Rounded to what a person would say out loud: whole units, or two
+	// significant figures below one.
+	const amount = abs >= 1 ? Math.round(abs).toLocaleString("en-US") : String(Number(abs.toPrecision(2)));
+	return `${lead}, roughly ${amount} ${quote} per ${base}.`;
+}
+
+/**
+ * "1 USD now buys 16.88 more NGN than 30 days ago (+1.3%)."
+ * Uses the engine's measured levels; falls back to the percentage alone.
+ */
+export function moveSentence(move, pct, base, quote, days) {
+	const changePct = isNum(pct) ? pct : move?.pct;
+	if (!isNum(changePct)) return null;
+	const sign = changePct > 0 ? "+" : changePct < 0 ? "−" : "";
+	const pctText = `${sign}${Math.abs(changePct).toFixed(1)}%`;
+	const ago = days <= 1 ? "yesterday" : `${spanPhrase(days)} ago`;
+
+	if (move && isNum(move.abs) && move.abs !== 0) {
+		const more = move.abs > 0 ? "more" : "fewer";
+		return `1 ${base} now buys ${fmtRate(Math.abs(move.abs))} ${more} ${quote} than ${ago} (${pctText}).`;
+	}
+	if (changePct === 0) return `1 ${base} buys the same amount of ${quote} as ${ago}.`;
+	return `1 ${base} buys ${changePct > 0 ? "more" : "less"} ${quote} than ${ago} (${pctText}).`;
+}
+
+/** "It rose on 16 of 30 days." from the engine's share of rising days. */
+export function risingDaysSentence(persistence, days) {
+	if (!isNum(persistence) || !isNum(days) || days < 2) return null;
+	const rose = Math.round(persistence * days);
+	return `It rose on ${rose} of ${days} days.`;
+}
+
+/**
+ * The one sentence that opens the card.
+ * "Today's rate is about average for the last 30 days. USD has been slowly
+ * gaining against NGN, with moderate day-to-day swings."
+ */
+export function summarySentence(analytics, base, quote) {
+	if (!analytics) return null;
+	const days = analytics.range?.days ?? analytics.period;
+	const parts = [];
+
+	const r = analytics.range;
+	const position = Number.isFinite(r?.position) ? r.position : Number.isFinite(r?.positionPct) ? r.positionPct / 100 : null;
+	const where = rangePositionClause(position, days);
+	if (where) parts.push(`Today's rate is ${where}.`);
+
+	const t = TREND[analytics.trend];
+	const swings = VOLATILITY[analytics.volatility]?.clause;
+	if (t) {
+		const lead = t.verb
+			? `${base} ${t.verb} ${quote}`
+			: `${base} has moved without a clear direction against ${quote}`;
+		parts.push(swings ? `${lead}, with ${swings}.` : `${lead}.`);
+	} else if (swings) {
+		parts.push(`The rate has seen ${swings}.`);
+	}
+
+	return parts.length ? parts.join(" ") : null;
+}
+
+const SCORE_BANDS = {
+	strong: "Rising strongly",
+	positive: "Rising",
+	balanced: "Steady",
+	soft: "Slipping",
+	weak: "Falling",
+};
+
+export function scoreBandName(band) {
+	return SCORE_BANDS[band] ?? null;
+}
+
+export function scoreDefinition(base, quote, days) {
+	return `How ${base} has done against ${quote} over the ${windowPhrase(days)}. 0 means falling fast and erratically, 100 means rising strongly and smoothly. It describes the past and doesn't predict the future.`;
+}
+
+/** Plain names for the score's four parts, and a one-line status for each. */
+export function scoreFactor(component, analytics, base, quote) {
+	const key = component?.key;
+	const days = analytics?.range?.days ?? analytics?.period;
+	const big = isNum(component?.weight) && component.weight >= 0.3;
+
+	if (key === "performance") {
+		const pct = analytics?.changePct;
+		let status = null;
+		if (isNum(pct)) {
+			status =
+				pct === 0
+					? `${base} ended level with ${quote}.`
+					: `${base} ${pct > 0 ? "gained" : "lost"} ${Math.abs(pct).toFixed(1)}% against ${quote}.`;
+		}
+		return { name: "How far it moved", big, status, help: "How much the rate changed over the period." };
+	}
+	if (key === "momentum") {
+		const status = {
+			strong: "Recent moves are bigger than earlier in the period.",
+			moderate: "Recent moves are about as big as earlier in the period.",
+			weak: "Recent moves are smaller than earlier in the period.",
+		}[analytics?.momentum] ?? null;
+		return { name: "Speeding up or slowing down", big, status, help: "Whether recent moves are getting bigger or smaller." };
+	}
+	if (key === "trend") {
+		const rising = risingDaysSentence(analytics?.persistence, days);
+		const dir = {
+			strong_upward: "Rising steadily.",
+			upward: "Mostly rising.",
+			neutral: "No clear direction.",
+			downward: "Mostly falling.",
+			strong_downward: "Falling steadily.",
+		}[analytics?.trend];
+		const status = dir ? (rising ? `${dir} ${rising}` : dir) : null;
+		return { name: "Direction", big, status, help: "How consistently the rate moved one way." };
+	}
+	if (key === "stability") {
+		const v = component?.value;
+		const status = !isNum(v)
+			? null
+			: v >= 67
+				? "Day-to-day moves have been small."
+				: v >= 40
+					? "Day-to-day moves have been fairly small."
+					: "Day-to-day moves have been large.";
+		return { name: "Steadiness", big, status, help: "How small the day-to-day moves were." };
+	}
+	return { name: component?.label ?? key, big, status: null, help: component?.note ?? null };
+}
+
+/**
+ * Whether the latest window moved faster, slower, or about the same as the one
+ * before it, and in which direction.
+ *
+ * "About the same" covers differences too small to mean anything: under a
+ * quarter of a point, or under a quarter of the pair's typical move over a
+ * window of this length (daily spread × √days). Without this band a 0.1-point
+ * difference between +1.3% and +1.4% was announced as "weaker".
+ */
+export function paceVerdict({ changePct, priorPeriod, dailyVolPct, days }) {
+	if (!isNum(changePct) || !isNum(priorPeriod)) return null;
+	const delta = changePct - priorPeriod;
+	const typicalWindowMove = isNum(dailyVolPct) && isNum(days) ? dailyVolPct * Math.sqrt(days) : 0;
+	const noise = Math.max(0.25, typicalWindowMove * 0.25);
+
+	const nowUp = changePct > 0;
+	const priorUp = priorPeriod > 0;
+
+	if (changePct !== 0 && priorPeriod !== 0 && nowUp !== priorUp) {
+		return {
+			key: nowUp ? "turned_up" : "turned_down",
+			headline: nowUp ? "Rising again after a fall" : "Falling after a rise",
+		};
+	}
+	const word = nowUp || (changePct === 0 && priorUp) ? "Rising" : "Falling";
+	if (Math.abs(delta) < noise) return { key: "same", headline: `${word} at about the same pace` };
+	const faster = Math.abs(changePct) > Math.abs(priorPeriod);
+	return { key: faster ? "faster" : "slower", headline: `${word} ${faster ? "faster" : "more slowly"} than before` };
+}
+
+/**
+ * "USD gained 1.3% against NGN in the last 30 days.
+ * That's about the same as the 30 days before, when it gained 1.4%."
+ */
+export function changeComparisonSentence({ changePct, priorPeriod, verdict, base, quote, days }) {
+	if (!isNum(changePct) || !isNum(priorPeriod)) return null;
+	const verb = (v) => (v > 0 ? "gained" : v < 0 ? "lost" : "was level at");
+	const pct = (v) => `${Math.abs(v).toFixed(1)}%`;
+	// The levels are printed under each bar already, so the sentence keeps to the
+	// comparison rather than repeating them.
+
+	const first =
+		changePct === 0
+			? `${base} ended level against ${quote} over the ${windowPhrase(days)}.`
+			: `${base} ${verb(changePct)} ${pct(changePct)} against ${quote} in the ${windowPhrase(days)}.`;
+
+	const before = `the ${spanPhrase(days)} before`;
+	const prior =
+		priorPeriod === 0 ? "when it ended level" : `when it ${verb(priorPeriod)} ${pct(priorPeriod)}`;
+
+	let second;
+	switch (verdict?.key) {
+		case "same":
+			second = `That's about the same as ${before}, ${prior}.`;
+			break;
+		case "faster":
+			second = `That's a bigger move than ${before}, ${prior}.`;
+			break;
+		case "slower":
+			second = `That's a smaller move than ${before}, ${prior}.`;
+			break;
+		default:
+			second = `In ${before} it went the other way: it ${verb(priorPeriod)} ${pct(priorPeriod)}.`;
+	}
+	return `${first} ${second}`;
+}
+
+/** "This month vs the month before", "This week vs the week before". */
+export function comparisonTitle(days) {
+	if (days === 7) return "This week vs the week before";
+	if (days === 30) return "This month vs the month before";
+	if (days <= 1) return "Today vs the day before";
+	return `The ${windowPhrase(days)} vs the ${spanPhrase(days)} before`;
+}
+
+/** "20 Nov: USD rose 1.76% against NGN in a single day, about 5 times a normal day's move." */
+export function unusualDaySentence(anomaly, base, quote) {
+	if (!anomaly || !isNum(anomaly.pct)) return null;
+	const dir = anomaly.pct >= 0 ? "rose" : "fell";
+	const times = isNum(anomaly.z) ? Math.max(2, Math.round(Math.abs(anomaly.z))) : null;
+	const scale = times ? `, about ${times} times a normal day's move` : "";
+	return `${formatDate(anomaly.date)}: ${base} ${dir} ${Math.abs(anomaly.pct).toFixed(2)}% against ${quote} in a single day${scale}.`;
+}
+
+export function severityName(severity) {
+	return severity === "high" ? "Very unusual" : "Unusual";
+}
+
+/** Score not published, in words a reader can act on. */
+export const SCORE_NOT_READY = "We need a few more days of rates before we can score this pair.";
+
+/** "Available once we have 30 days of rates. We have 12 so far." */
+export function notReadyYet(needDays, haveDays) {
+	if (!isNum(needDays)) return "Not available yet. It will appear once we have enough daily rates.";
+	const lead = `Available once we have ${needDays} days of rates.`;
+	return isNum(haveDays) && haveDays < needDays ? `${lead} We have ${haveDays} so far.` : lead;
+}
+
+/** Unusual days inside the window the page is showing. */
+export function anomaliesInView(analytics) {
+	const all = analytics?.anomalies || [];
+	const from = analytics?.measured?.fromDate ?? analytics?.move?.fromDate ?? null;
+	if (!from) return all;
+	return all.filter((a) => typeof a.date === "string" && a.date > from);
+}

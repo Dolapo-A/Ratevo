@@ -15,6 +15,7 @@ import IntelligenceCard from "./features/analytics/IntelligenceCard";
 import CurrencyRankings from "./features/rankings/CurrencyRankings";
 import { FEATURES } from "./config/features";
 import formatRate from "./services/rateFormatter";
+import { formatDate } from "./services/dateFormat";
 import {
 	groupDigits,
 	sanitizeAmountInput,
@@ -23,6 +24,7 @@ import {
 } from "./services/amountFormat";
 import { DEFAULT_PERIOD, getPeriod } from "./config/periods";
 import { useAnalytics } from "./hooks/useAnalytics";
+import { anomaliesInView } from "./services/plainLanguage";
 import ErrorBoundary from "./components/ErrorBoundary";
 import {
 	AmountSkeleton,
@@ -47,7 +49,9 @@ function App() {
 	} = useFetchCurrencies();
 	const { locationData, isLoadingLocation } = useUserLocation();
 
-	const [amount, setAmount] = useState("");
+	// Starts at 100 so the converter shows a real figure on arrival rather than an
+	// empty dash.
+	const [amount, setAmount] = useState("100");
 	const [fromCurrency, setFromCurrency] = useState("USD");
 	const [toCurrency, setToCurrency] = useState("");
 	const [convertedAmount, setConvertedAmount] = useState(null);
@@ -140,7 +144,7 @@ function App() {
 			if (detected && !currencies[detected]) {
 				console.warn(`Detected currency ${detected} is not supported`);
 				toast.error(
-					`Your local currency (${detected}) is not supported. Showing ${fallback} instead.`
+					`We don't have rates for ${detected} yet, so we're showing ${fallback}. You can pick another currency any time.`
 				);
 			}
 		}
@@ -201,13 +205,13 @@ function App() {
 				<Analytics />
 				{queryError ? (
 					<div className="mb-4 rounded-xl border border-red-200 bg-red-50 py-3 text-red-800">
-						Unable to load the currency list. Please try again shortly.
+						Couldn&apos;t load the list of currencies. Check your connection and refresh the page.
 					</div>
 				) : null}
 
 				{quoteError ? (
 					<div className="mb-4 rounded-xl border border-red-200 bg-red-50 py-3 text-red-800">
-						Unable to load the current exchange rate for {fromCurrency}/{toCurrency}. Please try again shortly.
+						Couldn&apos;t get today&apos;s {fromCurrency} to {toCurrency} rate. Check your connection and refresh the page.
 					</div>
 				) : null}
 
@@ -223,12 +227,12 @@ function App() {
 				    up front rather than left below the fold to be found. */}
 				<header className="px-4 lg:px-6 mt-4 mb-10 max-w-screen-lg m-auto">
 					<h1 className="text-[22px] font-semibold leading-tight tracking-tight text-center text-slate-900 sm:text-2xl">
-						What a currency rate actually means, not just what it is.
+						Know where today&apos;s rate stands.
 					</h1>
 					<p className="mt-1.5 text-[13.5px] leading-relaxed text-center text-slate-500">
-						A daily indicative snapshot for 161 currencies, with the range, trend and
-						volatility behind it. Where Ratevo cannot measure something, it says so
-						rather than guessing.
+						Convert between 161 currencies and see how today&apos;s rate compares with
+						recent weeks: its highs and lows, which way it&apos;s heading, and how much it
+						usually moves. Rates update once a day.
 					</p>
 				</header>
 
@@ -274,12 +278,12 @@ function App() {
 								Convert
 							</h2>
 							<p className="text-gray-500 text-[13px] mb-4">
-								Enter an amount and pick your currencies
+								Enter an amount and choose your currencies
 							</p>
 
 							{/* Amount Input Section */}
 							<div className="mb-4">
-								<label className="block text-gray-600 mb-2">Amount</label>
+								<label className="block text-gray-600 mb-2">You convert</label>
 								<div className="p-4 rounded-2xl bg-white border border-gray-200 flex justify-between items-center gap-3 figure-fit">
 									<div className="flex items-center gap-2">
 										<button
@@ -327,7 +331,7 @@ function App() {
 							{/* Amount to Receive */}
 							<div className="mb-6">
 								<label className="block text-gray-600 mb-2">
-									Converted Amount
+									You get <span className="text-[13px] text-gray-500">(at the mid-market rate)</span>
 								</label>
 								<div className="p-4 rounded-2xl bg-white border border-gray-200 flex justify-between items-center gap-3 figure-fit">
 									{isLoadingLocation || isLoadingCurrencies || isLoadingQuote ? (
@@ -368,15 +372,9 @@ function App() {
 							</div>
 
 							{/* Conversion Details */}
-							<div className="bg-gray-50 rounded-2xl p-4 mb-6 space-y-3">
-								<div className="flex justify-between gap-4">
-									<span className="text-gray-600">Converting</span>
-									<span className="num tabular-nums">
-										{amount ? groupDigits(amount) : 0} {fromCurrency}
-									</span>
-								</div>
-								<div className="flex justify-between gap-4">
-									<span className="text-gray-600">Exchange Rate</span>
+							<div className="bg-gray-50 rounded-2xl p-4 mb-6 space-y-2">
+								<div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
+									<span className="text-gray-600">Mid-market rate</span>
 									{isConvertingRate ? (
 										<InlineValueSkeleton widthClass="w-28" />
 									) : (
@@ -387,6 +385,15 @@ function App() {
 										</span>
 									)}
 								</div>
+								{conversionRate && fromCurrency !== toCurrency ? (
+									<p className="num text-[13px] tabular-nums text-gray-500">
+										1 {toCurrency} = {formatRate(1 / conversionRate)} {fromCurrency}
+									</p>
+								) : null}
+								<p className="pt-1 text-[13px] leading-snug text-gray-500">
+									Banks and money transfer services usually give you less than this, because
+									they add a fee or a margin.
+								</p>
 							</div>
 
 							{/* Add Currency Modals */}
@@ -429,7 +436,7 @@ function App() {
 								period={period}
 								setPeriod={setPeriod}
 								change={analytics?.change}
-								changeLabel={analytics?.changeLabel}
+								anomalies={anomaliesInView(analytics)}
 							/>
 						</ErrorBoundary>
 					</div>
@@ -478,19 +485,20 @@ function App() {
 					</div> */}
 
 					<p className="text-xs text-gray-500 mt-3">
-						Rates by{" "}
+						Rates from{" "}
 						<a
 							href="https://www.exchangerate-api.com"
 							target="_blank"
 							rel="noopener noreferrer"
 							className="underline hover:text-gray-700"
 						>
-							Exchange Rate API
+							ExchangeRate-API
 						</a>
-						{quoteAsOf ? ` · snapshot ${quoteAsOf}` : ""}
+						{quoteAsOf ? `, updated ${formatDate(String(quoteAsOf).slice(0, 10), { long: true })}` : ""}.
 					</p>
 					<p className="text-xs text-gray-500">
-						Indicative mid-rates for information only. Not investment advice.
+						Mid-market rates, the midpoint between buying and selling prices. For
+						information only, not financial advice.
 					</p>
 					{/* <p className="text-xs text-gray-400 mt-1">Developed by Dolapo Araoye</p> */}
 				</footer>

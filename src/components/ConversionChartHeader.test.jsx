@@ -75,7 +75,7 @@ describe("the chart header", () => {
 		// "1 undefined = 1330.64 undefined" is worse than no line at all — it looks
 		// like a measurement and belongs to no pair.
 		renderChart({ base: undefined });
-		expect(screen.getByText("Loading current rate…")).toBeInTheDocument();
+		expect(screen.getByText("Getting today's rate…")).toBeInTheDocument();
 		expect(screen.queryByText(/1330/)).not.toBeInTheDocument();
 	});
 
@@ -83,13 +83,13 @@ describe("the chart header", () => {
 		// toCurrency starts as "" and is set from a geo lookup, so the blank case is
 		// the common one, not an edge case.
 		renderChart({ quote: "" });
-		expect(screen.getByText("Loading current rate…")).toBeInTheDocument();
+		expect(screen.getByText("Getting today's rate…")).toBeInTheDocument();
 	});
 
 	test("shows the rate again once the pair is known", () => {
 		// The withholding is a function of the current props, not a one-way latch.
 		const { rerender } = renderChart({ quote: "" });
-		expect(screen.getByText("Loading current rate…")).toBeInTheDocument();
+		expect(screen.getByText("Getting today's rate…")).toBeInTheDocument();
 
 		rerender(
 			<ConversionChart

@@ -232,7 +232,7 @@ function CurrencyModal({
 							ref={searchRef}
 							autoFocus
 							type="search"
-							placeholder="Search currencies..."
+							placeholder="Search by name or code, e.g. euro or EUR"
 							className="w-full rounded-lg border border-gray-200 bg-white/70 px-3 py-2 text-sm placeholder:text-gray-400 focus-ring focus:outline-none"
 							value={searchTerm}
 							onChange={handleSearch}
@@ -244,7 +244,7 @@ function CurrencyModal({
 					<div className="px-4 pb-4">
 						{filteredCurrencies.length === 0 ? (
 							<p className="px-1 py-6 text-center text-sm text-gray-500">
-								No currency matches “{searchTerm}”.
+								No currency matches “{searchTerm}”. Try a code like EUR or a name like yen.
 							</p>
 						) : (
 							<ul className="grid gap-1" role="listbox" aria-label="Currencies">

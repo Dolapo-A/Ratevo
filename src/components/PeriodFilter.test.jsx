@@ -45,7 +45,9 @@ describe("PeriodFilter", () => {
 
 		for (const option of PERIODS) {
 			const before = onchange.mock.calls.length;
-			await userEvent.click(screen.getByRole("button", { name: new RegExp(option.label) }));
+			// The shortest window is labelled 1D: it is the change since the previous daily rate.
+			const shown = option.label === "24H" ? "1D" : option.label;
+			await userEvent.click(screen.getByRole("button", { name: new RegExp(shown) }));
 			expect(onchange).toHaveBeenCalledTimes(before + 1);
 			expect(onchange.mock.calls.at(-1)[0]).toBe(option.historyDays);
 		}
@@ -100,9 +102,31 @@ describe("PeriodFilter", () => {
 
 	test("a dash still explains itself on hover", () => {
 		render(<PeriodFilter value={30} onchange={vi.fn()} change={MIXED} />);
-		expect(screen.getByRole("button", { name: /90D/ }).getAttribute("title")).toMatch(
-			/not enough history/i
+		expect(screen.getByRole("button", { name: /90D/ }).getAttribute("title")).toBe(
+			"Available once we have 90 days of rates"
 		);
+	});
+
+	test("the shortest window is 1D, not a rolling 24 hours", () => {
+		render(<PeriodFilter value={30} onchange={vi.fn()} change={ALL_MEASURED} />);
+		expect(screen.getByRole("button", { name: /^1D/ })).toBeInTheDocument();
+		expect(screen.queryByText("24H")).not.toBeInTheDocument();
+	});
+
+	test("the tooltip names which currency moved", () => {
+		render(
+			<PeriodFilter value={30} onchange={vi.fn()} change={ALL_MEASURED} base="USD" quote="NGN" />
+		);
+		expect(screen.getByRole("button", { name: /30D/ }).getAttribute("title")).toMatch(
+			/^USD is (up|down|level) .*against NGN over the last 30 days$/
+		);
+	});
+
+	test("direction uses one neutral colour, since up is not always good", () => {
+		render(<ChangeFixture change={changeFor([0.07, 0.02, 0.37, 3.04, -3.67, -10.58])} />);
+		const html = document.body.innerHTML;
+		expect(html).not.toContain("text-direction-up");
+		expect(html).not.toContain("text-direction-down");
 	});
 
 	test("direction is stated with an arrow as well as a sign", () => {

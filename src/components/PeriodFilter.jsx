@@ -1,4 +1,5 @@
 import { PERIODS } from "../config/periods";
+import { chipLabel, spanPhrase } from "../services/plainLanguage";
 
 /**
  * The chart's period filter — a segmented control, and the single control for
@@ -16,7 +17,7 @@ import { PERIODS } from "../config/periods";
  * Options come from src/config/periods.js so this component and the analytics
  * can never disagree about what "90D" means.
  */
-function PeriodFilter({ value, onchange, change, changeLabel }) {
+function PeriodFilter({ value, onchange, change, base, quote }) {
 	if (value === undefined || value === null || !onchange) return null;
 
 	return (
@@ -27,7 +28,7 @@ function PeriodFilter({ value, onchange, change, changeLabel }) {
 		>
 			{PERIODS.map((option) => {
 				const days = option.analyticsDays;
-				const label = option.label;
+				const label = chipLabel(option.label);
 				const pct = change?.[days];
 				// Compared on historyDays because that is what the caller holds.
 				// 24H is historyDays 0 — a legitimate value, not an absent one, which
@@ -40,19 +41,20 @@ function PeriodFilter({ value, onchange, change, changeLabel }) {
 				// On the selected segment the percentage sits on a solid blue field,
 				// where the usual direction colours have too little contrast to be
 				// worth reading. The selection itself already carries the meaning.
-				const pctTone = isActive
-					? "text-blue-100"
-					: !hasPct
-						? "text-slate-400"
-						: pct > 0
-							? "text-direction-up"
-							: pct < 0
-								? "text-direction-down"
-								: "text-slate-500";
+				// One neutral tone with an arrow. Whether "up" is good depends on whether
+				// you are sending or receiving, which the page does not know.
+				const pctTone = isActive ? "text-blue-100" : hasPct ? "text-slate-600" : "text-slate-400";
 
+				const span = spanPhrase(days);
 				const unavailable = hasPct
 					? undefined
-					: `Not enough history to measure a ${changeLabel?.[days] || days} window yet`;
+					: `Available once we have ${span === "year" ? "a year" : span} of rates`;
+				const described =
+					hasPct && base && quote
+						? pct === 0
+							? `${base} is level against ${quote} over ${span === "day" ? "the last day" : `the last ${span}`}`
+							: `${base} is ${pct > 0 ? "up" : "down"} ${Math.abs(pct).toFixed(2)}% against ${quote} over ${span === "day" ? "the last day" : `the last ${span}`}`
+						: undefined;
 
 				return (
 					<button
@@ -60,10 +62,7 @@ function PeriodFilter({ value, onchange, change, changeLabel }) {
 						type="button"
 						aria-pressed={isActive}
 						onClick={() => onchange(option.historyDays)}
-						title={
-							unavailable ||
-							`${label}: ${pct >= 0 ? "+" : "−"}${Math.abs(pct).toFixed(2)}% · measured by ratevo-analytics`
-						}
+						title={unavailable || described}
 						className={`pressable flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors sm:min-w-[3.75rem] sm:flex-none sm:px-2.5 sm:text-xs ${
 							isActive
 								? "bg-blue-500 text-white"

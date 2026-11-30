@@ -1,3 +1,5 @@
+import { useId, useState } from "react";
+
 
 /**
  * Shared primitives for the analytics surfaces.
@@ -38,7 +40,7 @@ export function RegisterPill({ kind = "measured", children }) {
 export function FieldLabel({ children, className = "" }) {
 	return (
 		<span
-			className={`block text-[11px] font-bold uppercase tracking-[.08em] text-slate-400 ${className}`}
+			className={`block text-[12.5px] font-semibold text-slate-500 ${className}`}
 		>
 			{children}
 		</span>
@@ -96,13 +98,13 @@ export function MeasuredRow({ label, value, unavailableReason, valueClassName = 
 }
 
 /** The card every analytics surface sits in. */
-export function AnalyticsCard({ title, note, pill = "measured", children, className = "", action }) {
+export function AnalyticsCard({ title, note, pill = null, children, className = "", action }) {
 	return (
 		<section className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-card ${className}`}>
 			{(title || action) && (
 				<header className="mb-4 flex items-center gap-3">
 					{title && <h3 className="text-[15px] font-bold text-slate-900">{title}</h3>}
-					{note && <span className="text-[11.5px] text-slate-400">{note}</span>}
+					{note && <span className="text-[12.5px] text-slate-500">{note}</span>}
 					{pill && (
 						<div className="ml-auto">
 							<RegisterPill kind={pill}>{pill === "measured" ? "Measured" : pill}</RegisterPill>
@@ -113,5 +115,40 @@ export function AnalyticsCard({ title, note, pill = "measured", children, classN
 			)}
 			{children}
 		</section>
+	);
+}
+
+/**
+ * A tap-friendly definition: an ⓘ button that opens one or two sentences.
+ *
+ * Hover-only `title` tooltips do not exist on phones, which is where most
+ * currency checks happen, so every definition a reader needs sits behind a real
+ * button that works with a tap, a click or the keyboard.
+ */
+export function InfoTip({ label, children, className = "" }) {
+	const [open, setOpen] = useState(false);
+	const id = useId();
+	return (
+		<span className={`inline ${className}`}>
+			<button
+				type="button"
+				aria-expanded={open}
+				aria-controls={id}
+				aria-label={open ? `Hide: what is ${label}?` : `What is ${label}?`}
+				onClick={() => setOpen((v) => !v)}
+				className="pressable-soft ml-1 inline-grid h-[18px] w-[18px] place-items-center rounded-full border border-slate-300 align-[-3px] text-[11px] font-bold leading-none text-slate-500 hover:border-slate-400 hover:text-slate-700"
+			>
+				i
+			</button>
+			{open && (
+				<span
+					id={id}
+					role="note"
+					className="mt-1.5 block rounded-lg bg-slate-50 px-2.5 py-2 text-[13px] font-normal normal-case leading-snug tracking-normal text-slate-600"
+				>
+					{children}
+				</span>
+			)}
+		</span>
 	);
 }

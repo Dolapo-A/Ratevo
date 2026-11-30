@@ -1,7 +1,9 @@
 import { FEATURES } from "../../config/features";
 import { AnalyticsCard } from "./primitives";
+import { useState } from "react";
 import { NoteSkeleton, WhatChangedSkeleton } from "../../components/Skeleton";
 import AnomalyList from "./AnomalyList";
+import { anomaliesInView } from "../../services/plainLanguage";
 import WhatChanged from "./WhatChanged";
 import CoverageNote from "./CoverageNote";
 import MissingDays from "./MissingDays";
@@ -15,26 +17,61 @@ import MissingDays from "./MissingDays";
  * converter looks exactly as it did before any of this shipped.
  */
 
+/**
+ * Everything about where the numbers come from, in one place and folded away.
+ *
+ * Coverage, missing days and the method used to sit beside the answers with the
+ * same weight. They matter for trust, but they are for the reader who goes
+ * looking, not the first read.
+ */
+function AboutThisData({ analytics }) {
+	const [open, setOpen] = useState(false);
+	const version = analytics?.scoreDetail?.version || analytics?.version;
+
+	return (
+		<section className="rounded-2xl border border-slate-200 bg-white" data-about-data>
+			<button
+				type="button"
+				onClick={() => setOpen((v) => !v)}
+				aria-expanded={open}
+				className="pressable-soft flex w-full items-center gap-2 px-5 py-3.5 text-left"
+			>
+				<span className="text-[14px] font-bold text-slate-800">About this data</span>
+				<span className="ml-auto text-[13px] font-semibold text-measured">
+					{open ? "Hide" : "Show"}
+				</span>
+			</button>
+			{open && (
+				<div className="space-y-3 px-5 pb-5 text-[13.5px] leading-relaxed text-slate-600">
+					<p>
+						These are mid-market rates from ExchangeRate-API: the midpoint between buying and
+						selling prices, recorded once a day. Banks and money transfer services usually give you
+						less than this.
+					</p>
+					{FEATURES.COVERAGE && <CoverageNote analytics={analytics} />}
+					{FEATURES.MISSING_DAYS && <MissingDays analytics={analytics} />}
+					{version && (
+						<p className="text-[12.5px] text-slate-500">
+							Figures calculated by Ratevo&apos;s analytics, method version {version}.
+						</p>
+					)}
+				</div>
+			)}
+		</section>
+	);
+}
+
 export default function AnalyticsPanel({ analytics, isLoading }) {
 	const enabled = Object.values(FEATURES).some(Boolean);
 
 	if (!enabled) return null;
 
+	const showAnomalies = FEATURES.ANOMALIES && anomaliesInView(analytics).length > 0;
+
 	return (
 		<div className="space-y-4">
-			{/* The intelligence card is not here: it sits above the converter in
-			    App.jsx, because the thing that differentiates Ratevo should be the
-			    first thing on the page rather than something below the fold. */}
-
+			{/* The rate card is not here: it sits above the converter in App.jsx. */}
 			<div className="grid gap-4 md:grid-cols-2">
-				{/* ---- anomalies, only when there are any ---- */}
-				{FEATURES.ANOMALIES && analytics?.anomalies?.length > 0 && (
-					<AnalyticsCard pill={null}>
-						<AnomalyList analytics={analytics} />
-					</AnalyticsCard>
-				)}
-
-				{/* ---- what changed ---- */}
 				{FEATURES.WHAT_CHANGED && (
 					<AnalyticsCard>
 						{isLoading ? (
@@ -45,16 +82,15 @@ export default function AnalyticsPanel({ analytics, isLoading }) {
 					</AnalyticsCard>
 				)}
 
-				{/* ---- the dates the snapshot job did not record ---- */}
-				{FEATURES.MISSING_DAYS && analytics && <MissingDays analytics={analytics} />}
+				{showAnomalies && (
+					<AnalyticsCard>
+						<AnomalyList analytics={analytics} />
+					</AnalyticsCard>
+				)}
 			</div>
 
-			{FEATURES.COVERAGE &&
-				(analytics ? (
-					<CoverageNote analytics={analytics} />
-				) : (
-					<NoteSkeleton lines={2} />
-				))}
+			{(FEATURES.COVERAGE || FEATURES.MISSING_DAYS) &&
+				(analytics ? <AboutThisData analytics={analytics} /> : <NoteSkeleton lines={2} />)}
 		</div>
 	);
 }
