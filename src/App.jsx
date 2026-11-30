@@ -286,7 +286,7 @@ function App() {
 						<LoadingRegion
 							isLoading={isConvertingRate}
 							label="Conversion"
-							className="min-w-0 p-4 flex-grow bg-slate-100 rounded-2xl"
+							className="min-w-0 p-4 flex-grow rounded-2xl border border-slate-200 bg-white shadow-card"
 						>
 						<div className="min-w-0 max-w-lg mx-auto">
 							{/* Title */}
@@ -433,7 +433,7 @@ function App() {
 							</div>
 						</LoadingRegion>
 
-					<div className="min-w-0 bg-slate-100 rounded-2xl h-full flex justify-center overflow-hidden">
+					<div className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-card h-full flex justify-center overflow-hidden">
 						<ErrorBoundary label="The chart could not be displayed.">
 							<ConversionChart
 								data={history.data}
