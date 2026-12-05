@@ -48,6 +48,36 @@ export async function fetchAnalytics(base, quote, period = 30) {
 export { fetchCurrencies, fetchQuote };
 
 /**
+ * The AI pair summary for one pair and window. Served by /api/insights.
+ *
+ * Two kinds of "no summary" come back from the server, and they are handled
+ * differently on purpose:
+ *
+ *   200 with `insight: null`  A normal answer. `insightUnavailable` says why
+ *                             (daily_limit_reached, not_configured, ...). It is
+ *                             returned as data so the card can choose what to say.
+ *   anything not 2xx          A real failure (bad request, no history, crash).
+ *                             It is thrown so React Query marks it as an error.
+ *
+ * Like fetchAnalytics, this hands the response over untouched. The server has
+ * already checked every number in the text against the engine's figures.
+ */
+export async function fetchInsight(base, quote, period = 30) {
+	const response = await fetch(
+		`${API_BASE_URL}/api/insights?base=${encodeURIComponent(base)}&quote=${encodeURIComponent(
+			quote
+		)}&period=${encodeURIComponent(period)}`
+	);
+
+	if (!response.ok) {
+		const body = await response.json().catch(() => ({}));
+		throw new Error(body.error || "Unable to load the AI summary for this pair");
+	}
+
+	return response.json();
+}
+
+/**
  * Every supported currency, ranked by how it moved against `base` over
  * `period` days. Served by /api/strength.
  */

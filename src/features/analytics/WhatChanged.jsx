@@ -1,5 +1,4 @@
-import { FieldLabel, RegisterPill } from "./primitives";
-import { FEATURES } from "../../config/features";
+import { FieldLabel } from "./primitives";
 import {
 	changeComparisonSentence,
 	comparisonTitle,
@@ -19,9 +18,9 @@ import {
  *            produced by the engine; the sentence is assembled there too, so the
  *            phrasing cannot drift from the number above it.
  *
- *   Layer 2  INTERPRETED. "Why does it matter." Reserved for a model, flagged
- *            off, and structurally separate so a generated claim can never be
- *            mistaken for a measurement.
+ *   Layer 2  INTERPRETED. This used to be a reserved, empty slot here. The AI
+ *            text now has its own card (PairInsight.jsx) under the rate card,
+ *            so a generated claim still never sits inside a measured card.
  *
  * The context line is not decoration. A bare "+2.9pp" invites a reader to supply
  * their own story; naming the trend and volatility alongside it states what was
@@ -33,47 +32,6 @@ import {
  * rendering nothing and leaving the reader to wonder whether the comparison was
  * made and found unremarkable.
  */
-
-/**
- * Layer 2, reserved.
- *
- * Deliberately empty. When a model writes here it will be told to speak only
- * about the figures in Layer 1, to mark uncertainty as uncertainty, and to avoid
- * causal claims it cannot cite — §25. The border and the register pill are the
- * affordance that will carry that distinction once there is something to show.
- */
-function InterpretationLayer({ analytics }) {
-	if (!FEATURES.INSIGHT_PANEL) return null;
-
-	// Naming the inputs is the point. The model's scope is bounded by what the
-	// engine measured, so the boundary is visible before anything is generated
-	// into it.
-	const inputs = [
-		analytics?.changePct === null || analytics?.changePct === undefined
-			? null
-			: `${Math.abs(analytics.changePct).toFixed(2)}% this window`,
-		analytics?.priorPeriod === null || analytics?.priorPeriod === undefined
-			? null
-			: `${Math.abs(analytics.priorPeriod).toFixed(2)}% the window before`,
-		analytics?.trendLabel || null,
-		analytics?.volatilityLabel || null,
-		analytics?.momentumLabel || null,
-	].filter(Boolean);
-
-	return (
-		<div className="mt-4 rounded-xl border border-ai-line bg-ai-soft/60 p-3">
-			<div className="mb-1.5 flex items-center gap-2">
-				<FieldLabel>Why does it matter?</FieldLabel>
-				<RegisterPill kind="ai">AI summary</RegisterPill>
-			</div>
-			<p className="text-[12px] leading-relaxed text-slate-600">
-				Interpretation is not switched on. When it is, it will speak only about these
-				figures — {inputs.join(" · ")} — and will not assert a cause Ratevo cannot
-				cite.
-			</p>
-		</div>
-	);
-}
 
 /**
  * A rate, at the precision a reader parses rather than measures.
@@ -265,8 +223,6 @@ export default function WhatChanged({ analytics }) {
 				</p>
 			)}
 
-			{/* ---- Layer 2: interpreted, flagged off ---- */}
-			<InterpretationLayer analytics={analytics} />
 		</div>
 	);
 }

@@ -33,7 +33,7 @@ export const PHASE_1 = {
  */
 export const PHASE_2_PLUS = {
 	WHAT_CHANGED: true, // needs two full windows of history, so it self-hides until then
-	INSIGHT_PANEL: false, // the measured | interpretation split
+	INSIGHT_PANEL: true, // the AI pair summary card, served by /api/insights
 	SCORE_METHOD: true, // the "how this is calculated" disclosure
 	STRENGTH: true, // currency rankings table, served by /api/strength
 	COMPARE: false, // side-by-side pair intelligence

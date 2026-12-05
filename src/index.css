@@ -274,3 +274,210 @@
 		box-shadow: none;
 	}
 }
+/**
+ * The AI pair summary's arrival (src/features/analytics/PairInsight.jsx).
+ *
+ * Opacity, transform and filter only, so the browser can animate on the
+ * compositor and the words never cause layout while they arrive. The
+ * reduced-motion block above shortens all of these to nothing, and the
+ * component sets no per-word delays in that case.
+ */
+@layer components {
+	/* Words wait, invisible, until the card is on screen. */
+	.insight-pending .insight-word {
+		opacity: 0;
+	}
+
+	/* Each word rises out of a soft blur. `both` holds the start frame during
+	   the word's delay and the end frame afterwards. */
+	@keyframes insight-word {
+		from {
+			opacity: 0;
+			filter: blur(6px);
+			transform: translateY(5px);
+		}
+		to {
+			opacity: 1;
+			filter: blur(0);
+			transform: none;
+		}
+	}
+
+	.insight-word {
+		display: inline-block;
+	}
+
+	.insight-revealing .insight-word {
+		animation: insight-word 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	/* A figure keeps the measured blue: it is a measurement inside AI text. The
+	   underline is a background, so it can draw in from left to right once the
+	   last word has landed. */
+	.insight-figure {
+		position: relative;
+		font-weight: 650;
+		color: #2b4ed8;
+		font-variant-numeric: tabular-nums;
+		cursor: help;
+		border-radius: 2px;
+		background-image: linear-gradient(#e9eefc, #e9eefc);
+		background-repeat: no-repeat;
+		background-position: 0 92%;
+		background-size: 0% 35%;
+		transition: background-size 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.insight-settled .insight-figure,
+	.insight-more .insight-figure {
+		background-size: 100% 35%;
+	}
+
+	/* Where the figure came from, on hover, keyboard focus or tap (a tap
+	   focuses it, because it has a tabindex). */
+	.insight-figure::after {
+		content: attr(data-tip);
+		position: absolute;
+		left: 50%;
+		bottom: calc(100% + 6px);
+		z-index: 10;
+		transform: translate(-50%, 4px);
+		white-space: nowrap;
+		pointer-events: none;
+		opacity: 0;
+		border-radius: 8px;
+		background: #0f172a;
+		padding: 5px 8px;
+		font-size: 11px;
+		font-weight: 600;
+		line-height: 1.3;
+		color: #fff;
+		transition:
+			opacity 0.15s,
+			transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.insight-figure:hover::after,
+	.insight-figure:focus-visible::after,
+	.insight-figure:focus::after {
+		opacity: 1;
+		transform: translate(-50%, 0);
+	}
+
+	/* One wash of light crosses the card as the text arrives. */
+	@keyframes insight-wash {
+		from {
+			opacity: 1;
+			background-position: 120% 0;
+		}
+		to {
+			opacity: 0;
+			background-position: -60% 0;
+		}
+	}
+
+	.insight-card::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		opacity: 0;
+		background: linear-gradient(105deg, transparent 30%, rgba(74, 158, 255, 0.14) 50%, transparent 70%);
+		background-size: 250% 100%;
+	}
+
+	.insight-arrive::before {
+		animation: insight-wash 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	/* Loading: the spark turns, the status line swaps, the lines shimmer. */
+	@keyframes insight-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	.insight-spin {
+		animation: insight-spin 2.4s linear infinite;
+	}
+
+	.insight-status {
+		animation: insight-rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	.insight-shimmer {
+		background: linear-gradient(90deg, #f1f5f9 0%, #e4f1ff 30%, #f1f5f9 60%);
+		background-size: 250% 100%;
+		animation: skeleton-sweep 1.6s linear infinite;
+	}
+
+	/* Things that slide up into place: the unavailable note, and each section
+	   and observation of the full breakdown, one after another. */
+	@keyframes insight-rise {
+		from {
+			opacity: 0;
+			transform: translateY(8px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	.insight-rise {
+		animation: insight-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	/* Opens to the content's real height by animating the grid row. */
+	.insight-more {
+		grid-template-rows: 0fr;
+		transition: grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.insight-more--open {
+		grid-template-rows: 1fr;
+	}
+
+	.insight-more--open .insight-section {
+		animation: insight-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	.insight-more--open .insight-section:nth-child(2) {
+		animation-delay: 70ms;
+	}
+
+	.insight-more--open .insight-section:nth-child(3) {
+		animation-delay: 140ms;
+	}
+
+	.insight-more--open .insight-section:nth-child(4) {
+		animation-delay: 210ms;
+	}
+
+	.insight-more--open .insight-observation {
+		animation: insight-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	.insight-more--open .insight-observation:nth-child(1) {
+		animation-delay: 180ms;
+	}
+
+	.insight-more--open .insight-observation:nth-child(2) {
+		animation-delay: 260ms;
+	}
+
+	.insight-more--open .insight-observation:nth-child(3) {
+		animation-delay: 340ms;
+	}
+
+	.insight-more--open .insight-observation:nth-child(4) {
+		animation-delay: 420ms;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.insight-more--open .insight-section,
+		.insight-more--open .insight-observation {
+			animation-delay: 0ms !important;
+		}
+	}
+}

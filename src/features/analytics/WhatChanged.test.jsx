@@ -7,8 +7,8 @@ import WhatChanged from "./WhatChanged";
  * engine produced, and — once switched on — a model's interpretation of them.
  *
  * These tests pin the boundary. The important ones are the negative cases: an
- * unmeasured comparison must render no numbers at all, and Layer 2 must stay
- * invisible while its flag is off, because a generated sentence appearing beside
+ * unmeasured comparison must render no numbers at all, and AI text must never
+ * appear inside this card (it lives in PairInsight), because a generated sentence appearing beside
  * a measured one without a register marking it is exactly the confusion the
  * layering exists to prevent.
  */
@@ -239,7 +239,7 @@ describe("WhatChanged", () => {
 		).toBeInTheDocument();
 	});
 
-	test("Layer 2 is invisible while its flag is off", () => {
+	test("no AI text appears inside this measured card (it has its own card)", () => {
 		render(<WhatChanged analytics={analyticsWith()} />);
 		expect(screen.queryByText("Why does it matter?")).not.toBeInTheDocument();
 		expect(screen.queryByText("AI summary")).not.toBeInTheDocument();

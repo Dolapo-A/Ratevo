@@ -12,6 +12,7 @@ import { useConversionHistory } from "./hooks/useConversionHistory";
 import ConversionChart from "./components/ConversionChart";
 import AnalyticsPanel from "./features/analytics/AnalyticsPanel";
 import IntelligenceCard from "./features/analytics/IntelligenceCard";
+import PairInsight from "./features/analytics/PairInsight";
 import CurrencyRankings from "./features/rankings/CurrencyRankings";
 import PillNav from "./components/PillNav";
 import { ROUTES, useHashRoute } from "./hooks/useHashRoute";
@@ -26,6 +27,7 @@ import {
 } from "./services/amountFormat";
 import { DEFAULT_PERIOD, getPeriod } from "./config/periods";
 import { useAnalytics } from "./hooks/useAnalytics";
+import { useInsight } from "./hooks/useInsight";
 import { pickTargetCurrency, selectCurrency } from "./services/currencyPair";
 import { anomaliesInView } from "./services/plainLanguage";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -81,6 +83,15 @@ function App() {
 		fromCurrency,
 		toCurrency,
 		analyticsPeriod
+	);
+
+	// The AI pair summary, for the same pair and window as the analytics above,
+	// so the words always describe the figures on screen. Behind its own flag.
+	const insight = useInsight(
+		fromCurrency,
+		toCurrency,
+		analyticsPeriod,
+		FEATURES.INSIGHT_PANEL
 	);
 
 	const {
@@ -282,10 +293,26 @@ function App() {
 						    last option off the right edge. A grid item defaults to
 						    `min-width: auto`, so it must be told it may shrink. */}
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-4 ">
+						{/* The AI summary lives in this grid so one element can sit in two
+						    places. From `lg` up it comes first and spans both columns, right
+						    under the rate card. Below `lg` the grid is one column and `order`
+						    puts it after the converter, so on a phone the converter stays on
+						    the first screen and the summary is the first thing below it. */}
+						{FEATURES.INSIGHT_PANEL && (
+							<div className="order-2 min-w-0 lg:order-first lg:col-span-2">
+								<ErrorBoundary label="The AI summary could not be displayed.">
+									<PairInsight
+										response={insight.response}
+										isLoading={insight.isLoading}
+										error={insight.error}
+									/>
+								</ErrorBoundary>
+							</div>
+						)}
 						<LoadingRegion
 							isLoading={isConvertingRate}
 							label="Conversion"
-							className="min-w-0 p-4 flex-grow rounded-2xl border border-slate-200 bg-white shadow-card"
+							className="order-1 min-w-0 p-4 flex-grow rounded-2xl border border-slate-200 bg-white shadow-card"
 						>
 						<div className="min-w-0 max-w-lg mx-auto">
 							{/* Title */}
@@ -432,7 +459,7 @@ function App() {
 							</div>
 						</LoadingRegion>
 
-					<div className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-card h-full flex justify-center overflow-hidden">
+					<div className="order-3 min-w-0 rounded-2xl border border-slate-200 bg-white shadow-card h-full flex justify-center overflow-hidden">
 						<ErrorBoundary label="The chart could not be displayed.">
 							<ConversionChart
 								data={history.data}
