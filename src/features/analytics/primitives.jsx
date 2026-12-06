@@ -40,7 +40,7 @@ export function RegisterPill({ kind = "measured", children }) {
 export function FieldLabel({ children, className = "" }) {
 	return (
 		<span
-			className={`block text-[11px] font-bold uppercase tracking-[.08em] text-slate-400 ${className}`}
+			className={`block text-[11px] font-bold uppercase tracking-[.08em] text-slate-500 ${className}`}
 		>
 			{children}
 		</span>

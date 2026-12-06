@@ -1,0 +1,88 @@
+import { BellIcon, ChartBarIcon, HomeIcon } from "@heroicons/react/24/outline";
+import { ROUTES, hrefFor } from "../hooks/useHashRoute";
+
+/**
+ * The app's navigation: a top bar on wider screens and a tab bar along the
+ * bottom of a phone, where the thumb already is.
+ *
+ * Both list the same pages from one array, so they can't drift apart. The
+ * active page is a solid dark pill on desktop and the brand blue on the tab bar.
+ */
+const ICONS = {
+	[ROUTES.home]: HomeIcon,
+	[ROUTES.rankings]: ChartBarIcon,
+	[ROUTES.alerts]: BellIcon,
+};
+
+function DataDate({ asOf }) {
+	if (!asOf) return null;
+	return (
+		<span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-600">
+			<span aria-hidden="true" className="h-2 w-2 rounded-full bg-direction-up" />
+			Rates for {asOf}
+			<span className="hidden text-slate-500 lg:inline">· updated once a day</span>
+		</span>
+	);
+}
+
+export default function AppNav({ pages, route, asOf }) {
+	return (
+		<>
+			<header className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-3 pb-2 pt-4">
+				<div className="flex items-center gap-6">
+					<a
+						href={hrefFor(ROUTES.home)}
+						className="focus-ring flex items-center gap-2.5 rounded-xl text-slate-900"
+						aria-label="Ratevo, go to Today"
+					>
+						<img src="/logo.svg" alt="" className="h-8 w-8" />
+						<span className="text-[19px] font-bold tracking-tight">Ratevo</span>
+					</a>
+					<nav aria-label="Pages" className="hidden items-center gap-1 md:flex">
+						{pages.map((p) => {
+							const active = p.route === route;
+							return (
+								<a
+									key={p.route}
+									href={hrefFor(p.route)}
+									aria-current={active ? "page" : undefined}
+									className={`pressable focus-ring rounded-full px-4 py-2 text-[14.5px] font-medium ${
+										active
+											? "bg-slate-900 text-white"
+											: "text-slate-600 hover:bg-slate-200/60 hover:text-slate-900"
+									}`}
+								>
+									{p.label}
+								</a>
+							);
+						})}
+					</nav>
+				</div>
+				<DataDate asOf={asOf} />
+			</header>
+
+			<nav
+				aria-label="Pages"
+				className="fixed inset-x-0 bottom-0 z-40 flex border-t border-slate-200 bg-white/90 px-2 pb-[max(env(safe-area-inset-bottom),10px)] pt-1 backdrop-blur-md md:hidden"
+			>
+				{pages.map((p) => {
+					const Icon = ICONS[p.route];
+					const active = p.route === route;
+					return (
+						<a
+							key={p.route}
+							href={hrefFor(p.route)}
+							aria-current={active ? "page" : undefined}
+							className={`pressable focus-ring flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[11.5px] font-semibold ${
+								active ? "text-measured" : "text-slate-500"
+							}`}
+						>
+							{Icon && <Icon aria-hidden="true" className={`h-6 w-6 transition-transform duration-200 ${active ? "scale-105" : ""}`} />}
+							{p.label}
+						</a>
+					);
+				})}
+			</nav>
+		</>
+	);
+}

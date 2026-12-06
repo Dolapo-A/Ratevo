@@ -1,0 +1,90 @@
+import { describe, expect, test } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { FullPicture, PairHero } from "./PairView";
+
+const analytics = {
+	period: 30,
+	currentRate: 1365.57,
+	changePct: 1.3,
+	change: { 30: 1.3 },
+	trend: "upward",
+	persistence: 0.567,
+	momentum: "moderate",
+	volatility: "moderate",
+	dailyVolPct: 0.46,
+	annualisedVolPct: 8.8,
+	move: { from: 1348.03, to: 1365.57, abs: 17.54, pct: 1.3 },
+	range: { days: 30, low: 1345.87, high: 1380.14, lowDate: "2026-11-03", highDate: "2026-11-24", position: 0.57, positionPct: 57, fromHighPct: 1.06, fromLowPct: 1.46 },
+	coverage: { last: "2026-12-06", available: 353, measurableDays: 30 },
+	score: 64,
+	scoreBand: "Positive",
+	scoreDetail: {
+		band: "positive",
+		version: "1.0.0",
+		components: [
+			{ key: "performance", value: 55, weight: 0.3 },
+			{ key: "momentum", value: 60, weight: 0.25 },
+			{ key: "trend", value: 68, weight: 0.25 },
+			{ key: "stability", value: 78, weight: 0.2 },
+		],
+	},
+};
+
+describe("the pair hero", () => {
+	test("leads with the rate, says what it means, and links the score to the full picture", () => {
+		render(
+			<PairHero analytics={analytics} base="USD" quote="NGN">
+				<p>converter here</p>
+			</PairHero>
+		);
+		expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("1 USD = 1,365.57 NGN");
+		expect(screen.getByRole("link", { name: /Ratevo score\s*64\s*\/100/ })).toHaveAttribute("href", "#full-picture");
+		expect(screen.getByText(/Where today sits/)).toBeInTheDocument();
+		expect(screen.getByText("converter here")).toBeInTheDocument();
+	});
+});
+
+describe("the full picture", () => {
+	test("shows every measure: direction, momentum, swings and where today sits", () => {
+		render(<FullPicture analytics={analytics} base="USD" quote="NGN" />);
+		const section = screen.getByRole("region", { name: "The full picture" });
+		expect(within(section).getByText(/USD rising against NGN/)).toBeInTheDocument();
+		expect(within(section).getByText("Steady pace")).toBeInTheDocument();
+		expect(within(section).getByText(/Over a year that adds up to about 9%/)).toBeInTheDocument();
+		expect(within(section).getByText("1.1% below the 30-day high and 1.5% above the low.")).toBeInTheDocument();
+	});
+
+	test("shows the score with its four weighted parts, and the method on request", () => {
+		render(<FullPicture analytics={analytics} base="USD" quote="NGN" />);
+		expect(screen.getByRole("img", { name: /Ratevo score 64 out of 100/ })).toBeInTheDocument();
+		const parts = document.querySelectorAll("[data-factor]");
+		expect(parts).toHaveLength(4);
+		expect(screen.getByText("30%")).toBeInTheDocument();
+
+		fireEvent.click(screen.getByRole("button", { name: "How we calculate the score" }));
+		expect(screen.getByText(/the same rates always give the same score/)).toBeInTheDocument();
+	});
+
+	test("says the score isn't ready when there isn't enough history", () => {
+		render(<FullPicture analytics={{ ...analytics, score: null, scoreDetail: null }} base="USD" quote="NGN" />);
+		expect(screen.getByText("Not ready yet")).toBeInTheDocument();
+	});
+});
+
+import { compactPct } from "../../services/compactPct";
+
+describe("period changes", () => {
+	test("use fewer decimals as they grow, so huge moves still fit", () => {
+		expect(compactPct(0.254)).toBe("0.25%");
+		expect(compactPct(-12.44)).toBe("12.4%");
+		expect(compactPct(1232.3)).toBe("1,232%");
+	});
+
+	test("flag extreme moves in plain words", () => {
+		render(
+			<PairHero analytics={{ ...analytics, change: { 1: 0.01, 7: 1232.3, 365: 1243.26 } }} base="ZWL" quote="GBP" />
+		);
+		expect(screen.getByLabelText("7 days: up 1,232%")).toBeInTheDocument();
+		expect(screen.getByText(/redenominated/)).toBeInTheDocument();
+	});
+});

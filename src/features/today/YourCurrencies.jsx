@@ -1,0 +1,179 @@
+import { useEffect, useRef } from "react";
+import { PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import CurrencyFlag from "../../components/CurrencyFlag";
+import { useAnalytics } from "../../hooks/useAnalytics";
+import { useConversionHistory } from "../../hooks/useConversionHistory";
+import { pairHref } from "../../hooks/useHashRoute";
+import formatRate from "../../services/rateFormatter";
+import { pairKey } from "../../services/savedPairs";
+
+/**
+ * "Your currencies": the pairs this visitor keeps, each with today's rate, the
+ * 30-day change, a sparkline of that month and the Ratevo score.
+ *
+ * A column beside the pair on desktop; a row of cards to swipe through above it
+ * on a phone. Each row is a link to the pair, so it can be opened in a new tab
+ * and the back button returns to the previous pair.
+ */
+
+const WINDOW = 30;
+
+function sparkPath(points, width = 100, height = 32, pad = 3) {
+	const values = points.map((p) => p.value).filter(Number.isFinite);
+	if (values.length < 2) return null;
+	const min = Math.min(...values);
+	const span = Math.max(...values) - min || 1;
+	return values
+		.map((v, i) => {
+			const x = (i * width) / (values.length - 1);
+			const y = pad + (1 - (v - min) / span) * (height - 2 * pad);
+			return `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+		})
+		.join(" ");
+}
+
+function changeText(pct) {
+	if (!Number.isFinite(pct)) return "—";
+	const sign = pct > 0 ? "+" : pct < 0 ? "−" : "";
+	return `${sign}${Math.abs(pct).toFixed(1)}%`;
+}
+
+function PairRow({ pair, selected, onRemove }) {
+	const { base, quote } = pair;
+	const { analytics, isLoading } = useAnalytics(base, quote, WINDOW);
+	const { history } = useConversionHistory(base, quote, WINDOW);
+
+	const change = analytics?.change?.[WINDOW] ?? analytics?.changePct ?? null;
+	const direction = !Number.isFinite(change) ? "flat" : change >= 0 ? "up" : "down";
+	const path = sparkPath(history?.data || []);
+	const rate = analytics?.currentRate;
+	const score = analytics?.score;
+
+	// On a phone the list scrolls sideways, so bring the open pair into view.
+	const itemRef = useRef(null);
+	useEffect(() => {
+		const el = itemRef.current;
+		if (!selected || !el?.scrollIntoView || typeof window.matchMedia !== "function") return;
+		if (!window.matchMedia("(max-width: 1023px)").matches) return;
+		const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		el.scrollIntoView({ inline: "center", block: "nearest", behavior: reduce ? "auto" : "smooth" });
+	}, [selected]);
+
+	const label = `${base} to ${quote}${Number.isFinite(rate) ? `, 1 ${base} = ${formatRate(rate)} ${quote}` : ""}${
+		Number.isFinite(change) ? `, ${changeText(change)} in 30 days` : ""
+	}${Number.isFinite(score) ? `, Ratevo score ${score}` : ""}`;
+
+	return (
+		<li ref={itemRef} className="group relative min-w-[232px] snap-start lg:min-w-0">
+			<a
+				href={pairHref(base, quote)}
+				aria-current={selected ? "true" : undefined}
+				aria-label={label}
+				className={`pressable-soft focus-ring grid grid-cols-[auto_minmax(0,1fr)_64px] items-center gap-x-3 gap-y-1 rounded-2xl border px-3 py-3 transition-[background-color,border-color,transform] duration-200 lg:grid-cols-[auto_minmax(0,1fr)_52px_54px] lg:hover:translate-x-0.5 ${
+					selected
+						? "border-measured-line bg-measured-soft"
+						: "border-slate-200 bg-white hover:border-slate-300 lg:border-transparent lg:bg-transparent lg:hover:bg-slate-50"
+				}`}
+			>
+				<span aria-hidden="true" className="flex items-center">
+					<CurrencyFlag code={base} className="h-[22px] w-[30px] rounded-[5px] object-cover ring-2 ring-white" />
+					<CurrencyFlag code={quote} className="-ml-2.5 h-[22px] w-[30px] rounded-[5px] object-cover ring-2 ring-white" />
+				</span>
+				<span aria-hidden="true" className="flex min-w-0 flex-col">
+					<span className="whitespace-nowrap text-[15px] font-semibold text-slate-900">
+						{base} → {quote}
+					</span>
+					<span className="num truncate text-[13px] tabular-nums text-slate-600">
+						{isLoading ? (
+							<span className="inline-block h-3 w-20 animate-pulse rounded bg-slate-200 align-middle" />
+						) : Number.isFinite(rate) ? (
+							formatRate(rate)
+						) : (
+							"No rate yet"
+						)}
+					</span>
+				</span>
+				<span aria-hidden="true" className="col-start-3 row-span-1 hidden h-8 lg:block">
+					{path ? (
+						<svg width="52" height="32" viewBox="0 0 100 32" preserveAspectRatio="none" className="overflow-visible">
+							<path
+								d={path}
+								fill="none"
+								strokeWidth="1.75"
+								vectorEffect="non-scaling-stroke"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								className={direction === "down" ? "stroke-direction-down" : "stroke-direction-up"}
+							/>
+						</svg>
+					) : null}
+				</span>
+				<span aria-hidden="true" className="flex flex-col items-end leading-tight">
+					<span
+						className={`num text-[14px] font-semibold tabular-nums ${
+							direction === "down" ? "text-direction-down" : direction === "up" ? "text-direction-up" : "text-slate-500"
+						}`}
+					>
+						{isLoading ? "" : changeText(change)}
+					</span>
+					{Number.isFinite(score) ? (
+						<span className="num mt-0.5 whitespace-nowrap text-[11.5px] tabular-nums text-slate-500">score {score}</span>
+					) : null}
+				</span>
+			</a>
+			<button
+				type="button"
+				onClick={() => onRemove(pair)}
+				aria-label={`Remove ${base} to ${quote} from your currencies`}
+				className="pressable focus-ring absolute -right-1.5 -top-1.5 flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 opacity-100 shadow-card hover:text-slate-900 lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100"
+			>
+				<XMarkIcon aria-hidden="true" className="h-3.5 w-3.5" />
+			</button>
+		</li>
+	);
+}
+
+export default function YourCurrencies({ pairs, current, isCurrentSaved, onSave, onRemove }) {
+	const currentKey = current ? pairKey(current) : null;
+	const canSave = current && current.base && current.quote && current.base !== current.quote && !isCurrentSaved;
+
+	return (
+		<section
+			aria-labelledby="your-currencies-title"
+			className="min-w-0 lg:flex lg:max-h-[calc(100vh-2rem)] lg:flex-col lg:rounded-[20px] lg:border lg:border-slate-200 lg:bg-white lg:p-3 lg:shadow-raised"
+		>
+			<div className="flex items-baseline justify-between px-1 pb-2 lg:px-2 lg:pt-1">
+				<h2 id="your-currencies-title" className="text-[16px] font-semibold tracking-tight text-slate-900">
+					Your currencies
+				</h2>
+				<span className="text-[12.5px] text-slate-500">Last 30 days</span>
+			</div>
+
+			{pairs.length > 0 ? (
+				<ul className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 pt-1.5 [scrollbar-width:none] lg:mx-0 lg:min-h-0 lg:flex-col lg:gap-1 lg:overflow-y-auto lg:overflow-x-visible lg:px-1.5 lg:pb-1.5 lg:pt-1.5 lg:[scrollbar-width:thin] [&::-webkit-scrollbar]:hidden">
+					{pairs.map((pair) => (
+						<PairRow key={pairKey(pair)} pair={pair} selected={pairKey(pair) === currentKey} onRemove={onRemove} />
+					))}
+				</ul>
+			) : (
+				<p className="px-1 text-[14px] leading-relaxed text-slate-600 lg:px-2">
+					Save the pairs you check often and they’ll be here every time you come back, with what changed.
+				</p>
+			)}
+
+			{canSave ? (
+				<button
+					type="button"
+					onClick={() => onSave(current)}
+					className="pressable focus-ring mt-2 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-dashed border-slate-300 px-4 text-[14px] font-semibold text-slate-700 hover:border-measured-line hover:bg-measured-soft hover:text-measured-deep"
+				>
+					<PlusIcon aria-hidden="true" className="h-4 w-4" />
+					Save {current.base} → {current.quote}
+				</button>
+			) : null}
+			<p className="mt-2 hidden px-2 text-[12.5px] leading-snug text-slate-500 lg:block">
+				Saved on this device only. No account needed.
+			</p>
+		</section>
+	);
+}
