@@ -120,7 +120,7 @@ export default function ConversionChart({
 				change={change}
 			/>
 
-			<div className="flex-1 min-h-[450px] lg:min-h-96 pr-4 pb-4">
+			<div className="h-[360px] sm:h-[420px] pr-4 pb-4">
 				{isLoading && (
 					<LoadingRegion isLoading label="Rate history">
 						<div className="content-center">

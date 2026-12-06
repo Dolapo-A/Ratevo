@@ -75,7 +75,7 @@ function Measure({ label, info, value, detail, unavailable, children }) {
  * left and high on the right, is the convention people already know from 52-week
  * range bars and flight price ranges.
  */
-function RangeTrack({ positionPct, rate, revealed, reducedMotion }) {
+export function RangeTrack({ positionPct, rate, revealed, reducedMotion }) {
 	const at = Math.max(0, Math.min(100, positionPct));
 	// Keep the label inside the card at either end.
 	const labelShift = at < 15 ? "translate-x-0" : at > 85 ? "-translate-x-full" : "-translate-x-1/2";
@@ -116,7 +116,7 @@ function RangeTrack({ positionPct, rate, revealed, reducedMotion }) {
  * that, so a score of 40 fills two fifths of a fixed track every time. The figure
  * is exposed to assistive technology once, through the label.
  */
-function ScoreGauge({ score, band }) {
+export function ScoreGauge({ score, band, size = 104 }) {
 	const reducedMotion = usePrefersReducedMotion();
 	const radius = 40;
 	const circumference = Math.PI * radius;
@@ -138,8 +138,8 @@ function ScoreGauge({ score, band }) {
 
 	return (
 		<svg
-			width="104"
-			height="60"
+			width={size}
+			height={Math.round((size * 60) / 104)}
 			viewBox="0 0 104 60"
 			role="img"
 			aria-label={`Ratevo score ${score} out of 100, ${band}`}

@@ -11,11 +11,14 @@ import { useQuote } from "./hooks/useQuote";
 import { useConversionHistory } from "./hooks/useConversionHistory";
 import ConversionChart from "./components/ConversionChart";
 import AnalyticsPanel from "./features/analytics/AnalyticsPanel";
-import IntelligenceCard from "./features/analytics/IntelligenceCard";
+import { FullPicture, PairHero } from "./features/today/PairView";
 import PairInsight from "./features/analytics/PairInsight";
 import CurrencyRankings from "./features/rankings/CurrencyRankings";
-import PillNav from "./components/PillNav";
-import { ROUTES, useHashRoute } from "./hooks/useHashRoute";
+import AppNav from "./components/AppNav";
+import YourCurrencies from "./features/today/YourCurrencies";
+import AlertsPage from "./features/alerts/AlertsPage";
+import { ROUTES, replacePairInUrl, useHashLocation } from "./hooks/useHashRoute";
+import { useSavedPairs } from "./hooks/useSavedPairs";
 import { FEATURES } from "./config/features";
 import formatRate from "./services/rateFormatter";
 import { formatDate } from "./services/dateFormat";
@@ -50,8 +53,13 @@ function App() {
 	// Starts at 100 so the converter shows a real figure on arrival rather than an
 	// empty dash.
 	const [amount, setAmount] = useState("100");
-	const [fromCurrency, setFromCurrency] = useState("USD");
-	const [toCurrency, setToCurrency] = useState("");
+	// Which pair opens: the one in the link (#/pair/GBP-NGN), else the first the
+	// visitor saved, else USD to their local currency (worked out below).
+	const { route, pair: urlPair } = useHashLocation();
+	const savedPairs = useSavedPairs();
+	const [startPair] = useState(() => urlPair ?? savedPairs.pairs[0] ?? null);
+	const [fromCurrency, setFromCurrency] = useState(startPair?.base ?? "USD");
+	const [toCurrency, setToCurrency] = useState(startPair?.quote ?? "");
 	const [convertedAmount, setConvertedAmount] = useState(null);
 	const [isFromModalOpen, setIsFromModalOpen] = useState(false);
 	const [isToModalOpen, setIsToModalOpen] = useState(false);
@@ -60,13 +68,35 @@ function App() {
 	// "restore focus to <body>" is the same as losing the user's place.
 	const fromTriggerRef = useRef(null);
 	const toTriggerRef = useRef(null);
-	const [hasSetInitialCurrency, setHasSetInitialCurrency] = useState(false);
-	const route = useHashRoute();
+	const [hasSetInitialCurrency, setHasSetInitialCurrency] = useState(Boolean(startPair));
 	const pages = [
-		{ route: ROUTES.home, label: "Converter" },
-		...(FEATURES.STRENGTH ? [{ route: ROUTES.rankings, label: "Currency rankings" }] : []),
+		{ route: ROUTES.home, label: "Today" },
+		...(FEATURES.STRENGTH ? [{ route: ROUTES.rankings, label: "Rankings" }] : []),
+		{ route: ROUTES.alerts, label: "Alerts" },
 	];
 	const onRankings = FEATURES.STRENGTH && route === ROUTES.rankings;
+	const onAlerts = route === ROUTES.alerts;
+	const activeRoute = onRankings ? ROUTES.rankings : onAlerts ? ROUTES.alerts : ROUTES.home;
+
+	// A pair link opened from "Your currencies" (or pasted in) switches the page
+	// to that pair.
+	useEffect(() => {
+		if (!urlPair) return;
+		setFromCurrency(urlPair.base);
+		setToCurrency(urlPair.quote);
+		setHasSetInitialCurrency(true);
+	}, [urlPair?.base, urlPair?.quote]); // eslint-disable-line react-hooks/exhaustive-deps
+
+	// The address bar follows the pair on screen, so it can always be shared.
+	// On a first visit the pair also becomes the first of "Your currencies", so
+	// the list isn't empty the first time someone sees it.
+	const { isFirstVisit, add: savePair } = savedPairs;
+	useEffect(() => {
+		if (!fromCurrency || !toCurrency || fromCurrency === toCurrency) return;
+		replacePairInUrl(fromCurrency, toCurrency);
+		if (isFirstVisit) savePair({ base: fromCurrency, quote: toCurrency });
+	}, [fromCurrency, toCurrency, isFirstVisit, savePair]);
+	const currentPair = { base: fromCurrency, quote: toCurrency };
 	// One period, driving both the chart and the analytics. Selecting 3M on the
 	// chart now gives 3M analytics without a second click.
 	const [period, setPeriod] = useState(DEFAULT_PERIOD.historyDays);
@@ -168,6 +198,18 @@ function App() {
 
 	const conversionRate = quote?.rate ?? null;
 
+	// What the same amount got a month ago, from the 30-day change the engine
+	// measured. Answers "am I getting more or less than last month?" in money.
+	const monthChange = analytics?.change?.[30];
+	const monthAgo =
+		conversionRate && amountNumber > 0 && Number.isFinite(monthChange) && fromCurrency !== toCurrency
+			? (() => {
+					const then = (amountNumber * conversionRate) / (1 + monthChange / 100);
+					const diff = amountNumber * conversionRate - then;
+					return { then, diff };
+				})()
+			: null;
+
 	// What the converter is still waiting on. Kept separate from the analytics and
 	// history states because those have their own regions — a slow chart must not
 	// hold up the amount the user is typing.
@@ -219,7 +261,7 @@ function App() {
 				}}
 			/>
 
-			<div className="flex flex-col min-h-screen bg-slate-50 px-4 lg:px-6">
+			<div className="flex flex-col min-h-screen bg-slate-50 px-4 pb-28 md:pb-0 lg:px-6">
 				<Analytics />
 				{queryError ? (
 					<div className="mb-4 rounded-xl border border-red-200 bg-red-50 py-3 text-red-800">
@@ -233,13 +275,17 @@ function App() {
 					</div>
 				) : null}
 
-				{/* A floating pill rather than a full-width bar: it holds the logo and
-				    one segment per page, stays reachable while scrolling, and scrolls
-				    sideways on a phone once more pages are added. */}
-				<PillNav pages={pages} route={onRankings ? ROUTES.rankings : ROUTES.home} />
+				{/* Top bar on wider screens, tab bar along the bottom of a phone. */}
+				<AppNav
+					pages={pages}
+					route={activeRoute}
+					asOf={quoteAsOf ? formatDate(String(quoteAsOf).slice(0, 10)) : null}
+				/>
 
-				{onRankings ? (
-					<main className="w-full max-w-screen-xl m-auto mt-4">
+				{onAlerts ? (
+					<AlertsPage />
+				) : onRankings ? (
+					<main className="w-full max-w-[1600px] m-auto mt-4">
 						<ErrorBoundary label="The currency rankings could not be displayed.">
 							<CurrencyRankings currencies={currencies} />
 						</ErrorBoundary>
@@ -247,76 +293,34 @@ function App() {
 				) : (
 				<>
 
-				{/* The page says what Ratevo is before it asks for anything.
-				    The converter is how people arrive, but a converter is the one
-				    thing every competitor does too — so the differentiator is stated
-				    up front rather than left below the fold to be found. */}
-				<header className="px-4 lg:px-6 mt-4 mb-10 max-w-screen-lg m-auto">
-					<h1 className="text-[22px] font-semibold leading-tight tracking-tight text-center text-slate-900 sm:text-2xl">
-						Know where today&apos;s rate stands.
-					</h1>
-					<p className="mt-1.5 text-[13.5px] leading-relaxed text-center text-slate-500">
-						Convert between 161 currencies and see how today&apos;s rate compares with
-						recent weeks: its highs and lows, which way it&apos;s heading, and how much it
-						usually moves. Rates update once a day.
-					</p>
-				</header>
-
-				
-				<div className="max-w-screen-xl m-auto">
-					{/* The intelligence card sits above the converter deliberately: it is
-				    the reason to stay, and putting it first makes the first screen the
-				    pitch and the tool at once. */}
-				{FEATURES.INTELLIGENCE && (
-					<div className="mb-4">
-						<LoadingRegion
-							isLoading={isLoadingAnalytics && !analytics}
-							label="Rate intelligence"
-						>
-							{analytics ? (
-								<IntelligenceCard
-									analytics={analytics}
-									baseCurrency={fromCurrency}
-									quoteCurrency={toCurrency}
-								/>
-							) : (
-								<IntelligenceCardSkeleton />
-							)}
-						</LoadingRegion>
-					</div>
-				)}
-				{/* `min-w-0` on the children, not just on this grid.
-						    Without it the chart column refused to shrink below its content
-						    width, and the converter column — which has an amount input that
-						    sizes to its content — took the rest. On a 390px phone the chart
-						    cell collapsed to 159px, which is what pushed the period filter's
-						    last option off the right edge. A grid item defaults to
-						    `min-width: auto`, so it must be told it may shrink. */}
-					<div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-4 ">
-						{/* The AI summary lives in this grid so one element can sit in two
-						    places. From `lg` up it comes first and spans both columns, right
-						    under the rate card. Below `lg` the grid is one column and `order`
-						    puts it after the converter, so on a phone the converter stays on
-						    the first screen and the summary is the first thing below it. */}
-						{FEATURES.INSIGHT_PANEL && (
-							<div className="order-2 min-w-0 lg:order-first lg:col-span-2">
-								<ErrorBoundary label="The AI summary could not be displayed.">
-									<PairInsight
-										response={insight.response}
-										isLoading={insight.isLoading}
-										error={insight.error}
-									/>
-								</ErrorBoundary>
-							</div>
-						)}
+				<div className="mx-auto mt-2 grid w-full max-w-[1600px] gap-5 lg:mt-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-6">
+				<aside aria-label="Your saved currency pairs" className="min-w-0 lg:sticky lg:top-4 lg:self-start">
+					<YourCurrencies
+						pairs={savedPairs.pairs}
+						current={currentPair}
+						isCurrentSaved={savedPairs.has(currentPair)}
+						onSave={savedPairs.add}
+						onRemove={savedPairs.remove}
+					/>
+				</aside>
+				<div className="min-w-0">
+				<div className="flex min-w-0 flex-col gap-5 lg:gap-6">
+				{/* The rate and the converter share one card: what today's rate is,
+				    what it means, and what your amount gets, in one glance. */}
+				<PairHero
+					analytics={analytics}
+					base={fromCurrency}
+					quote={toCurrency}
+					isLoading={isLoadingAnalytics}
+				>
 						<LoadingRegion
 							isLoading={isConvertingRate}
 							label="Conversion"
-							className="order-1 min-w-0 p-4 flex-grow rounded-2xl border border-slate-200 bg-white shadow-card"
+							className="min-w-0"
 						>
-						<div className="min-w-0 max-w-lg mx-auto">
+						<div className="min-w-0">
 							{/* Title */}
-							<h2 className="text-lg font-semibold mb-2 tracking-tight">
+							<h2 className="text-[15px] font-semibold mb-1 tracking-tight">
 								Convert
 							</h2>
 							<p className="text-gray-500 text-[13px] mb-4">
@@ -325,8 +329,8 @@ function App() {
 
 							{/* Amount Input Section */}
 							<div className="mb-4">
-								<label className="block text-gray-600 mb-2">You convert</label>
-								<div className="p-4 rounded-2xl bg-white border border-gray-200 flex justify-between items-center gap-3 figure-fit">
+								<label className="block text-[13.5px] text-slate-600 mb-1.5">You convert</label>
+								<div className="px-3 py-2.5 rounded-2xl bg-white border border-gray-200 flex justify-between items-center gap-3 figure-fit">
 									<div className="flex items-center gap-2">
 										<button
 											type="button"
@@ -372,10 +376,10 @@ function App() {
 
 							{/* Amount to Receive */}
 							<div className="mb-6">
-								<label className="block text-gray-600 mb-2">
+								<label className="block text-[13.5px] text-slate-600 mb-1.5">
 									You get <span className="text-[12px] text-gray-400">(at the mid-market rate)</span>
 								</label>
-								<div className="p-4 rounded-2xl bg-white border border-gray-200 flex justify-between items-center gap-3 figure-fit">
+								<div className="px-3 py-2.5 rounded-2xl bg-white border border-gray-200 flex justify-between items-center gap-3 figure-fit">
 									{isLoadingLocation || isLoadingCurrencies || isLoadingQuote ? (
 										<CurrencyChipSkeleton />
 									) : (
@@ -391,7 +395,7 @@ function App() {
 											<ChevronDownIcon className="w-4 h-4 text-gray-400" />
 										</button>
 									)}
-									<span className="figure-fit__value min-w-0 flex-1 text-right font-bold text-slate-900">
+									<span className="figure-fit__value min-w-0 flex-1 text-right font-semibold text-slate-900">
 										{isConvertingRate ? (
 											<span className="inline-block align-middle">
 												<AmountSkeleton />
@@ -404,7 +408,7 @@ function App() {
 												>
 													{convertedFigure ?? "—"}
 												</span>
-												<span className="figure-fit__unit ml-1.5 text-lg font-semibold text-gray-400">
+												<span className="figure-fit__unit ml-1.5 text-sm font-semibold text-slate-500">
 													{toCurrency}
 												</span>
 											</>
@@ -415,21 +419,25 @@ function App() {
 
 							{/* Conversion Details */}
 							<div className="bg-gray-50 rounded-2xl p-4 mb-6 space-y-2">
-								<div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
-									<span className="text-gray-600">Mid-market rate</span>
+								<div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-[14px]">
+									<span className="text-slate-600">The other way</span>
 									{isConvertingRate ? (
 										<InlineValueSkeleton widthClass="w-28" />
 									) : (
-										<span className="num tabular-nums">
-											{1} {fromCurrency} ={" "}
-											{conversionRate ? formatRate(conversionRate) : "—"}{" "}
-											{toCurrency}
+										<span className="num tabular-nums text-slate-900">
+											1 {toCurrency} ={" "}
+											{conversionRate && fromCurrency !== toCurrency ? formatRate(1 / conversionRate) : "—"}{" "}
+											{fromCurrency}
 										</span>
 									)}
 								</div>
-								{conversionRate && fromCurrency !== toCurrency ? (
-									<p className="num text-[12px] tabular-nums text-gray-500">
-										1 {toCurrency} = {formatRate(1 / conversionRate)} {fromCurrency}
+								{monthAgo ? (
+									<p className="num text-[13px] leading-snug tabular-nums text-slate-700" data-month-ago>
+										A month ago {groupDigits(amount)} {fromCurrency} got {formatConverted(monthAgo.then, toCurrency)}, so you get{" "}
+										<b className={monthAgo.diff >= 0 ? "text-direction-up" : "text-direction-down"}>
+											{formatConverted(Math.abs(monthAgo.diff), toCurrency)} {monthAgo.diff >= 0 ? "more" : "less"}
+										</b>{" "}
+										today.
 									</p>
 								) : null}
 								<p className="pt-1 text-[12px] leading-snug text-gray-400">
@@ -458,8 +466,31 @@ function App() {
 							/>
 							</div>
 						</LoadingRegion>
+				</PairHero>
 
-					<div className="order-3 min-w-0 rounded-2xl border border-slate-200 bg-white shadow-card h-full flex justify-center overflow-hidden">
+				{FEATURES.INSIGHT_PANEL && (
+					<div className="min-w-0">
+						<ErrorBoundary label="The AI summary could not be displayed.">
+							<PairInsight
+								response={insight.response}
+								isLoading={insight.isLoading}
+								error={insight.error}
+							/>
+						</ErrorBoundary>
+					</div>
+				)}
+
+				{FEATURES.INTELLIGENCE && (
+					<ErrorBoundary label="The full picture could not be displayed.">
+						{analytics ? (
+							<FullPicture analytics={analytics} base={fromCurrency} quote={toCurrency} />
+						) : isLoadingAnalytics ? (
+							<IntelligenceCardSkeleton />
+						) : null}
+					</ErrorBoundary>
+				)}
+
+					<div className="min-w-0 rounded-[20px] border border-slate-200 bg-white shadow-card flex justify-center overflow-hidden">
 						<ErrorBoundary label="The chart could not be displayed.">
 							<ConversionChart
 								data={history.data}
@@ -482,7 +513,6 @@ function App() {
 							/>
 						</ErrorBoundary>
 					</div>
-				</div>
 
 				{/* Analytics. Every surface below is independently flagged in
 				    src/config/features.js, so this block can ship a piece at a
@@ -494,6 +524,8 @@ function App() {
 					</ErrorBoundary>
 				</div>
 
+				</div>
+				</div>
 				</div>
 				</>
 				)}
