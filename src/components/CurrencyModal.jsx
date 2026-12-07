@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { currencyFlag } from "/src/currencyFlag";
 
 /**
@@ -181,7 +182,13 @@ function CurrencyModal({
 
 	if (!isOpen) return null;
 
-	return (
+	// Rendered into <body>, not where the picker was opened. The converter is a
+	// size container (container-type, for its narrow layout) inside a sticky
+	// column, and either one traps a `fixed` child: the dialog was positioned
+	// against the converter card and stacked under the chart beside it. From
+	// <body>, z-50 is measured against the page, above the sticky section
+	// switcher (z-30) and the phone tab bar (z-40).
+	return createPortal(
 		<div
 			className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 motion-safe:animate-[fadeIn_180ms_ease-out]"
 			onClick={onClose}
@@ -287,7 +294,8 @@ function CurrencyModal({
 					</div>
 				</div>
 			</div>
-		</div>
+		</div>,
+		document.body
 	);
 }
 

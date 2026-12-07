@@ -180,14 +180,16 @@ export function pctMagnitude(value, digits = 1) {
  * "Today's rate is about average for the last 30 days. USD has been slowly
  * gaining against NGN, with moderate day-to-day swings."
  */
-export function summarySentence(analytics, base, quote) {
+export function summarySentence(analytics, base, quote, { withRange = true } = {}) {
 	if (!analytics) return null;
 	const days = analytics.range?.days ?? analytics.period;
 	const parts = [];
 
+	// The pair view prints range position beside its own track, so it asks for
+	// the sentence without it rather than saying the same thing twice.
 	const r = analytics.range;
 	const position = Number.isFinite(r?.position) ? r.position : Number.isFinite(r?.positionPct) ? r.positionPct / 100 : null;
-	const where = rangePositionClause(position, days);
+	const where = withRange ? rangePositionClause(position, days) : null;
 	if (where) parts.push(`Today's rate is ${where}.`);
 
 	const t = TREND[analytics.trend];

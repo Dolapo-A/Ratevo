@@ -53,16 +53,45 @@ describe("the pair hero", () => {
 		expect(screen.getByText(/Where today sits/)).toBeInTheDocument();
 		expect(screen.getByText("converter here")).toBeInTheDocument();
 	});
+
+	test("is an executive summary: the move, one line of interpretation, and range position said once", () => {
+		render(<PairHero analytics={analytics} base="USD" quote="NGN" />);
+		expect(document.querySelector("[data-move-line]")).toHaveTextContent(
+			"1 USD now buys 17.54 more NGN than 30 days ago (+1.3%)."
+		);
+		// The interpretation leaves range position to the track beside it.
+		const interpretation = document.querySelector("[data-interpretation]");
+		expect(interpretation).toHaveTextContent(/USD has been slowly gaining against NGN/);
+		expect(interpretation).not.toHaveTextContent(/Today's rate is/);
+		// Every window's change is detail, and lives in the full picture.
+		expect(screen.queryByText(/How 1 USD has moved against NGN/)).not.toBeInTheDocument();
+	});
+
+	test("lets the page open the full picture itself when it needs to switch section first", () => {
+		const calls = [];
+		render(<PairHero analytics={analytics} base="USD" quote="NGN" onOpenDetail={(id) => calls.push(id)} />);
+		fireEvent.click(screen.getByRole("link", { name: /Ratevo Trend Score/ }));
+		expect(calls).toEqual(["full-picture"]);
+	});
 });
 
 describe("the full picture", () => {
-	test("shows every measure: direction, momentum, swings and where today sits", () => {
-		render(<FullPicture analytics={analytics} base="USD" quote="NGN" />);
+	test("shows direction, momentum and swings, without repeating the rate card", () => {
+		render(
+			<FullPicture
+				analytics={{ ...analytics, dayCounts: { recorded: 28, up: 16 } }}
+				base="USD"
+				quote="NGN"
+			/>
+		);
 		const section = screen.getByRole("region", { name: "The full picture" });
 		expect(within(section).getByText(/USD rising against NGN/)).toBeInTheDocument();
+		expect(within(section).getByText("It rose on 16 of 28 recorded days.")).toBeInTheDocument();
 		expect(within(section).getByText("Steady pace")).toBeInTheDocument();
 		expect(within(section).getByText(/Over a year that adds up to about 9%/)).toBeInTheDocument();
-		expect(within(section).getByText("1.1% below the 30-day high and 1.5% above the low.")).toBeInTheDocument();
+		// The move and range position are the rate card's; not said again here.
+		expect(within(section).queryByText(/now buys/)).not.toBeInTheDocument();
+		expect(within(section).queryByText(/below the 30-day high/)).not.toBeInTheDocument();
 	});
 
 	test("shows the score with its four weighted parts, and the method on request", () => {
@@ -93,7 +122,7 @@ describe("period changes", () => {
 
 	test("flag extreme moves in plain words", () => {
 		render(
-			<PairHero analytics={{ ...analytics, change: { 1: 0.01, 7: 1232.3, 365: 1243.26 } }} base="ZWL" quote="GBP" />
+			<FullPicture analytics={{ ...analytics, change: { 1: 0.01, 7: 1232.3, 365: 1243.26 } }} base="ZWL" quote="GBP" />
 		);
 		expect(screen.getByLabelText("7 days: up 1,232%")).toBeInTheDocument();
 		expect(screen.getByText(/redenominated/)).toBeInTheDocument();

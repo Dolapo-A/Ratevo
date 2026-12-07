@@ -504,3 +504,165 @@
 		animation: none;
 	}
 }
+
+/**
+ * The Today workspace (backlog items 5 and 16).
+ *
+ * One flat set of panels, placed by named grid areas so each width gets its own
+ * arrangement without rendering anything twice:
+ *
+ *   < 1024px      one section at a time (Overview / Analysis / Data &
+ *                 methodology), chosen by SectionNav. Each group is a column.
+ *   1024–1279px   saved pairs with the converter under them | the analysis.
+ *   1280–1439px   saved pairs | rate | converter across the top, the analysis
+ *                 full width beneath, so the centre is never squeezed.
+ *   ≥ 1440px      the full workspace: saved pairs | analysis | converter, with
+ *                 both side columns sticky so conversion is always in reach.
+ *
+ * From 1024px the group wrappers are `display: contents`, so their children
+ * become grid items and the sections stop mattering to layout.
+ */
+.today-group {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+.today-group[data-active="false"] {
+	display: none;
+}
+/* On a phone the quick check comes first: rate, converter, chart. The saved
+   pairs strip follows, one swipe away. (DOM order is the workspace's.) */
+@media (max-width: 1023.98px) {
+	.today-hero { order: 1; }
+	.today-conv { order: 2; }
+	.today-chart { order: 3; }
+	.today-pairs { order: 4; }
+}
+
+@media (min-width: 1024px) {
+	.today-grid {
+		display: grid;
+		gap: 24px;
+		align-items: start;
+		grid-template-columns: 300px minmax(0, 1fr);
+		/* The converter tucks under the saved pairs in the side column, so the
+		   centre keeps its width and conversion stays beside the analysis. */
+		grid-template-areas:
+			"pairs hero"
+			"conv  hero"
+			"conv  chart"
+			"conv  insight"
+			"conv  full"
+			"conv  more"
+			"conv  data";
+	}
+	.today-group,
+	.today-group[data-active="false"] {
+		display: contents;
+	}
+	.today-pairs { grid-area: pairs; }
+	.today-hero { grid-area: hero; }
+	.today-conv {
+		grid-area: conv;
+		position: sticky;
+		top: 16px;
+	}
+	.today-chart { grid-area: chart; }
+	.today-insight { grid-area: insight; }
+	.today-full { grid-area: full; }
+	.today-more { grid-area: more; }
+	.today-data { grid-area: data; }
+}
+
+@media (min-width: 1280px) {
+	.today-grid {
+		grid-template-columns: 300px minmax(0, 1fr) 340px;
+		grid-template-areas:
+			"pairs hero conv"
+			"pairs chart chart"
+			"pairs insight insight"
+			"pairs full full"
+			"pairs more more"
+			"pairs data data";
+	}
+	.today-pairs {
+		position: sticky;
+		top: 16px;
+	}
+	/* Rate and converter share the top row; match their heights. */
+	.today-hero,
+	.today-conv {
+		position: static;
+		align-self: stretch;
+	}
+	.today-hero > section,
+	.today-conv > section {
+		height: 100%;
+	}
+}
+
+@media (min-width: 1440px) {
+	.today-grid {
+		grid-template-columns: 300px minmax(0, 1fr) 360px;
+		grid-template-areas:
+			"pairs hero conv"
+			"pairs chart conv"
+			"pairs insight conv"
+			"pairs full conv"
+			"pairs more conv"
+			"pairs data conv";
+	}
+	.today-conv {
+		align-self: start;
+		position: sticky;
+		top: 16px;
+	}
+	.today-conv > section {
+		height: auto;
+	}
+}
+
+/* The swatch for "no rate recorded" in the chart key, matching the hatching. */
+.chart-gap-swatch {
+	background-image: repeating-linear-gradient(
+		45deg,
+		rgba(148, 163, 184, 0.45) 0 1.5px,
+		transparent 1.5px 4px
+	);
+}
+
+/* The rate card splits into story | range when the card itself is wide enough. */
+.hero-body {
+	container-type: inline-size;
+}
+.hero-split {
+	display: grid;
+	gap: 24px;
+}
+@container (min-width: 620px) {
+	.hero-split {
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+		column-gap: 40px;
+		align-items: end;
+	}
+	.hero-where {
+		border-left: 1px solid #e2e8f0;
+		padding-left: 32px;
+	}
+}
+
+/* In a narrow column (the side rail on a laptop, a small phone) the figure gets
+   its own line under the currency chip, so a large amount is never cut off. */
+.converter {
+	container-type: inline-size;
+}
+@container (max-width: 340px) {
+	.converter-field {
+		flex-wrap: wrap;
+		row-gap: 4px;
+	}
+	.converter-field > .figure-fit__value {
+		flex-basis: 100%;
+		padding: 0 4px 2px;
+	}
+}
