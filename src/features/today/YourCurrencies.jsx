@@ -72,10 +72,17 @@ export function PairRowView({ pair, analytics, history, isLoading = false, selec
 	const itemRef = useRef(null);
 	useEffect(() => {
 		const el = itemRef.current;
-		if (!selected || !el?.scrollIntoView || typeof window.matchMedia !== "function") return;
+		if (!selected || !el || typeof window.matchMedia !== "function") return;
 		if (!window.matchMedia("(max-width: 1023px)").matches) return;
 		const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-		el.scrollIntoView({ inline: "center", block: "nearest", behavior: reduce ? "auto" : "smooth" });
+		// Scroll the strip sideways only. scrollIntoView would also scroll the
+		// page down to the strip, which sits below the chart on a phone.
+		const strip = el.parentElement;
+		if (strip?.scrollTo) {
+			const offset = el.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+			const left = strip.scrollLeft + offset - (strip.clientWidth - el.offsetWidth) / 2;
+			strip.scrollTo({ left: Math.max(0, left), behavior: reduce ? "auto" : "smooth" });
+		}
 	}, [selected]);
 
 	const label = `${base} to ${quote}${Number.isFinite(rate) ? `, 1 ${base} = ${formatRate(rate)} ${quote}` : ""}${
@@ -88,7 +95,7 @@ export function PairRowView({ pair, analytics, history, isLoading = false, selec
 				href={`${hrefPrefix}${pairHref(base, quote)}`}
 				aria-current={selected ? "true" : undefined}
 				aria-label={label}
-				className={`pressable-soft focus-ring grid grid-cols-[auto_minmax(0,1fr)_64px] items-center gap-x-3 gap-y-1 rounded-2xl border px-3 py-3 transition-[background-color,border-color,transform] duration-200 lg:grid-cols-[auto_minmax(0,1fr)_52px_54px] lg:hover:translate-x-0.5 ${
+				className={`pressable-soft focus-ring grid grid-cols-[auto_minmax(0,1fr)_64px] items-center gap-x-3 gap-y-1 rounded-2xl border px-3 py-3 transition-[background-color,border-color,transform] duration-200 lg:grid-cols-[auto_minmax(0,1fr)_40px_auto] lg:gap-x-2.5 lg:px-2.5 lg:hover:translate-x-0.5 ${
 					selected
 						? "border-measured-line bg-measured-soft"
 						: "border-slate-200 bg-white hover:border-slate-300 lg:border-transparent lg:bg-transparent lg:hover:bg-slate-50"
@@ -114,7 +121,7 @@ export function PairRowView({ pair, analytics, history, isLoading = false, selec
 				</span>
 				<span aria-hidden="true" className="col-start-3 row-span-1 hidden h-8 lg:block">
 					{path ? (
-						<svg width="52" height="32" viewBox="0 0 100 32" preserveAspectRatio="none" className="overflow-visible">
+						<svg width="40" height="32" viewBox="0 0 100 32" preserveAspectRatio="none" className="overflow-visible">
 							<path
 								d={path}
 								fill="none"

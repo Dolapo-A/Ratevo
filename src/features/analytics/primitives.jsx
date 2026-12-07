@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { InformationCircleIcon } from "@heroicons/react/24/outline";
 
 
 /**
@@ -136,9 +137,10 @@ export function InfoTip({ label, children, className = "" }) {
 				aria-controls={id}
 				aria-label={open ? `Hide: what is ${label}?` : `What is ${label}?`}
 				onClick={() => setOpen((v) => !v)}
-				className="pressable-soft ml-1 inline-grid h-4 w-4 place-items-center rounded-full border border-slate-300 align-[-3px] text-[10px] font-bold normal-case leading-none tracking-normal text-slate-400 hover:border-slate-400 hover:text-slate-600"
+				className="pressable-soft relative ml-1 inline-grid h-4 w-4 place-items-center rounded-full align-[-3px] normal-case leading-none tracking-normal text-slate-400 before:absolute before:-inset-3 before:content-[''] hover:text-slate-600"
 			>
-				i
+				{/* 16px to look at, 40px to press: the ::before pads the target. */}
+				<InformationCircleIcon aria-hidden="true" className="h-4 w-4" />
 			</button>
 			{open && (
 				<span

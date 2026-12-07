@@ -1,7 +1,8 @@
 import { FEATURES } from "../../config/features";
 import { AnalyticsCard } from "./primitives";
-import { useState } from "react";
-import { NoteSkeleton, WhatChangedSkeleton } from "../../components/Skeleton";
+import { useEffect, useId, useState } from "react";
+import { ChevronDownIcon } from "@heroicons/react/24/outline";
+import { WhatChangedSkeleton } from "../../components/Skeleton";
 import AnomalyList from "./AnomalyList";
 import { anomaliesInView } from "../../services/plainLanguage";
 import WhatChanged from "./WhatChanged";
@@ -18,43 +19,71 @@ import MissingDays from "./MissingDays";
  */
 
 /**
- * Everything about where the numbers come from, in one place and folded away.
+ * "Data & methodology": where the numbers come from, in one place.
  *
- * Coverage, missing days and the method used to sit beside the answers with the
- * same weight. They matter for trust, but they are for the reader who goes
- * looking, not the first read.
+ * Source, how windows are counted, coverage, missing days and the method
+ * version matter for trust, but they are for the reader who goes looking, not
+ * the first read. So this card is the quietest on the page: no shadow, a tinted
+ * ground, and on a wide screen it starts folded (progressive disclosure,
+ * backlog item 5). On a phone it is the whole of the "Data & methodology"
+ * section, so it starts open there.
  */
-function AboutThisData({ analytics }) {
-	const [open, setOpen] = useState(false);
+export function DataAndMethodology({ analytics, defaultOpen = false }) {
+	const [open, setOpen] = useState(defaultOpen);
+	const contentId = useId();
 	const version = analytics?.scoreDetail?.version || analytics?.version;
+	const days = analytics?.range?.days ?? analytics?.period;
+
+	useEffect(() => setOpen(defaultOpen), [defaultOpen]);
 
 	return (
-		<section className="rounded-xl border border-possible-line bg-possible-soft" data-about-data>
-			<button
-				type="button"
-				onClick={() => setOpen((v) => !v)}
-				aria-expanded={open}
-				className="pressable-soft flex w-full items-center gap-2 px-3 py-2.5 text-left active:opacity-80"
-			>
-				<span className="text-[12px] font-bold text-possible">About this data</span>
-				<span className="ml-auto text-[11px] font-bold text-possible/70">
-					{open ? "Hide" : "Show"}
-				</span>
-			</button>
+		<section
+			aria-labelledby={`${contentId}-title`}
+			className="rounded-[20px] border border-slate-200 bg-slate-100/60"
+			data-about-data
+		>
+			<h2 id={`${contentId}-title`} className="m-0">
+				<button
+					type="button"
+					onClick={() => setOpen((v) => !v)}
+					aria-expanded={open}
+					aria-controls={contentId}
+					className="pressable-soft focus-ring flex min-h-[52px] w-full items-center gap-3 rounded-[20px] px-4 text-left sm:px-6"
+				>
+					<span className="text-[15px] font-bold tracking-tight text-slate-900">Data & methodology</span>
+					<span className="hidden text-[12.5px] text-slate-500 sm:inline">Source, coverage and how we calculate</span>
+					<ChevronDownIcon
+						aria-hidden="true"
+						className={`ml-auto h-4 w-4 text-slate-500 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+					/>
+				</button>
+			</h2>
 			{open && (
-				<div className="space-y-2 px-3 pb-3 text-[11.5px] leading-relaxed text-possible/90">
-					<p>
-						These are mid-market rates from ExchangeRate-API: the midpoint between buying and
-						selling prices, recorded once a day. Banks and money transfer services usually give you
-						less than this.
-					</p>
-					{FEATURES.COVERAGE && <CoverageNote analytics={analytics} />}
-					{FEATURES.MISSING_DAYS && <MissingDays analytics={analytics} />}
-					{version && (
-						<p className="text-possible/80">
-							Figures calculated by Ratevo&apos;s analytics, method version {version}.
+				<div id={contentId} className="grid gap-x-10 gap-y-4 px-4 pb-5 text-[13px] leading-relaxed text-slate-600 sm:px-6 md:grid-cols-2">
+					<div className="space-y-2">
+						<h3 className="text-[13px] font-semibold text-slate-900">Source</h3>
+						<p>
+							Mid-market rates from ExchangeRate-API: the midpoint between buying and selling prices,
+							recorded once a day. Banks and money transfer services usually give you less than this.
 						</p>
-					)}
+						<h3 className="pt-1 text-[13px] font-semibold text-slate-900">How periods are counted</h3>
+						<p>
+							Every period counts calendar days back from the latest recorded rate
+							{Number.isFinite(days) && days > 1 ? `, so the ${days}-day view covers ${days + 1} dates` : ""}. The
+							chart, the figures and the AI summary all use the same dates.
+						</p>
+						{version && (
+							<p className="text-slate-500">
+								Figures and the Ratevo Trend Score come from Ratevo&apos;s analytics, method version {version}. The
+								same rates always give the same figures.
+							</p>
+						)}
+					</div>
+					<div className="space-y-2">
+						<h3 className="text-[13px] font-semibold text-slate-900">Coverage</h3>
+						{FEATURES.COVERAGE && <CoverageNote analytics={analytics} />}
+						{FEATURES.MISSING_DAYS && <MissingDays analytics={analytics} />}
+					</div>
 				</div>
 			)}
 		</section>
@@ -69,9 +98,7 @@ export default function AnalyticsPanel({ analytics, isLoading }) {
 	const showAnomalies = FEATURES.ANOMALIES && anomaliesInView(analytics).length > 0;
 
 	return (
-		<div className="space-y-4">
-			{/* The rate card is not here: it sits above the converter in App.jsx. */}
-			<div className="grid gap-4 md:grid-cols-2">
+		<div className="grid gap-4 md:grid-cols-2">
 				{FEATURES.WHAT_CHANGED && (
 					<AnalyticsCard>
 						{isLoading ? (
@@ -87,10 +114,6 @@ export default function AnalyticsPanel({ analytics, isLoading }) {
 						<AnomalyList analytics={analytics} />
 					</AnalyticsCard>
 				)}
-			</div>
-
-			{(FEATURES.COVERAGE || FEATURES.MISSING_DAYS) &&
-				(analytics ? <AboutThisData analytics={analytics} /> : <NoteSkeleton lines={2} />)}
 		</div>
 	);
 }

@@ -1,16 +1,16 @@
 import { Analytics } from "@vercel/analytics/react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useFetchCurrencies } from "./hooks/useFetchCurrencies";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { ChevronDownIcon, ArrowsUpDownIcon } from "@heroicons/react/24/outline";
-import CurrencyFlag from "./components/CurrencyFlag";
-import CurrencyModal from "./components/CurrencyModal";
 import { Toaster, toast } from "react-hot-toast";
 import { useUserLocation } from "./hooks/useUserLocation";
 import { useQuote } from "./hooks/useQuote";
 import { useConversionHistory } from "./hooks/useConversionHistory";
 import ConversionChart from "./components/ConversionChart";
-import AnalyticsPanel from "./features/analytics/AnalyticsPanel";
+import AnalyticsPanel, { DataAndMethodology } from "./features/analytics/AnalyticsPanel";
+import Converter from "./features/today/Converter";
+import SectionNav from "./features/today/SectionNav";
+import { useMediaQuery } from "./hooks/useMediaQuery";
 import { FullPicture, PairHero } from "./features/today/PairView";
 import PairInsight from "./features/analytics/PairInsight";
 import CurrencyRankings from "./features/rankings/CurrencyRankings";
@@ -20,27 +20,14 @@ import AlertsPage from "./features/alerts/AlertsPage";
 import { ROUTES, replacePairInUrl, useHashLocation } from "./hooks/useHashRoute";
 import { useSavedPairs } from "./hooks/useSavedPairs";
 import { FEATURES } from "./config/features";
-import formatRate from "./services/rateFormatter";
 import { formatDate } from "./services/dateFormat";
-import {
-	groupDigits,
-	sanitizeAmountInput,
-	formatConverted,
-	figureSizeClass,
-} from "./services/amountFormat";
 import { DEFAULT_PERIOD, getPeriod } from "./config/periods";
 import { useAnalytics } from "./hooks/useAnalytics";
 import { useInsight } from "./hooks/useInsight";
 import { pickTargetCurrency, selectCurrency } from "./services/currencyPair";
 import { anomaliesInView } from "./services/plainLanguage";
 import ErrorBoundary from "./components/ErrorBoundary";
-import {
-	AmountSkeleton,
-	CurrencyChipSkeleton,
-	InlineValueSkeleton,
-	IntelligenceCardSkeleton,
-	LoadingRegion,
-} from "./components/Skeleton";
+import { IntelligenceCardSkeleton, NoteSkeleton } from "./components/Skeleton";
 
 function App() {
 	const {
@@ -61,13 +48,6 @@ function App() {
 	const [fromCurrency, setFromCurrency] = useState(startPair?.base ?? "USD");
 	const [toCurrency, setToCurrency] = useState(startPair?.quote ?? "");
 	const [convertedAmount, setConvertedAmount] = useState(null);
-	const [isFromModalOpen, setIsFromModalOpen] = useState(false);
-	const [isToModalOpen, setIsToModalOpen] = useState(false);
-	// The dialogs hand focus back to these on close. Capturing whatever happened
-	// to be focused instead would record <body> for every mouse user, and
-	// "restore focus to <body>" is the same as losing the user's place.
-	const fromTriggerRef = useRef(null);
-	const toTriggerRef = useRef(null);
 	const [hasSetInitialCurrency, setHasSetInitialCurrency] = useState(Boolean(startPair));
 	const pages = [
 		{ route: ROUTES.home, label: "Today" },
@@ -101,6 +81,36 @@ function App() {
 	// chart now gives 3M analytics without a second click.
 	const [period, setPeriod] = useState(DEFAULT_PERIOD.historyDays);
 	const analyticsPeriod = getPeriod(period).analyticsDays;
+
+	// Below lg the pair view shows one section at a time (Overview, Analysis,
+	// Data & methodology); from lg up it is a workspace that shows them all.
+	const isWorkspace = useMediaQuery("(min-width: 1024px)");
+	const [section, setSection] = useState("overview");
+	const showSection = useCallback((next) => {
+		setSection(next);
+		// Start the new section at its top, not wherever the last one was
+		// scrolled to. Only when the reader is already below the switcher.
+		const nav = document.querySelector('[aria-label="Sections of this pair"]');
+		if (nav && nav.getBoundingClientRect().top <= 0) {
+			const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+			const top = window.scrollY + document.getElementById("section-overview").getBoundingClientRect().top - nav.offsetHeight - 8;
+			window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+		}
+	}, []);
+	// The score chip in the rate card links to the full picture. On a phone that
+	// lives in Analysis, so switch there first, then scroll to it.
+	const openDetail = useCallback(
+		(id) => {
+			if (!isWorkspace) setSection("analysis");
+			requestAnimationFrame(() => {
+				const el = document.getElementById(id);
+				if (!el) return;
+				const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+				el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+			});
+		},
+		[isWorkspace]
+	);
 
 	// The period filter shows each window's own change under its label. The
 	// engine returns `change` for every window on every request, so one fetch
@@ -139,10 +149,6 @@ function App() {
 	// The input is held as raw digits and grouped for display, so grouping commas
 	// never re-enter the value on the next keystroke.
 	const amountNumber = Number(amount) || 0;
-
-	// Derived once and reused by the figure, its title, and its type scale, so the
-	// three can never disagree about what is on screen.
-	const convertedFigure = formatConverted(convertedAmount);
 
 	useEffect(() => {
 		if (!amount || amountNumber <= 0 || fromCurrency === toCurrency) {
@@ -306,239 +312,111 @@ function App() {
 				) : (
 				<>
 
-				<div className="mx-auto mt-2 grid w-full max-w-[1600px] gap-5 lg:mt-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-6">
-				<aside aria-label="Your saved currency pairs" className="min-w-0 lg:sticky lg:top-4 lg:self-start">
-					<YourCurrencies
-						pairs={savedPairs.pairs}
-						current={currentPair}
-						isCurrentSaved={savedPairs.has(currentPair)}
-						onSave={savedPairs.add}
-						onRemove={savedPairs.remove}
-					/>
-				</aside>
-				<div className="min-w-0">
-				<div className="flex min-w-0 flex-col gap-5 lg:gap-6">
-				{/* The rate and the converter share one card: what today's rate is,
-				    what it means, and what your amount gets, in one glance. */}
-				<PairHero
-					analytics={analytics}
-					base={fromCurrency}
-					quote={toCurrency}
-					isLoading={isLoadingAnalytics}
-				>
-						<LoadingRegion
-							isLoading={isConvertingRate}
-							label="Conversion"
-							className="min-w-0"
-						>
-						<div className="min-w-0">
-							{/* Title */}
-							<h2 className="text-[15px] font-semibold mb-1 tracking-tight">
-								Convert
-							</h2>
-							<p className="text-gray-500 text-[13px] mb-4">
-								Enter an amount and choose your currencies
-							</p>
+				{/* Below lg: three sections, one at a time. From lg up: the workspace,
+				    every section at once, laid out by .today-grid in index.css. */}
+				<SectionNav value={section} onChange={showSection} />
 
-							{/* Amount Input Section */}
-							<div className="mb-4">
-								<label className="block text-[13.5px] text-slate-600 mb-1.5">You convert</label>
-								<div className="px-3 py-2.5 rounded-2xl bg-white border border-gray-200 flex justify-between items-center gap-3 figure-fit">
-									<div className="flex items-center gap-2">
-										<button
-											type="button"
-										ref={fromTriggerRef}
-											aria-label={`Select base currency, currently ${fromCurrency}`}
-											className="pressable-soft flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-full hover:bg-slate-100 active:bg-slate-200"
-											onClick={() => setIsFromModalOpen(true)}
-										>
-										{/* CurrencyFlag rather than an inline <img>: `toCurrency` starts as an
-										    empty string, so `currencyFlag[""]` was undefined and this used to
-										    request `/flags/undefined.png`. The old fallback pointed at
-										    `/flags/default-flag.png`, which is not in public/flags — so a miss
-										    became one 404 and then another, with no image either way. */}
-										<CurrencyFlag code={fromCurrency} className="w-7 h-5" />
-											<span>{fromCurrency}</span>
-											<ChevronDownIcon className="w-4 h-4 text-gray-400" />
-										</button>
-									</div>
-									<input
-										type="text"
-										inputMode="decimal"
-										aria-label="Amount to convert"
-										value={groupDigits(amount)}
-										onChange={(e) => setAmount(sanitizeAmountInput(e.target.value))}
-										className={`figure-fit__value focus-ring min-w-0 flex-1 bg-transparent text-right focus:outline-none ${figureSizeClass(groupDigits(amount))}`}
-										placeholder="0.00"
-									/>
-								</div>
-							</div>
-
-							{/* Swap Button */}
-							<div className="flex justify-center -my-2 relative">
-								<button
-									type="button"
-									onClick={handleSwapCurrencies}
-									disabled={!toCurrency}
-									aria-label={`Swap currencies: ${fromCurrency} and ${toCurrency || "none selected"}`}
-									className="pressable bg-white border border-gray-200 rounded-full p-2 hover:bg-gray-50 active:bg-gray-100"
-								>
-									<ArrowsUpDownIcon className="w-5 h-5 text-gray-400" />
-								</button>
-							</div>
-
-							{/* Amount to Receive */}
-							<div className="mb-6">
-								<label className="block text-[13.5px] text-slate-600 mb-1.5">
-									You get <span className="text-[12px] text-gray-400">(at the mid-market rate)</span>
-								</label>
-								<div className="px-3 py-2.5 rounded-2xl bg-white border border-gray-200 flex justify-between items-center gap-3 figure-fit">
-									{isLoadingLocation || isLoadingCurrencies || isLoadingQuote ? (
-										<CurrencyChipSkeleton />
-									) : (
-										<button
-											type="button"
-											ref={toTriggerRef}
-											aria-label={`Select target currency, currently ${toCurrency}`}
-											className="pressable-soft flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-full hover:bg-slate-100 active:bg-slate-200"
-											onClick={() => setIsToModalOpen(true)}
-										>
-										<CurrencyFlag code={toCurrency} className="w-7 h-5" />
-											<span>{toCurrency}</span>
-											<ChevronDownIcon className="w-4 h-4 text-gray-400" />
-										</button>
-									)}
-									<span className="figure-fit__value min-w-0 flex-1 text-right font-semibold text-slate-900">
-										{isConvertingRate ? (
-											<span className="inline-block align-middle">
-												<AmountSkeleton />
-											</span>
-										) : (
-											<>
-												<span
-													className={figureSizeClass(convertedFigure)}
-													title={convertedFigure ?? undefined}
-												>
-													{convertedFigure ?? "—"}
-												</span>
-												<span className="figure-fit__unit ml-1.5 text-sm font-semibold text-slate-500">
-													{toCurrency}
-												</span>
-											</>
-										)}
-									</span>
-								</div>
-							</div>
-
-							{/* Conversion Details */}
-							<div className="bg-gray-50 rounded-2xl p-4 mb-6 space-y-2">
-								<div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-[14px]">
-									<span className="text-slate-600">The other way</span>
-									{isConvertingRate ? (
-										<InlineValueSkeleton widthClass="w-28" />
-									) : (
-										<span className="num tabular-nums text-slate-900">
-											1 {toCurrency} ={" "}
-											{conversionRate && fromCurrency !== toCurrency ? formatRate(1 / conversionRate) : "—"}{" "}
-											{fromCurrency}
-										</span>
-									)}
-								</div>
-								{monthAgo ? (
-									<p className="num text-[13px] leading-snug tabular-nums text-slate-700" data-month-ago>
-										On {formatDate(monthAgo.date)}, {groupDigits(amount)} {fromCurrency} got {formatConverted(monthAgo.then, toCurrency)}, so you get{" "}
-										<b className={monthAgo.diff >= 0 ? "text-direction-up" : "text-direction-down"}>
-											{formatConverted(Math.abs(monthAgo.diff), toCurrency)} {monthAgo.diff >= 0 ? "more" : "less"}
-										</b>{" "}
-										today.
-									</p>
-								) : null}
-								<p className="pt-1 text-[12px] leading-snug text-gray-400">
-									Banks and money transfer services usually give you less than this, because
-									they add a fee or a margin.
-								</p>
-							</div>
-
-							{/* Add Currency Modals */}
-							<CurrencyModal
-								isOpen={isFromModalOpen}
-								onClose={() => setIsFromModalOpen(false)}
-								onSelect={handleSelectCurrency("from")}
-								currencies={currencies}
-								selectedCurrency={fromCurrency}
-								returnFocusTo={fromTriggerRef}
+				<div className="today-grid mx-auto mt-3 w-full max-w-[1600px] lg:mt-4">
+					{/* Overview: the quick check. */}
+					<div id="section-overview" className="today-group" data-active={section === "overview"}>
+						<aside aria-label="Your saved currency pairs" className="today-pairs min-w-0">
+							<YourCurrencies
+								pairs={savedPairs.pairs}
+								current={currentPair}
+								isCurrentSaved={savedPairs.has(currentPair)}
+								onSave={savedPairs.add}
+								onRemove={savedPairs.remove}
 							/>
+						</aside>
 
-							<CurrencyModal
-								isOpen={isToModalOpen}
-								onClose={() => setIsToModalOpen(false)}
-								onSelect={handleSelectCurrency("to")}
-								currencies={currencies}
-								selectedCurrency={toCurrency}
-								returnFocusTo={toTriggerRef}
-							/>
-							</div>
-						</LoadingRegion>
-				</PairHero>
-
-				{FEATURES.INSIGHT_PANEL && (
-					<div className="min-w-0">
-						<ErrorBoundary label="The AI summary could not be displayed.">
-							<PairInsight
-								response={insight.response}
-								isLoading={insight.isLoading}
-								error={insight.error}
-							/>
-						</ErrorBoundary>
-					</div>
-				)}
-
-				{FEATURES.INTELLIGENCE && (
-					<ErrorBoundary label="The full picture could not be displayed.">
-						{analytics ? (
-							<FullPicture analytics={analytics} base={fromCurrency} quote={toCurrency} />
-						) : isLoadingAnalytics ? (
-							<IntelligenceCardSkeleton />
-						) : null}
-					</ErrorBoundary>
-				)}
-
-					<div className="min-w-0 rounded-[20px] border border-slate-200 bg-white shadow-card flex justify-center overflow-hidden">
-						<ErrorBoundary label="The chart could not be displayed.">
-							<ConversionChart
-								data={history.data}
-								/* The selected pair, not `history.base` / `history.quote`.
-								   The history payload echoes them back, but only once it has
-								   resolved — and changing the window changes the query key, which
-								   drops `data` back to undefined for a frame. The quote is keyed
-								   separately and survives that, so the header had a rate to print
-								   and no currencies to print it between: "1 undefined = 1330.64
-								   undefined". State cannot disagree with itself that way. */
+						<div className="today-hero min-w-0">
+							<PairHero
+								analytics={analytics}
 								base={fromCurrency}
 								quote={toCurrency}
-								conversionRate={conversionRate}
-								isLoading={isLoadingHistory}
-								error={historyError}
-								period={period}
-								setPeriod={setPeriod}
-								change={analytics?.change}
-								anomalies={anomaliesInView(analytics)}
+								isLoading={isLoadingAnalytics}
+								onOpenDetail={openDetail}
 							/>
-						</ErrorBoundary>
+						</div>
+
+						<div className="today-conv min-w-0">
+							<Converter
+								amount={amount}
+								onAmountChange={setAmount}
+								fromCurrency={fromCurrency}
+								toCurrency={toCurrency}
+								currencies={currencies}
+								conversionRate={conversionRate}
+								convertedAmount={convertedAmount}
+								isConverting={isConvertingRate}
+								isPickingTarget={isLoadingLocation || isLoadingCurrencies || isLoadingQuote}
+								monthAgo={monthAgo}
+								onSelect={handleSelectCurrency}
+								onSwap={handleSwapCurrencies}
+							/>
+						</div>
+
+						<div className="today-chart min-w-0 overflow-hidden rounded-[20px] border border-slate-200 bg-white shadow-card">
+							<ErrorBoundary label="The chart could not be displayed.">
+								<ConversionChart
+									data={history.data}
+									/* The selected pair, not `history.base` / `history.quote`: the
+									   history payload only echoes them once it resolves, and a window
+									   change drops `data` to undefined for a frame. */
+									base={fromCurrency}
+									quote={toCurrency}
+									isLoading={isLoadingHistory}
+									error={historyError}
+									period={period}
+									setPeriod={setPeriod}
+									change={analytics?.change}
+									anomalies={anomaliesInView(analytics)}
+								/>
+							</ErrorBoundary>
+						</div>
 					</div>
 
-				{/* Analytics. Every surface below is independently flagged in
-				    src/config/features.js, so this block can ship a piece at a
-				    time. With every flag off it renders nothing at all and the
-				    converter looks exactly as it did before. */}
-				<div className="grid">
-					<ErrorBoundary label="The analytics panel could not be displayed.">
-						<AnalyticsPanel analytics={analytics} isLoading={isLoadingAnalytics} />
-					</ErrorBoundary>
-				</div>
+					{/* Analysis: interpretation and the detail behind the summary. */}
+					<div id="section-analysis" className="today-group" data-active={section === "analysis"}>
+						{FEATURES.INSIGHT_PANEL && (
+							<div className="today-insight min-w-0">
+								<ErrorBoundary label="The AI summary could not be displayed.">
+									<PairInsight response={insight.response} isLoading={insight.isLoading} error={insight.error} />
+								</ErrorBoundary>
+							</div>
+						)}
 
-				</div>
-				</div>
+						{FEATURES.INTELLIGENCE && (
+							<div className="today-full min-w-0">
+								<ErrorBoundary label="The full picture could not be displayed.">
+									{analytics ? (
+										<FullPicture analytics={analytics} base={fromCurrency} quote={toCurrency} />
+									) : isLoadingAnalytics ? (
+										<IntelligenceCardSkeleton />
+									) : null}
+								</ErrorBoundary>
+							</div>
+						)}
+
+						<div className="today-more min-w-0">
+							<ErrorBoundary label="The analytics panel could not be displayed.">
+								<AnalyticsPanel analytics={analytics} isLoading={isLoadingAnalytics} />
+							</ErrorBoundary>
+						</div>
+					</div>
+
+					{/* Data & methodology: for the reader who goes looking. */}
+					<div id="section-data" className="today-group" data-active={section === "data"}>
+						{(FEATURES.COVERAGE || FEATURES.MISSING_DAYS) && (
+							<div className="today-data min-w-0">
+								{analytics ? (
+									<DataAndMethodology analytics={analytics} defaultOpen={!isWorkspace} />
+								) : (
+									<NoteSkeleton lines={2} />
+								)}
+							</div>
+						)}
+					</div>
 				</div>
 				</>
 				)}

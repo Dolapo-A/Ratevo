@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ArrowTrendingDownIcon, ArrowTrendingUpIcon, MinusIcon } from "@heroicons/react/24/outline";
 import { FieldLabel, InfoTip, RegisterPill } from "../analytics/primitives";
 import RangeExtremes from "../analytics/RangeExtremes";
 import { RangeTrack, ScoreGauge } from "../analytics/IntelligenceCard";
@@ -144,7 +145,56 @@ function EveryWindow({ change, base, quote }) {
 	);
 }
 
-export function PairHero({ analytics, base, quote, isLoading, children, rateHeading: RateHeading = "h1" }) {
+/** The move over the selected window, with its direction as an icon, words and colour. */
+function MoveLine({ analytics, base, quote, days }) {
+	const sentence = moveSentence(analytics?.move, analytics?.changePct, base, quote, days);
+	if (!sentence) return null;
+	const pct = Number.isFinite(analytics?.changePct) ? analytics.changePct : analytics?.move?.pct;
+	const up = pct > 0;
+	const down = pct < 0;
+	const Icon = up ? ArrowTrendingUpIcon : down ? ArrowTrendingDownIcon : MinusIcon;
+	return (
+		<p
+			data-move-line
+			className={`num mt-3 flex items-start gap-2 text-[14.5px] font-semibold leading-snug tabular-nums ${
+				up ? "text-direction-up" : down ? "text-direction-down" : "text-slate-700"
+			}`}
+		>
+			<span
+				aria-hidden="true"
+				className={`mt-[-1px] grid h-6 w-6 shrink-0 place-items-center rounded-full ${
+					up ? "bg-direction-upSoft" : down ? "bg-direction-downSoft" : "bg-slate-100"
+				}`}
+			>
+				<Icon className="h-4 w-4" />
+			</span>
+			<span>{sentence}</span>
+		</p>
+	);
+}
+
+/**
+ * The executive summary at the top of the pair view (backlog items 8 and 16).
+ *
+ * It answers "what is the rate and what is happening?" and nothing more: the
+ * rate, the move over the selected window, one line of interpretation, where
+ * today sits in the range, and the score as a link to its breakdown. Each
+ * window's change, the score's parts and the method live further down, so this
+ * card and the full picture never restate each other.
+ *
+ * `children` is an optional side panel (the landing page puts its rankings
+ * strip there). `onOpenDetail` lets the app switch to the section that holds
+ * the full picture before following the link, which a plain anchor can't.
+ */
+export function PairHero({
+	analytics,
+	base,
+	quote,
+	isLoading,
+	children,
+	rateHeading: RateHeading = "h1",
+	onOpenDetail,
+}) {
 	const { range, position, days } = rangeOf(analytics);
 	const rate = analytics?.currentRate;
 	const hasRate = Number.isFinite(rate);
@@ -155,19 +205,90 @@ export function PairHero({ analytics, base, quote, isLoading, children, rateHead
 	const stale = analytics?.provenance?.freshness?.stale === true;
 	const rateNote = analytics?.provenance?.rateType?.note;
 	const feed = analytics?.provenance?.feed;
-	const summary = analytics && base && quote ? summarySentence(analytics, base, quote) : null;
+	const interpretation =
+		analytics && base && quote ? summarySentence(analytics, base, quote, { withRange: false }) : null;
 	const score = analytics?.score;
 	const hasScore = Number.isFinite(score);
 	const band = scoreBandName(analytics?.scoreDetail?.band) || analytics?.scoreBand;
 	const { revealed, reducedMotion } = useRevealOnChange(`${base}-${quote}-${position}`);
+
+	const openDetail = (e) => {
+		if (!onOpenDetail) return;
+		e.preventDefault();
+		onOpenDetail("full-picture");
+	};
+
+	const story = (
+		<div className="min-w-0">
+			{/* The app's page heading. A page that already has its own h1 (the
+			    landing page) passes rateHeading="h2". */}
+			<RateHeading id="pair-rate" className="num tabular-nums text-slate-900">
+				<span className="text-[15px] font-medium text-slate-600 sm:text-[16px]">1 {base} = </span>
+				{isLoading && !hasRate ? (
+					<span className="inline-block h-9 w-44 animate-pulse rounded-xl bg-slate-100 align-middle" />
+				) : (
+					<span
+						key={`${base}-${quote}-${rate}`}
+						className="rv-rise text-[34px] font-bold leading-none tracking-[-0.025em] sm:text-[40px]"
+					>
+						{hasRate ? fmtRate(rate) : "—"}
+					</span>
+				)}
+				<span className="text-[15px] font-medium text-slate-600 sm:text-[16px]"> {quote}</span>
+			</RateHeading>
+
+			<MoveLine analytics={analytics} base={base} quote={quote} days={days} />
+
+			{interpretation && (
+				<p className="mt-2 max-w-[60ch] text-[14.5px] leading-relaxed text-slate-700" data-interpretation>
+					{interpretation}
+				</p>
+			)}
+
+			{hasScore ? (
+				<a
+					href="#full-picture"
+					onClick={openDetail}
+					className="pressable focus-ring mt-4 inline-flex min-h-[36px] items-center gap-2 whitespace-nowrap rounded-full border border-measured-line bg-measured-soft px-3 text-[13px] text-measured-deep hover:bg-[#e1e8fb]"
+				>
+					<span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${BAND_DOT[bandKey(analytics)]}`} />
+					Ratevo Trend Score <b className="num text-[14px] tabular-nums">{score}</b>/100 · {band}
+					<span className="hidden text-slate-600 sm:inline">· see what’s behind it</span>
+				</a>
+			) : null}
+		</div>
+	);
+
+	const where = (
+		<div className="min-w-0" data-where-today>
+			<FieldLabel>
+				Where today sits · {windowPhrase(days)}
+				<InfoTip label="where today sits">
+					The lowest and highest rate recorded in the {windowPhrase(days)}, and where today’s rate sits
+					between them.
+				</InfoTip>
+			</FieldLabel>
+			{range && position !== null ? (
+				<>
+					<p className="mt-1.5 text-[14px] font-semibold text-slate-900">{rangePositionPhrase(position, days)}</p>
+					<RangeTrack positionPct={position * 100} rate={rate} revealed={revealed} reducedMotion={reducedMotion} />
+					<RangeExtremes range={range} coverageWindow={analytics?.coverage?.window} />
+				</>
+			) : (
+				<p className="mt-1.5 text-[13.5px] text-slate-600">
+					{isLoading ? "Checking the range…" : notReadyYet(days, analytics?.coverage?.available)}
+				</p>
+			)}
+		</div>
+	);
 
 	return (
 		<section
 			aria-labelledby="pair-rate"
 			className="overflow-hidden rounded-[20px] border border-slate-200 bg-white shadow-raised"
 		>
-			<div className="grid xl:grid-cols-[minmax(0,1fr)_minmax(360px,440px)]">
-				<div className="flex min-w-0 flex-col px-5 pb-6 pt-5 sm:px-7 sm:pt-6">
+			<div className={children ? "grid xl:grid-cols-[minmax(0,1fr)_minmax(360px,440px)]" : ""}>
+				<div className="hero-body flex min-w-0 flex-col px-4 pb-5 pt-4 sm:px-7 sm:pb-6 sm:pt-6">
 					<p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-slate-500">
 						<span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
 							<CurrencyFlag code={base} />
@@ -204,73 +325,29 @@ export function PairHero({ analytics, base, quote, isLoading, children, rateHead
 						)}
 					</p>
 
-					{/* The app's page heading. A page that already has its own h1 (the
-					    landing page) passes rateHeading="h2". */}
-					<RateHeading id="pair-rate" className="num mt-2 tabular-nums text-slate-900">
-						<span className="text-[15px] font-medium text-slate-600 sm:text-[16px]">1 {base} = </span>
-						{isLoading && !hasRate ? (
-							<span className="inline-block h-8 w-40 animate-pulse rounded-xl bg-slate-100 align-middle" />
-						) : (
-							<span
-								key={`${base}-${quote}-${rate}`}
-								className="rv-rise text-[30px] font-bold leading-none tracking-[-0.02em] sm:text-[34px]"
-							>
-								{hasRate ? fmtRate(rate) : "—"}
-							</span>
-						)}
-						<span className="text-[15px] font-medium text-slate-600 sm:text-[16px]"> {quote}</span>
-					</RateHeading>
-
-					{summary && <p className="mt-2.5 max-w-[62ch] text-[14.5px] leading-relaxed text-slate-700">{summary}</p>}
-
-					{hasScore ? (
-						<a
-							href="#full-picture"
-							className="pressable focus-ring mt-4 inline-flex min-h-[36px] items-center gap-2 whitespace-nowrap rounded-full border border-measured-line bg-measured-soft px-3 text-[13px] text-measured-deep hover:bg-[#e1e8fb]"
-						>
-							<span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${BAND_DOT[bandKey(analytics)]}`} />
-							Ratevo Trend Score <b className="num text-[14px] tabular-nums">{score}</b>/100 · {band}
-							<span className="hidden text-slate-600 sm:inline">· see the full picture</span>
-						</a>
-					) : null}
-
-					<div className="mt-6">
-						<FieldLabel>
-							Where today sits · {windowPhrase(days)}
-							<InfoTip label="where today sits">
-								The lowest and highest rate recorded in the {windowPhrase(days)}, and where today’s rate
-								sits between them.
-							</InfoTip>
-						</FieldLabel>
-						{range && position !== null ? (
-							<>
-								<p className="mt-1.5 text-[14px] font-semibold text-slate-900">
-									{rangePositionPhrase(position, days)}
-								</p>
-								<RangeTrack
-									positionPct={position * 100}
-									rate={rate}
-									revealed={revealed}
-									reducedMotion={reducedMotion}
-								/>
-								<RangeExtremes range={range} coverageWindow={analytics?.coverage?.window} />
-							</>
-						) : (
-							<p className="mt-1.5 text-[13.5px] text-slate-600">
-								{isLoading ? "Checking the range…" : notReadyYet(days, analytics?.coverage?.available)}
-							</p>
-						)}
-					</div>
-
-					{/* Pinned to the bottom so the column lines up with the converter beside it. */}
-					<div className="mt-6 xl:mt-auto xl:pt-6">
-						<EveryWindow change={analytics?.change} base={base} quote={quote} />
-					</div>
+					{children ? (
+						<div className="mt-2">
+							{story}
+							<div className="mt-6">{where}</div>
+						</div>
+					) : (
+						/* Without a side panel the card has the width for two halves: the
+						   story on the left, the range on the right, so the whole answer
+						   fits on one screen. It splits on the card's own width (a container
+						   query in index.css), not the window's, because the card is narrow
+						   beside the converter on a laptop and wide on a tablet. */
+						<div className="hero-split mt-2">
+							{story}
+							<div className="hero-where">{where}</div>
+						</div>
+					)}
 				</div>
 
-				<div className="min-w-0 border-t border-slate-200 bg-slate-50/60 px-3 py-5 sm:px-7 xl:border-l xl:border-t-0">
-					{children}
-				</div>
+				{children ? (
+					<div className="min-w-0 border-t border-slate-200 bg-slate-50/60 px-3 py-5 sm:px-7 xl:border-l xl:border-t-0">
+						{children}
+					</div>
+				) : null}
 			</div>
 		</section>
 	);
@@ -286,7 +363,7 @@ const MOMENTUM = {
 
 function Tile({ label, info, value, detail, missing }) {
 	return (
-		<div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/50 p-4">
+		<div className="min-w-0 rounded-2xl bg-slate-50 px-4 py-3.5 sm:p-4">
 			<FieldLabel>
 				{label}
 				{info && <InfoTip label={label.toLowerCase()}>{info}</InfoTip>}
@@ -309,18 +386,15 @@ function Tile({ label, info, value, detail, missing }) {
 export function FullPicture({ analytics, base, quote }) {
 	if (!analytics) return null;
 
-	const { range, position, days } = rangeOf(analytics);
+	const { days } = rangeOf(analytics);
 	const rate = analytics.currentRate;
 	const notEnough = notReadyYet(days, analytics.coverage?.available);
 
+	// The move itself is the headline of the rate card, so Direction carries the
+	// evidence behind the label (how many days rose) rather than restating it.
 	const arrow = trendArrow(analytics.trend);
 	const trendHead = trendHeadline(analytics.trend, base, quote);
-	const trendDetail = [
-		moveSentence(analytics.move, analytics.changePct, base, quote, days),
-		risingDaysSentence(analytics.dayCounts),
-	]
-		.filter(Boolean)
-		.join(" ");
+	const trendDetail = risingDaysSentence(analytics.dayCounts);
 
 	const momentum = MOMENTUM[analytics.momentum] ?? null;
 	const momentumDetail = scoreFactor({ key: "momentum" }, analytics, base, quote)?.status ?? null;
@@ -331,31 +405,24 @@ export function FullPicture({ analytics, base, quote }) {
 		: "";
 	const swingDetail = `${typicalDayMove(analytics.typicalDailyMovePct, rate, base, quote) || ""}${yearly}`.trim();
 
-	const fromHigh = range?.fromHighPct;
-	const fromLow = range?.fromLowPct;
-	const sitsDetail =
-		Number.isFinite(fromHigh) && Number.isFinite(fromLow)
-			? `${fromHigh.toFixed(1)}% below the ${days}-day high and ${fromLow.toFixed(1)}% above the low.`
-			: null;
-
 	return (
 		<section
 			id="full-picture"
 			aria-labelledby="full-picture-title"
-			className="scroll-mt-6 rounded-[20px] border border-slate-200 bg-white p-5 shadow-card sm:p-7"
+			className="scroll-mt-20 rounded-[20px] border border-slate-200 bg-white p-4 shadow-card sm:p-7"
 		>
-			<div className="flex flex-wrap items-baseline justify-between gap-2">
+			<div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
 				<h2 id="full-picture-title" className="text-[20px] font-bold tracking-tight text-slate-900">
 					The full picture
 				</h2>
-				<p className="text-[13.5px] text-slate-600">
-					Everything Ratevo measures for {base} → {quote}, {windowPhrase(days)}
+				<p className="text-[13px] text-slate-500">
+					How {base} → {quote} behaved, {windowPhrase(days)}
 				</p>
 			</div>
 
-			<div className="mt-5 grid gap-4">
-				{/* The four measures behind it. */}
-				<div className="grid min-w-0 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+			<div className="mt-5 grid gap-5">
+				{/* The three measures behind the score. Range position is in the rate card. */}
+				<div className="grid min-w-0 gap-3 sm:grid-cols-3">
 					<Tile
 						label="Direction"
 						info={`Whether 1 ${base} has been buying more or less ${quote} over the period, and how consistently. A day counts as rising when the rate ended higher than the day before.`}
@@ -388,17 +455,14 @@ export function FullPicture({ analytics, base, quote }) {
 						detail={swingDetail || null}
 						missing={notEnough}
 					/>
-					<Tile
-						label="Where today sits"
-						info={`Where today's rate sits between the lowest and highest rate of the ${windowPhrase(days)}.`}
-						value={range && position !== null ? rangePositionPhrase(position, days) : null}
-						detail={sitsDetail}
-						missing={notEnough}
-					/>
 				</div>
+
+				{/* Every window at once, including 1 and 14 days, which the chart's
+				    period filter doesn't offer. */}
+				<EveryWindow change={analytics.change} base={base} quote={quote} />
+
 				{/* The score and what it's made of. */}
 				<ScoreBreakdown analytics={analytics} base={base} quote={quote} />
-
 			</div>
 		</section>
 	);

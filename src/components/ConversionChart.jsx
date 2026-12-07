@@ -7,120 +7,209 @@ import {
 	CartesianGrid,
 	ResponsiveContainer,
 	Area,
+	ReferenceArea,
 	ReferenceDot,
 } from "recharts";
+import { ArrowTrendingDownIcon, ArrowTrendingUpIcon, MinusIcon } from "@heroicons/react/24/outline";
 import { LoadingRegion } from "./Skeleton";
 import LoadingComponent from "./LoadingComponent";
 import PeriodFilter from "./PeriodFilter";
 import formatRate from "../services/rateFormatter";
 import { formatDate } from "../services/dateFormat";
-import { windowPhrase } from "../services/plainLanguage";
+import { severityName, spanPhrase, windowPhrase } from "../services/plainLanguage";
 import { getPeriod } from "../config/periods";
+import { buildChartSeries } from "./chartSeries";
+
+// Colours from the design tokens (tailwind.config.js). Recharts draws SVG and
+// can't take Tailwind classes, so the values are repeated here once.
+const MEASURED = "#2b4ed8";
+const POSSIBLE = "#8f5605";
+const POSSIBLE_SOFT = "#fdf1dd";
+const HAIRLINE = "#e2e8f0";
+const MUTED = "#64748b";
 
 /**
- * The header — title, live rate and the period filter — always renders.
- *
- * Previously this component returned early for loading, error and empty states,
- * which unmounted the filter along with the chart. That made the filter
- * disappear for the duration of every refetch, so a user who wanted to change
- * the window again had to wait for the fetch they had just triggered to finish.
- * Only the chart body swaps now; the control that drives it stays put.
+ * The selected window's change, stated next to the window it belongs to
+ * (backlog item 7: "keep selected period and percentage change clearly
+ * associated"). The rate itself is the rate card's headline, so the chart no
+ * longer repeats it.
  */
-function ChartHeader({
-	base,
-	quote,
-	conversionRate,
-	period,
-	setPeriod,
-	rangeLabel,
-	change,
-}) {
-	// The rate is legitimately null while the quote loads or the pair is changing.
-	const hasRate = conversionRate !== null && Number.isFinite(conversionRate);
-
-	// A rate is only meaningful between two named currencies. During a window change
-	// the history query drops to undefined for a frame while the quote survives it,
-	// which used to print "1 undefined = 1330.64 undefined". "Loading current rate…"
-	// is the honest answer for that frame: the figure exists, the pair it belongs to
-	// does not yet.
-	const pairKnown =
-		typeof base === "string" &&
-		base.length > 0 &&
-		typeof quote === "string" &&
-		quote.length > 0;
-	const rateLine = hasRate && pairKnown
-		? `1 ${base} = ${formatRate(conversionRate)} ${quote}`
-		: "Getting today's rate…";
-
-	// Title and rate on the left, the control on the right, sharing one baseline
-	// row. The filter sits opposite the figures it changes them, and above it on
-	// narrow screens rather than squeezing the chart.
-	//
-	// `min-w-0` on the figures column is load-bearing. The filter is a fixed-width
-	// segmented control with six options and will not compress, so without it the
-	// text column refused to shrink below its content width and pushed the control
-	// off the right edge of the card entirely — the 1Y option was simply not on
-	// screen, with no scrollbar to reveal it.
+function PeriodChange({ base, quote, days, pct }) {
+	const pairKnown = Boolean(base) && Boolean(quote);
+	if (!pairKnown) return null;
+	if (!Number.isFinite(pct)) {
+		return (
+			<p className="mt-1.5 text-[13.5px] text-slate-500" data-period-change>
+				Not enough history to measure the {windowPhrase(days)} yet.
+			</p>
+		);
+	}
+	const up = pct > 0;
+	const down = pct < 0;
+	const Icon = up ? ArrowTrendingUpIcon : down ? ArrowTrendingDownIcon : MinusIcon;
+	const span = spanPhrase(days);
+	const over = span === "day" ? "over the last day" : `over the last ${span}`;
 	return (
-		<div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 p-4 pb-0 mb-8">
+		<p
+			data-period-change
+			className={`num mt-1.5 flex items-center gap-1.5 text-[14px] font-semibold tabular-nums ${
+				up ? "text-direction-up" : down ? "text-direction-down" : "text-slate-700"
+			}`}
+		>
+			<Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
+			<span>
+				{pct === 0
+					? `${base} level against ${quote} ${over}`
+					: `${base} ${up ? "up" : "down"} ${Math.abs(pct).toFixed(2)}% against ${quote} ${over}`}
+			</span>
+		</p>
+	);
+}
+
+/**
+ * The header — title, the window's change and the period filter — always
+ * renders. Only the chart body swaps for loading, error and empty states, so the
+ * control that drives the chart never disappears mid-refetch.
+ *
+ * `min-w-0` on the text column is load-bearing: the filter is a fixed-width
+ * segmented control and without it the text refused to shrink and pushed the
+ * control off the card.
+ */
+function ChartHeader({ base, quote, period, setPeriod, rangeLabel, change }) {
+	const pairKnown = typeof base === "string" && base.length > 0 && typeof quote === "string" && quote.length > 0;
+	const days = getPeriod(period).analyticsDays;
+
+	return (
+		<div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 px-4 pt-4 sm:px-6 sm:pt-5">
 			<div className="min-w-0 flex-1 basis-[14rem]">
-				<h2 className="text-lg font-semibold tracking-tight">
-					{pairKnown
-						? `${base} to ${quote}, ${windowPhrase(getPeriod(period).analyticsDays)}`
-						: "Past rates"}
+				<h2 className="text-[17px] font-bold tracking-tight text-slate-900">
+					{pairKnown ? `${base} to ${quote}, ${windowPhrase(days)}` : "Past rates"}
 				</h2>
-				{rangeLabel && <p className="mt-0.5 text-[12px] text-gray-500">{rangeLabel}</p>}
-				<p className="num mt-1 text-base font-semibold text-gray-500">{rateLine}</p>
+				{rangeLabel && <p className="mt-0.5 text-[12px] text-slate-500">{rangeLabel}</p>}
+				<PeriodChange base={pairKnown ? base : null} quote={pairKnown ? quote : null} days={days} pct={change?.[days]} />
 			</div>
 
-			<PeriodFilter
-				value={period}
-				onchange={setPeriod}
-				change={change}
-				base={pairKnown ? base : null}
-				quote={pairKnown ? quote : null}
-			/>
+			<PeriodFilter value={period} onchange={setPeriod} change={change} base={pairKnown ? base : null} quote={pairKnown ? quote : null} />
 		</div>
 	);
 }
 
-export default function ConversionChart({
-	data,
-	base,
-	quote,
-	conversionRate,
-	isLoading,
-	error,
-	period,
-	setPeriod,
-	change,
-	anomalies = [],
-}) {
-	const hasData = Array.isArray(data) && data.length > 0;
+/**
+ * What a reader sees when they point at, tap or drag across a day: the exact
+ * date, the rate, the change since the previous recorded day, and, when it
+ * applies, why the day is marked or why there is no line.
+ */
+export function ChartTooltip({ active, payload, base, quote }) {
+	if (!active || !payload?.length) return null;
+	const point = payload[0]?.payload;
+	if (!point) return null;
 
-	const firstDate = hasData ? String(data[0].date).slice(0, 10) : null;
-	const lastDate = hasData ? String(data[data.length - 1].date).slice(0, 10) : null;
+	return (
+		<div
+			className="max-w-[260px] rounded-xl border border-slate-200 bg-white/95 px-3 py-2.5 text-[12.5px] shadow-raised backdrop-blur"
+			data-chart-tooltip
+		>
+			<p className="font-semibold text-slate-900">{formatDate(point.day, { long: true })}</p>
+			{point.missing ? (
+				<p className="mt-1 leading-snug text-slate-600">
+					No rate recorded for this day. The line breaks here instead of guessing a value.
+				</p>
+			) : (
+				<>
+					<p className="num mt-1 tabular-nums text-slate-800">
+						1 {base} = <b>{formatRate(point.value)}</b> {quote}
+					</p>
+					{Number.isFinite(point.dayChangePct) && (
+						<p
+							className={`num mt-0.5 tabular-nums ${
+								point.dayChangePct > 0
+									? "text-direction-up"
+									: point.dayChangePct < 0
+										? "text-direction-down"
+										: "text-slate-500"
+							}`}
+						>
+							{point.dayChangePct > 0 ? "Up" : point.dayChangePct < 0 ? "Down" : "Level"}
+							{point.dayChangePct !== 0 ? ` ${Math.abs(point.dayChangePct).toFixed(2)}%` : ""} since{" "}
+							{point.afterGap ? "the last recorded day" : "the day before"}
+						</p>
+					)}
+					{point.anomaly && (
+						<p className="mt-1.5 rounded-lg bg-possible-soft px-2 py-1.5 leading-snug text-possible">
+							<b>{severityName(point.anomaly.severity)} day.</b> A one-day move much bigger than this pair
+							usually makes.
+						</p>
+					)}
+				</>
+			)}
+		</div>
+	);
+}
+
+/** The key under the chart. Only lists what is actually drawn. */
+function ChartKey({ markers, gaps }) {
+	if (!markers && !gaps) return null;
+	return (
+		<ul
+			className="flex flex-wrap gap-x-5 gap-y-1.5 border-t border-slate-100 px-4 py-3 text-[12px] leading-snug text-slate-600 sm:px-6"
+			data-chart-key
+		>
+			{markers > 0 && (
+				<li className="flex items-start gap-2">
+					<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" className="mt-0.5 shrink-0">
+						<circle cx="6" cy="6" r="4.5" fill={POSSIBLE_SOFT} stroke={POSSIBLE} strokeWidth="2" />
+					</svg>
+					<span>
+						<b className="font-semibold text-slate-800">Unusual day</b>: moved several times more than this pair
+						normally does in a day. Point at or tap the dot for details.
+					</span>
+				</li>
+			)}
+			{gaps > 0 && (
+				<li className="flex items-start gap-2">
+					<span
+						aria-hidden="true"
+						className="chart-gap-swatch mt-0.5 h-3 w-4 shrink-0 rounded-[3px] border border-dashed border-slate-400"
+					/>
+					<span>
+						<b className="font-semibold text-slate-800">No rate recorded</b> on {gaps === 1 ? "one day" : `${gaps} days`}.
+						The line breaks rather than guess.
+					</span>
+				</li>
+			)}
+		</ul>
+	);
+}
+
+/**
+ * A rate with missing days on both sides has no line segment to sit on, so it
+ * would vanish. Draw just those as a small dot; every other day stays a line.
+ */
+function renderIsolatedDot({ cx, cy, index, payload }) {
+	const key = `dot-${index}`;
+	if (!payload?.isolated || !Number.isFinite(cx) || !Number.isFinite(cy)) return <g key={key} />;
+	return <circle key={key} cx={cx} cy={cy} r={2.5} fill={MEASURED} />;
+}
+
+export default function ConversionChart({ data, base, quote, isLoading, error, period, setPeriod, change, anomalies = [] }) {
+	const { points, gaps, missingCount } = buildChartSeries(data, anomalies);
+	const hasData = points.length > 0;
+
+	const firstDate = hasData ? points[0].day : null;
+	const lastDate = hasData ? points[points.length - 1].day : null;
 	const rangeLabel = hasData
 		? `${formatDate(firstDate, { long: true })} – ${formatDate(lastDate, { long: true })}`
 		: null;
 
-	// Unusual days that fall on a plotted date, so the marker sits on the line.
-	const plotted = hasData ? new Map(data.map((d) => [String(d.date).slice(0, 10), d])) : new Map();
-	const markers = (anomalies || []).filter((a) => plotted.has(a.date));
+	const markers = points.filter((p) => p.anomaly && !p.missing);
+	// Thin out the axis on long windows so labels never collide on a phone.
+	const tickGap = points.length > 120 ? 40 : 24;
 
 	return (
-		<div className="w-full h-full flex flex-col">
-			<ChartHeader
-				base={base}
-				quote={quote}
-				conversionRate={conversionRate}
-				period={period}
-				setPeriod={setPeriod}
-				rangeLabel={rangeLabel}
-				change={change}
-			/>
+		<div className="flex h-full w-full flex-col">
+			<ChartHeader base={base} quote={quote} period={period} setPeriod={setPeriod} rangeLabel={rangeLabel} change={change} />
 
-			<div className="h-[360px] sm:h-[420px] pr-4 pb-4">
+			<div className="mt-4 h-[280px] pb-2 pr-3 sm:h-[380px] sm:pr-5">
 				{isLoading && (
 					<LoadingRegion isLoading label="Rate history">
 						<div className="content-center">
@@ -130,81 +219,93 @@ export default function ConversionChart({
 				)}
 
 				{!isLoading && error && (
-					<div className="p-6 text-center text-gray-600">
+					<div className="p-6 text-center text-slate-600">
 						Couldn&apos;t load past rates. Check your connection and refresh the page.
 					</div>
 				)}
 
 				{!isLoading && !error && !hasData && (
-					<div className="p-6 text-center text-gray-600">
+					<div className="p-6 text-center text-slate-600">
 						We don&apos;t have past rates for this pair yet. Today&apos;s rate is shown above.
 					</div>
 				)}
 
 				{!isLoading && !error && hasData && (
 					<ResponsiveContainer width="100%" height="100%">
-						<AreaChart data={data}>
+						<AreaChart data={points} margin={{ top: 12, right: 4, bottom: 0, left: 0 }}>
 							<defs>
 								<linearGradient id="colorRate" x1="0" y1="0" x2="0" y2="1">
-									<stop offset="5%" stopColor="#007BFF" stopOpacity={0.8} />
-									<stop offset="95%" stopColor="#007BFF" stopOpacity={0} />
+									<stop offset="0%" stopColor={MEASURED} stopOpacity={0.22} />
+									<stop offset="100%" stopColor={MEASURED} stopOpacity={0} />
 								</linearGradient>
+								<pattern id="gapHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+									<line x1="0" y1="0" x2="0" y2="6" stroke="#94a3b8" strokeWidth="1.5" strokeOpacity="0.45" />
+								</pattern>
 							</defs>
-							<CartesianGrid strokeDasharray="4" />
+							<CartesianGrid vertical={false} stroke={HAIRLINE} />
 							<XAxis
-								dataKey="date"
-								tickFormatter={(d) => formatDate(String(d).slice(0, 10)).replace(/ \d{4}$/, "")}
-								fontSize={14}
+								dataKey="day"
+								tickFormatter={(d) => formatDate(d).replace(/ \d{4}$/, "")}
+								tick={{ fontSize: 12, fill: MUTED }}
+								tickLine={false}
+								axisLine={{ stroke: HAIRLINE }}
+								minTickGap={tickGap}
 							/>
 							<YAxis
 								domain={["auto", "auto"]}
 								tickFormatter={(v) => formatRate(v)}
-								width={65}
-								fontSize={14}
+								width={64}
+								tick={{ fontSize: 12, fill: MUTED }}
+								tickLine={false}
+								axisLine={false}
 							/>
+							{gaps.map((g) => (
+								<ReferenceArea
+									key={`${g.from}-${g.to}`}
+									x1={g.from}
+									x2={g.to}
+									fill="url(#gapHatch)"
+									fillOpacity={1}
+									stroke="#94a3b8"
+									strokeOpacity={0.5}
+									strokeDasharray="3 3"
+									ifOverflow="hidden"
+								/>
+							))}
 							<Tooltip
-								formatter={(value) => [
-									value === null || value === undefined
-										? "—"
-										: `1 ${base} = ${formatRate(value)} ${quote}`,
-									null,
-								]}
-								separator=""
-								cursorStyle={{ opacity: 0.1 }}
-								wrapperStyle={{ backgroundColor: "#000" }}
-								labelFormatter={(label) => formatDate(String(label).slice(0, 10), { long: true })}
+								content={<ChartTooltip base={base} quote={quote} />}
+								cursor={{ stroke: MEASURED, strokeOpacity: 0.35, strokeDasharray: "3 3" }}
+								isAnimationActive={false}
 							/>
-
 							<Area
 								type="monotone"
 								dataKey="value"
-								stroke="#007BFF"
+								stroke={MEASURED}
 								strokeWidth={2}
 								fillOpacity={1}
 								fill="url(#colorRate)"
+								connectNulls={false}
+								dot={renderIsolatedDot}
+								activeDot={{ r: 5, fill: MEASURED, stroke: "#fff", strokeWidth: 2 }}
 							/>
-							{markers.map((a) => (
+							{markers.map((p) => (
 								<ReferenceDot
-									key={a.date}
-									x={plotted.get(a.date).date}
-									y={plotted.get(a.date).value}
-									r={5}
-									fill="#007BFF"
-									stroke="#fff"
+									key={p.day}
+									x={p.day}
+									y={p.value}
+									r={5.5}
+									fill={POSSIBLE_SOFT}
+									stroke={POSSIBLE}
 									strokeWidth={2}
 									ifOverflow="extendDomain"
-									label={{
-										value: "Unusual day",
-										position: "top",
-										fontSize: 11,
-										fill: "#6b7280",
-									}}
 								/>
 							))}
 						</AreaChart>
 					</ResponsiveContainer>
 				)}
 			</div>
+
+			{!isLoading && !error && hasData && <ChartKey markers={markers.length} gaps={missingCount} />}
 		</div>
 	);
 }

@@ -32,6 +32,8 @@ vi.mock("recharts", () => ({
 	Tooltip: () => null,
 	CartesianGrid: () => null,
 	ReferenceLine: () => null,
+	ReferenceArea: () => null,
+	ReferenceDot: () => null,
 }));
 
 const data = [
@@ -59,60 +61,63 @@ function renderChart(overrides = {}) {
 }
 
 describe("the chart header", () => {
-	test("names the pair the rate belongs to", () => {
-		renderChart();
-		expect(screen.getByText(/1 USD = /)).toBeInTheDocument();
-		expect(screen.getByText(/NGN$/)).toBeInTheDocument();
-	});
-
-	test("never prints undefined beside a real rate", () => {
-		// The exact failure: a rate that resolved, currencies that had not.
-		renderChart({ base: undefined, quote: undefined });
-		expect(screen.queryByText(/undefined/)).not.toBeInTheDocument();
-	});
-
-	test("withholds the rate line when either currency is missing", () => {
-		// "1 undefined = 1330.64 undefined" is worse than no line at all — it looks
-		// like a measurement and belongs to no pair.
-		renderChart({ base: undefined });
-		expect(screen.getByText("Getting today's rate…")).toBeInTheDocument();
-		expect(screen.queryByText(/1330/)).not.toBeInTheDocument();
-	});
-
-	test("withholds it for an empty-string currency too", () => {
-		// toCurrency starts as "" and is set from a geo lookup, so the blank case is
-		// the common one, not an edge case.
-		renderChart({ quote: "" });
-		expect(screen.getByText("Getting today's rate…")).toBeInTheDocument();
-	});
-
-	test("shows the rate again once the pair is known", () => {
-		// The withholding is a function of the current props, not a one-way latch.
-		const { rerender } = renderChart({ quote: "" });
-		expect(screen.getByText("Getting today's rate…")).toBeInTheDocument();
-
-		rerender(
-			<ConversionChart
-				data={data}
-				base="USD"
-				quote="NGN"
-				conversionRate={1330.6356}
-				isLoading={false}
-				error={null}
-				period={30}
-				setPeriod={() => {}}
-				change={{}}
-				changeLabel={{}}
-			/>
+	// The rate is the rate card's headline. The chart's header states the
+	// selected window's change instead, next to the window it belongs to.
+	test("states the selected window's change, naming the pair", () => {
+		renderChart({ change: { 30: 0.92 } });
+		expect(document.querySelector("[data-period-change]")).toHaveTextContent(
+			"USD up 0.92% against NGN over the last 30 days"
 		);
-		expect(screen.getByText(/1 USD = /)).toBeInTheDocument();
+	});
+
+	test("follows the selected window", () => {
+		renderChart({ period: 7, change: { 7: -1.25, 30: 0.92 } });
+		expect(document.querySelector("[data-period-change]")).toHaveTextContent(
+			"USD down 1.25% against NGN over the last 7 days"
+		);
+	});
+
+	test("says so when the window can't be measured yet, rather than showing 0%", () => {
+		renderChart({ change: { 30: null } });
+		expect(document.querySelector("[data-period-change]")).toHaveTextContent(/Not enough history/);
+		expect(screen.queryByText(/0\.00%/)).not.toBeInTheDocument();
+	});
+
+	test("never prints undefined when the pair isn't known yet", () => {
+		// A window change drops the history for a frame; the pair can be blank on
+		// a first visit while the geo lookup runs.
+		renderChart({ base: undefined, quote: undefined, change: { 30: 0.92 } });
+		expect(screen.queryByText(/undefined/)).not.toBeInTheDocument();
+		expect(document.querySelector("[data-period-change]")).toBeNull();
+		expect(screen.getByText("Past rates")).toBeInTheDocument();
+	});
+
+	test("withholds the change for an empty-string currency too", () => {
+		renderChart({ quote: "", change: { 30: 0.92 } });
+		expect(document.querySelector("[data-period-change]")).toBeNull();
 	});
 
 	test("prints nothing undefined anywhere in the header", () => {
-		// Belt and braces across both header lines, including the date range, which
-		// is built from the data and so has its own failure mode when data is absent.
 		const { container } = renderChart({ data: [], base: undefined, quote: undefined });
 		expect(container.textContent).not.toContain("undefined");
 		expect(container.textContent).not.toContain("NaN");
+	});
+});
+
+describe("the chart key", () => {
+	test("explains missing days when the data has gaps", () => {
+		// 20 Sep → 25 Sep → 3 Oct: 4 + 7 = 11 days without a rate.
+		renderChart();
+		expect(document.querySelector("[data-chart-key]")).toHaveTextContent("No rate recorded on 11 days");
+	});
+
+	test("explains the unusual-day marker when one is drawn", () => {
+		renderChart({ anomalies: [{ date: "2026-09-25", pct: 0.4, z: 4.2, severity: "high" }] });
+		expect(document.querySelector("[data-chart-key]")).toHaveTextContent(/Unusual day/);
+	});
+
+	test("isn't drawn when there's nothing to explain", () => {
+		renderChart({ data: [{ date: "2026-10-02", value: 1 }, { date: "2026-10-03", value: 1.1 }] });
+		expect(document.querySelector("[data-chart-key]")).toBeNull();
 	});
 });
