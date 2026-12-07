@@ -24,7 +24,7 @@ function Extreme({ label, value, date, align }) {
 	);
 }
 
-export default function RangeExtremes({ range }) {
+export default function RangeExtremes({ range, coverageWindow = null }) {
 	const lowDate = range?.lowDate ?? null;
 	const highDate = range?.highDate ?? null;
 
@@ -36,10 +36,38 @@ export default function RangeExtremes({ range }) {
 	const boundary = spansYearBoundary(lowDate, highDate);
 
 	return (
-		<div className="mt-2 flex items-start justify-between gap-3" data-range-extremes>
-			<Extreme label="Low" value={range.low} date={lowDate} align="left" />
-			<Extreme label="High" value={range.high} date={highDate} align="right" />
-			{boundary && <span className="sr-only">This range spans more than one calendar year.</span>}
-		</div>
+		<>
+			<div className="mt-2 flex items-start justify-between gap-3" data-range-extremes>
+				<Extreme label="Low" value={range.low} date={lowDate} align="left" />
+				<Extreme label="High" value={range.high} date={highDate} align="right" />
+				{boundary && <span className="sr-only">This range spans more than one calendar year.</span>}
+			</div>
+			<WindowDates coverageWindow={coverageWindow} />
+		</>
+	);
+}
+
+/**
+ * The exact dates a window covers, and how many of them carry a rate.
+ *
+ * "30-day low, 3 Nov" next to a chart that starts on 7 Nov reads as a
+ * contradiction. Printing the window ("6 Nov – 6 Dec") beside the extremes lets
+ * a reader check that the low sits inside it, and the recorded count says up
+ * front that some days are missing rather than leaving it for the data notes.
+ * Takes `coverage.window` from /api/analytics; renders nothing without it.
+ */
+export function WindowDates({ coverageWindow: w }) {
+	if (!w?.from || !w?.to) return null;
+	const long = spansYearBoundary(w.from, w.to);
+	const dates = `${formatDate(w.from, { long })} – ${formatDate(w.to, { long })}`;
+	const counted =
+		Number.isFinite(w.recordedDays) && Number.isFinite(w.expectedDays)
+			? ` · ${w.recordedDays} of ${w.expectedDays} days recorded`
+			: "";
+	return (
+		<p className="mt-1.5 text-[11px] leading-tight text-slate-500" data-window-dates>
+			<span className="num tabular-nums">{dates}</span>
+			{counted}
+		</p>
 	);
 }

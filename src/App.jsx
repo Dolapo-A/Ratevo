@@ -198,16 +198,29 @@ function App() {
 
 	const conversionRate = quote?.rate ?? null;
 
-	// What the same amount got a month ago, from the 30-day change the engine
-	// measured. Answers "am I getting more or less than last month?" in money.
-	const monthChange = analytics?.change?.[30];
+	// What the same amount got 30 days ago. Answers "am I getting more or less
+	// than last month?" in money.
+	//
+	// "Then" is the rate the engine actually recorded at the start of its 30D
+	// window, with its date, not a level back-solved from today's rate and a
+	// percentage. It is shown only when the converter's rate is from the same
+	// day the engine's window ends on (both legs of the quote included), so the
+	// difference is between two recorded rates exactly one window apart. On any
+	// other day the line is left out rather than mixing two sources.
+	const move30 = analytics?.moves?.["30"] ?? null;
+	const quoteDay = quote?.base?.asOf && quote.base.asOf === quote?.quote?.asOf ? String(quote.base.asOf).slice(0, 10) : null;
 	const monthAgo =
-		conversionRate && amountNumber > 0 && Number.isFinite(monthChange) && fromCurrency !== toCurrency
-			? (() => {
-					const then = (amountNumber * conversionRate) / (1 + monthChange / 100);
-					const diff = amountNumber * conversionRate - then;
-					return { then, diff };
-				})()
+		conversionRate &&
+		amountNumber > 0 &&
+		fromCurrency !== toCurrency &&
+		Number.isFinite(move30?.from) &&
+		quoteDay !== null &&
+		quoteDay === move30.toDate
+			? {
+					then: amountNumber * move30.from,
+					diff: amountNumber * conversionRate - amountNumber * move30.from,
+					date: move30.fromDate,
+				}
 			: null;
 
 	// What the converter is still waiting on. Kept separate from the analytics and
@@ -433,7 +446,7 @@ function App() {
 								</div>
 								{monthAgo ? (
 									<p className="num text-[13px] leading-snug tabular-nums text-slate-700" data-month-ago>
-										A month ago {groupDigits(amount)} {fromCurrency} got {formatConverted(monthAgo.then, toCurrency)}, so you get{" "}
+										On {formatDate(monthAgo.date)}, {groupDigits(amount)} {fromCurrency} got {formatConverted(monthAgo.then, toCurrency)}, so you get{" "}
 										<b className={monthAgo.diff >= 0 ? "text-direction-up" : "text-direction-down"}>
 											{formatConverted(Math.abs(monthAgo.diff), toCurrency)} {monthAgo.diff >= 0 ? "more" : "less"}
 										</b>{" "}

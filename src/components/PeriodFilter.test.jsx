@@ -54,8 +54,8 @@ describe("PeriodFilter", () => {
 	});
 
 	test("clicking a window reports the chart's own days-back value", async () => {
-		// The chart and the analytics use different conventions for a window, so
-		// the control has to pass the chart's. Getting this wrong would move the
+		// The chart and the analytics share one window convention, and the
+		// control passes that value. Getting this wrong would move the
 		// chart without moving the analytics.
 		const onchange = vi.fn();
 		render(<PeriodFilter value={30} onchange={onchange} change={ALL_MEASURED} />);
@@ -65,7 +65,7 @@ describe("PeriodFilter", () => {
 	});
 
 	test("exactly one option reports itself as pressed", () => {
-		render(<PeriodFilter value={6} onchange={vi.fn()} change={ALL_MEASURED} />);
+		render(<PeriodFilter value={7} onchange={vi.fn()} change={ALL_MEASURED} />);
 
 		const pressed = screen
 			.getAllByRole("button")

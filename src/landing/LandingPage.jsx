@@ -179,7 +179,7 @@ function ScoreSection({ snapshot, pair }) {
 						One number for how a pair has moved
 					</h2>
 					<p className="max-w-[56ch] text-pretty text-[17px] leading-relaxed text-slate-600">
-						The Ratevo score sums up a pair&apos;s last 30 days from 0 to 100: how far it moved, whether it is
+						The Ratevo Trend Score sums up a pair&apos;s last 30 days from 0 to 100: how far it moved, whether it is
 						speeding up or slowing down, which way it is heading and how steady it has been. Every part is
 						shown, so you can see what drives it. Here is {base} to {quote}, exactly as the app shows it.
 					</p>
@@ -368,7 +368,7 @@ function YourCurrencies({ snapshot }) {
 					</h2>
 					<p className={lead}>
 						Save the pairs you check most. Each time you come back they are waiting, with today&apos;s rate,
-						how they moved over the last 30 days and their Ratevo score.
+						how they moved over the last 30 days and their Ratevo Trend Score.
 					</p>
 					<p className="mt-3 max-w-[60ch] text-[17px] leading-relaxed text-slate-600">
 						They are kept on your device. No account, no sign-up.

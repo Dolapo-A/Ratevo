@@ -54,6 +54,12 @@ describe("insightTokens", () => {
 });
 
 describe("confidenceLabel", () => {
+	test("counts the window's calendar dates when the engine sends them (N + 1)", () => {
+		expect(confidenceLabel("medium", 30, 5, 31).reason).toBe("26 of 31 days recorded");
+		expect(confidenceLabel("high", 30, 0, 31).reason).toBe("all 31 days recorded");
+	});
+
+
 	test("never says the period is full when days are missing", () => {
 		expect(confidenceLabel("medium", 30, 5)).toMatchObject({
 			title: "Medium confidence",

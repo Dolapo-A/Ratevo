@@ -58,8 +58,8 @@ export const FAQ = [
 		a: "No. Ratevo is for information only. It never moves money and never tells you to buy, sell or wait. It shows where a rate stands so you can decide for yourself.",
 	},
 	{
-		q: "How is the Ratevo score worked out?",
-		a: "The score is a number from 0 to 100 that describes how a pair has moved over a period. It combines four parts with fixed weights: how far the rate moved (30%), whether it is speeding up or slowing down (25%), its direction (25%) and how steady it has been (20%). 0 means falling fast and erratically, 100 means rising strongly and smoothly. It describes the past and does not predict the future.",
+		q: "How is the Ratevo Trend Score worked out?",
+		a: "The score is a number from 0 to 100 that describes how a pair has moved over a period. It combines four parts with fixed weights: how far the rate moved (30%), whether it is speeding up or slowing down (25%), its direction (25%) and how steady it has been (20%). 50 means no clear direction, 100 means rising strongly and steadily, and 0 means falling strongly and steadily. It describes the past and does not predict the future.",
 	},
 	{
 		q: "What does the AI do?",

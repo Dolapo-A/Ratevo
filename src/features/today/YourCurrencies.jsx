@@ -9,7 +9,7 @@ import { pairKey } from "../../services/savedPairs";
 
 /**
  * "Your currencies": the pairs this visitor keeps, each with today's rate, the
- * 30-day change, a sparkline of that month and the Ratevo score.
+ * 30-day change, a sparkline of that month and the Ratevo Trend Score.
  *
  * A column beside the pair on desktop; a row of cards to swipe through above it
  * on a phone. Each row is a link to the pair, so it can be opened in a new tab
@@ -80,7 +80,7 @@ export function PairRowView({ pair, analytics, history, isLoading = false, selec
 
 	const label = `${base} to ${quote}${Number.isFinite(rate) ? `, 1 ${base} = ${formatRate(rate)} ${quote}` : ""}${
 		Number.isFinite(change) ? `, ${changeText(change)} in 30 days` : ""
-	}${Number.isFinite(score) ? `, Ratevo score ${score}` : ""}`;
+	}${Number.isFinite(score) ? `, Ratevo Trend Score ${score}` : ""}`;
 
 	return (
 		<li ref={itemRef} className="group relative min-w-[232px] snap-start lg:min-w-0">

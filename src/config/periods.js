@@ -8,14 +8,16 @@
  * the page. So the filter is the control and the analytics follows it.
  *
  *   label          what the user sees
- *   historyDays    window sent to /api/history — its own convention, days back
- *   analyticsDays  window sent to /api/analytics — calendar days between
- *                  published snapshots
+ *   historyDays    window sent to /api/history
+ *   analyticsDays  window sent to /api/analytics
  *
- * They differ by one because /api/history selects `date >= today - n` and so
- * returns n+1 points, while an analytics window of n days needs n+1 points too.
- * "7D" therefore means 7 points of history and a 7-day analytics window; both
- * cover the same span on screen.
+ * The two are always equal. Both endpoints use the one canonical window from
+ * the API's docs/methodology.md: an N-day window is [latest observation − N,
+ * latest observation], inclusive, in UTC dates, so it holds N + 1 calendar
+ * dates. Both responses carry that `window` ({ from, to }), and the chart and
+ * every card can print the same dates. (They used to differ for 7D, because
+ * /api/history once anchored on today's date rather than the latest
+ * observation.)
  *
  * These are the windows the engine publishes (see WINDOWS in the API's
  * lib/analytics.js). Nothing outside that set can be requested, so nothing
@@ -28,7 +30,7 @@ export const PERIODS = [
 	// asking for it returned a blank chart with no error, which is the worst
 	// possible failure for a control.
 	{ label: "24H", historyDays: 1, analyticsDays: 1, short: "24H" },
-	{ label: "7D", historyDays: 6, analyticsDays: 7, short: "7D" },
+	{ label: "7D", historyDays: 7, analyticsDays: 7, short: "7D" },
 	{ label: "30D", historyDays: 30, analyticsDays: 30, short: "30D" },
 	{ label: "90D", historyDays: 90, analyticsDays: 90, short: "90D" },
 	{ label: "6M", historyDays: 180, analyticsDays: 180, short: "6M" },

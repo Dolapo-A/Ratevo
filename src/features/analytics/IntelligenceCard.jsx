@@ -142,7 +142,7 @@ export function ScoreGauge({ score, band, size = 104 }) {
 			height={Math.round((size * 60) / 104)}
 			viewBox="0 0 104 60"
 			role="img"
-			aria-label={`Ratevo score ${score} out of 100, ${band}`}
+			aria-label={`Ratevo Trend Score ${score} out of 100, ${band}`}
 			className="shrink-0 overflow-visible"
 		>
 			<path d={track} fill="none" stroke="#eef2f7" strokeWidth="9" strokeLinecap="round" />
@@ -240,7 +240,7 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 	const arrow = trendArrow(analytics.trend);
 	const trendDetail = [
 		pairKnown ? moveSentence(analytics.move, analytics.changePct, base, quote, days) : null,
-		risingDaysSentence(analytics.persistence, analytics.coverage?.measurableDays ?? days),
+		risingDaysSentence(analytics.dayCounts),
 	]
 		.filter(Boolean)
 		.join(" ");
@@ -318,7 +318,7 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 									revealed={barRevealed}
 									reducedMotion={reducedMotion}
 								/>
-								<RangeExtremes range={range} />
+								<RangeExtremes range={range} coverageWindow={analytics?.coverage?.window} />
 							</>
 						)}
 					</Measure>
@@ -350,7 +350,7 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 								: "How big the rate's day-to-day changes usually are. Bigger swings mean the rate you get could be quite different tomorrow."
 						}
 						value={volatilityName(analytics.volatility)}
-						detail={typicalDayMove(analytics.dailyVolPct, currentRate, base, quote)}
+						detail={typicalDayMove(analytics.typicalDailyMovePct, currentRate, base, quote)}
 						unavailable={notEnough}
 					/>
 				</div>
@@ -361,7 +361,7 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 						{scoreMissing ? (
 							<div className="min-w-0">
 								<div className="flex items-center gap-2">
-									<span className="text-[13px] font-bold text-slate-400">Ratevo score</span>
+									<span className="text-[13px] font-bold text-slate-400">Ratevo Trend Score</span>
 									<RegisterPill kind="possible">Not ready yet</RegisterPill>
 								</div>
 								<p className="mt-1 text-[12px] leading-snug text-possible">{SCORE_NOT_READY}</p>
@@ -371,7 +371,7 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 								<ScoreGauge score={score} band={bandName} />
 								<div className="min-w-0 flex-1 basis-[14rem]">
 									<p className="text-[13px] font-bold text-slate-900">
-										Ratevo score <span className="font-medium text-slate-400">{score} / 100</span>
+										Ratevo Trend Score <span className="font-medium text-slate-400">{score} / 100</span>
 										<span className="text-slate-400"> · </span>
 										<span className="text-measured">{bandName}</span>
 									</p>
@@ -419,7 +419,7 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 												<span className="block h-1.5 overflow-hidden rounded-full bg-slate-100">
 													<span
 														className={`block h-full rounded-full ${
-															c.key === "stability" && c.value < 50 ? "bg-possible" : "bg-measured"
+															c.key === "stability" && (c.steadiness ?? c.value) < 50 ? "bg-possible" : "bg-measured"
 														}`}
 														style={{ width: `${c.value}%` }}
 													/>
@@ -454,7 +454,7 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 									<p className="mt-2">
 										Each part is scored from 0 to 100 using the figures above for the {windowPhrase(days)},
 										then combined with these fixed weights. The method is version{" "}
-										{detail?.version || "1.0.0"}, so the same rates always give the same score.
+										{detail?.version || "1.0.0"}, so the same rates always give the same score. Every part reads 50 when the rate has no clear direction, and leans up or down with the way it moved.
 									</p>
 								</div>
 							)}

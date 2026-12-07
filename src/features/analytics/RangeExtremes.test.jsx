@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import RangeExtremes from "./RangeExtremes";
+import RangeExtremes, { WindowDates } from "./RangeExtremes";
 
 /**
  * A range figure without its dates is half an answer, and this component sits on
@@ -125,5 +125,38 @@ describe("RangeExtremes", () => {
 		// 30 February is not a day; Date would roll it to 1 March.
 		expect(screen.getByText("—")).toBeInTheDocument();
 		expect(screen.queryByText(/Mar/)).not.toBeInTheDocument();
+	});
+});
+describe("WindowDates", () => {
+	const window30 = {
+		from: "2026-11-06",
+		to: "2026-12-06",
+		days: 30,
+		expectedDays: 31,
+		recordedDays: 26,
+		missingDays: [],
+		missingCount: 5,
+	};
+
+	test("prints the exact dates the range was measured over, with coverage", () => {
+		render(<WindowDates coverageWindow={window30} />);
+		const line = document.querySelector("[data-window-dates]");
+		expect(line.textContent).toMatch(/6 Nov.*–.*6 Dec/);
+		expect(line.textContent).toContain("26 of 31 days recorded");
+	});
+
+	test("sits under the extremes so the low's date can be checked against it", () => {
+		render(
+			<RangeExtremes
+				range={{ low: 1400, high: 1450, lowDate: "2026-11-06", highDate: "2026-12-06" }}
+				coverageWindow={window30}
+			/>,
+		);
+		expect(document.querySelector("[data-window-dates]")).toBeInTheDocument();
+	});
+
+	test("renders nothing when the engine sent no window", () => {
+		const { container } = render(<WindowDates coverageWindow={null} />);
+		expect(container).toBeEmptyDOMElement();
 	});
 });

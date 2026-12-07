@@ -33,10 +33,12 @@ function fullAnalytics(overrides = {}) {
 		trend: "upward",
 		trendLabel: "Upward",
 		persistence: 0.533,
+		dayCounts: { recorded: 30, up: 16, down: 14, flat: 0 },
 		momentum: "weak",
 		volatility: "moderate",
 		volatilityLabel: "Moderate",
 		dailyVolPct: 0.578,
+		typicalDailyMovePct: 0.578,
 		annualisedVolPct: 11.03,
 		score: 55,
 		scoreBand: "Balanced",
@@ -67,8 +69,10 @@ function emptyAnalytics() {
 		range: null,
 		trend: null,
 		persistence: null,
+		dayCounts: null,
 		volatility: null,
 		dailyVolPct: null,
+		typicalDailyMovePct: null,
 		annualisedVolPct: null,
 		score: null,
 		scoreBand: null,
@@ -135,7 +139,7 @@ describe("the three measures speak in days and money", () => {
 		expect(dir.getByText("USD rising against NGN")).toBeInTheDocument();
 		expect(
 			dir.getByText(
-				"1 USD now buys 16.88 more NGN than 30 days ago (+1.3%). It rose on 16 of 30 days."
+				"1 USD now buys 16.88 more NGN than 30 days ago (+1.3%). It rose on 16 of 30 recorded days."
 			)
 		).toBeInTheDocument();
 	});
@@ -189,8 +193,8 @@ describe("the score says what it means", () => {
 	test("score, band and definition sit together", () => {
 		render(<IntelligenceCard analytics={fullAnalytics()} />);
 
-		expect(screen.getByLabelText("Ratevo score 55 out of 100, Steady")).toBeInTheDocument();
-		expect(screen.getByText(/0 means falling fast and erratically, 100 means rising strongly/)).toBeInTheDocument();
+		expect(screen.getByLabelText("Ratevo Trend Score 55 out of 100, Steady")).toBeInTheDocument();
+		expect(screen.getByText(/50 means no clear direction, 100 means rising strongly and steadily/)).toBeInTheDocument();
 		expect(screen.getByText(/doesn't predict the future/)).toBeInTheDocument();
 	});
 
@@ -206,7 +210,7 @@ describe("the score says what it means", () => {
 		expect(screen.getByText("Steadiness")).toBeInTheDocument();
 		expect(screen.getByText("USD gained 1.3% against NGN.")).toBeInTheDocument();
 		expect(screen.getByText("Recent moves are smaller than earlier in the period.")).toBeInTheDocument();
-		expect(screen.getByText("Mostly rising. It rose on 16 of 30 days.")).toBeInTheDocument();
+		expect(screen.getByText("Mostly rising. It rose on 16 of 30 recorded days.")).toBeInTheDocument();
 		// Only the heaviest part is called out; exact weights live in the method.
 		expect(screen.getAllByText("big factor")).toHaveLength(1);
 		expect(screen.queryByText(/score =/)).not.toBeInTheDocument();
