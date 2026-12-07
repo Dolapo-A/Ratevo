@@ -1,0 +1,5072 @@
+{
+  "asOf": "2026-12-06",
+  "base": "USD",
+  "fetchedAt": "2026-12-06T23:57:14.570Z",
+  "historyDays": 30,
+  "pairs": [
+    {
+      "analytics": {
+        "acceleration": "slower",
+        "annualisedVolPct": 8.89,
+        "anomalies": [
+          {
+            "date": "2026-11-20",
+            "pct": 1.76,
+            "severity": "high",
+            "z": 5.31
+          }
+        ],
+        "base": "USD",
+        "change": {
+          "1": -0.25,
+          "7": 0.18,
+          "14": -0.81,
+          "30": 1.3,
+          "90": 3.3,
+          "180": 0.36,
+          "365": -5.87
+        },
+        "changeLabel": {
+          "1": "1D",
+          "7": "7D",
+          "14": "14D",
+          "30": "30D",
+          "90": "90D",
+          "180": "6M",
+          "365": "1Y"
+        },
+        "changePct": 1.3,
+        "changeSummary": {
+          "direction": "up",
+          "text": "The pair gained 1.3% over the last 30 days — from 1,348.02 to 1,365.57, a rise of 17.54, compared with a gain of 1.5% during the preceding 30 days. Recent movement is therefore weaker than the previous period.",
+          "verdict": "slower"
+        },
+        "coverage": {
+          "available": 353,
+          "calendarSpan": 365,
+          "complete": true,
+          "first": "2025-12-06",
+          "inWindow": 31,
+          "last": "2026-12-06",
+          "measurableDays": 30,
+          "missingCount": 13,
+          "missingDays": [
+            "2026-03-20",
+            "2026-04-04",
+            "2026-04-05",
+            "2026-04-06",
+            "2026-04-07",
+            "2026-06-22",
+            "2026-08-12",
+            "2026-10-13",
+            "2026-11-12",
+            "2026-11-18",
+            "2026-11-21",
+            "2026-11-26",
+            "2026-12-01"
+          ],
+          "partial": false,
+          "requested": 30
+        },
+        "currentRate": 1365.566677,
+        "dailyVolPct": 0.465,
+        "deltaPp": -0.2,
+        "measured": {
+          "fromDate": "2026-11-06",
+          "offsetError": 0,
+          "pct": 1.3,
+          "requested": 30,
+          "spanDays": 30,
+          "substituted": false
+        },
+        "momentum": "moderate",
+        "momentumLabel": "Moderate",
+        "momentumPlain": "Recent moves are running in line with the wider period.",
+        "move": {
+          "abs": 17.54,
+          "from": 1348.0234,
+          "fromDate": "2026-11-06",
+          "pct": 1.3,
+          "spanDays": 30,
+          "to": 1365.5667,
+          "toDate": "2026-12-06"
+        },
+        "movingAverages": {
+          "sma20": 1361.73662,
+          "sma50": 1348.889141
+        },
+        "names": {
+          "base": "United States Dollar",
+          "quote": "Nigerian Naira"
+        },
+        "pair": "USD/NGN",
+        "period": 30,
+        "periodLabel": "30D",
+        "persistence": 0.567,
+        "priorMove": {
+          "abs": 19.9,
+          "from": 1328.1192,
+          "fromDate": "2026-10-07",
+          "pct": 1.4986792601145993,
+          "to": 1348.0234,
+          "toDate": "2026-11-06"
+        },
+        "priorPeriod": 1.4986792601145993,
+        "provenance": {
+          "engine": "ratevo-analytics 1.0.0",
+          "feed": "Composite mid-market",
+          "firstObservation": "2025-12-06",
+          "lastObservation": "2026-12-06",
+          "observations": 353,
+          "scoreVersion": "1.0.0",
+          "source": "exchange_rates",
+          "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+        },
+        "quote": "NGN",
+        "range": {
+          "days": 30,
+          "fromHighPct": 1.07,
+          "fromLowPct": 1.44,
+          "high": 1380.144451,
+          "highDate": "2026-11-24",
+          "label": "Mid-range",
+          "low": 1345.872636,
+          "lowDate": "2026-11-03",
+          "partial": false,
+          "position": 0.5746,
+          "positionPct": 57,
+          "requested": 30
+        },
+        "rangeLabel": "Mid-range",
+        "rangePositionPct": 57,
+        "score": 64,
+        "scoreBand": "Positive",
+        "scoreDetail": {
+          "band": "positive",
+          "components": [
+            {
+              "key": "performance",
+              "label": "Performance",
+              "note": "Period return, scaled ±13%",
+              "value": 55,
+              "weight": 0.3
+            },
+            {
+              "key": "momentum",
+              "label": "Momentum",
+              "note": "Acceleration of recent moves",
+              "value": 60,
+              "weight": 0.25
+            },
+            {
+              "key": "trend",
+              "label": "Trend",
+              "note": "Direction, slope and persistence",
+              "value": 68,
+              "weight": 0.25
+            },
+            {
+              "key": "stability",
+              "label": "Stability",
+              "note": "Inverse of annualised volatility",
+              "value": 78,
+              "weight": 0.2
+            }
+          ],
+          "disclaimer": "A market-trend and analytics score. Not a buy, sell or hold rating, and not a forecast.",
+          "value": 64,
+          "version": "1.0.0"
+        },
+        "scoreInputChangePct": 1.3,
+        "scoreWindowDays": 30,
+        "trend": "upward",
+        "trendLabel": "Upward",
+        "version": "1.0.0",
+        "volatility": "moderate",
+        "volatilityBands": {
+          "high": 25,
+          "low": 6,
+          "moderate": 12
+        },
+        "volatilityLabel": "Moderate",
+        "volatilityPlain": "Day-to-day moves are close to this pair's normal pattern.",
+        "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+      },
+      "base": "USD",
+      "history": {
+        "data": [
+          {
+            "date": "2026-11-06",
+            "value": 1348.023447
+          },
+          {
+            "date": "2026-11-07",
+            "value": 1348.106327
+          },
+          {
+            "date": "2026-11-08",
+            "value": 1347.744892
+          },
+          {
+            "date": "2026-11-09",
+            "value": 1346.24421
+          },
+          {
+            "date": "2026-11-10",
+            "value": 1349.070025
+          },
+          {
+            "date": "2026-11-11",
+            "value": 1350.423654
+          },
+          {
+            "date": "2026-11-13",
+            "value": 1350.459083
+          },
+          {
+            "date": "2026-11-14",
+            "value": 1352.362126
+          },
+          {
+            "date": "2026-11-15",
+            "value": 1352.072165
+          },
+          {
+            "date": "2026-11-16",
+            "value": 1352.107942
+          },
+          {
+            "date": "2026-11-17",
+            "value": 1350.055103
+          },
+          {
+            "date": "2026-11-19",
+            "value": 1354.040817
+          },
+          {
+            "date": "2026-11-20",
+            "value": 1352.930642
+          },
+          {
+            "date": "2026-11-22",
+            "value": 1376.736792
+          },
+          {
+            "date": "2026-11-23",
+            "value": 1367.642612
+          },
+          {
+            "date": "2026-11-24",
+            "value": 1380.144451
+          },
+          {
+            "date": "2026-11-25",
+            "value": 1366.832855
+          },
+          {
+            "date": "2026-11-27",
+            "value": 1365.956597
+          },
+          {
+            "date": "2026-11-28",
+            "value": 1361.234515
+          },
+          {
+            "date": "2026-11-29",
+            "value": 1363.101799
+          },
+          {
+            "date": "2026-11-30",
+            "value": 1359.90958
+          },
+          {
+            "date": "2026-12-02",
+            "value": 1366.701409
+          },
+          {
+            "date": "2026-12-03",
+            "value": 1361.678136
+          },
+          {
+            "date": "2026-12-04",
+            "value": 1366.173231
+          },
+          {
+            "date": "2026-12-05",
+            "value": 1369.025872
+          },
+          {
+            "date": "2026-12-06",
+            "value": 1365.566677
+          }
+        ]
+      },
+      "insight": {
+        "insight": {
+          "confidence": "medium",
+          "disclaimer": "AI-written description of Ratevo's measured data. It describes past movement only and is not a forecast or financial advice.",
+          "historicalContext": "Ratevo holds 353 daily observations for this pair, from 2025-12-06 to 2026-12-06, with 13 days missing overall. Five days within the 30-day period have no recorded rate: 2026-11-12, 2026-11-18, 2026-11-21, 2026-11-26 and 2026-12-01. The period's changes can be measured, but movements on those days are not captured.",
+          "keyObservations": [
+            "The rate is 1.07% below its 30-day high and 1.44% above its 30-day low.",
+            "The 1.3% gain over the last 30 days is smaller than the 1.5% gain in the 30 days before.",
+            "Ratevo flagged an unusually large move of 1.76% on 2026-11-20, rated high severity.",
+            "Ratevo's Trend Score, a measure of recent trend strength rather than a rating of the currency, is 64 out of 100, in the Positive band."
+          ],
+          "performanceSummary": "The rate fell 0.25% over 1 day, rose 0.18% over 7 days and fell 0.81% over 14 days. Over longer spans it rose 1.3% over 30 days, 3.3% over 90 days and 0.36% over 6 months, but fell 5.87% over 1 year. Every window has enough history to be measured.",
+          "summary": "Over the last 30 days, USD/NGN rose 1.3% to 1365.57 naira per dollar, meaning the US dollar strengthened against the Nigerian naira. The rate sits mid-range, at 57% of its 30-day range between a low of 1345.87 on 2026-11-03 and a high of 1380.14 on 2026-11-24.",
+          "trendExplanation": "Ratevo classifies the trend as Upward, meaning the rate has generally been rising. Momentum, which measures how recent moves compare with the wider period, is Moderate: recent moves are in line with that period. Volatility, the size of day-to-day swings, is also Moderate at 8.89% on a yearly basis, close to this pair's normal pattern."
+        },
+        "insightUnavailable": null,
+        "measured": {
+          "coverage": {
+            "selectedPeriodMissingDays": 5
+          },
+          "selectedPeriod": {
+            "days": 30
+          }
+        },
+        "pair": "USD/NGN",
+        "period": 30,
+        "provenance": {
+          "cached": true,
+          "contextVersion": "2",
+          "dataAsOf": "2026-12-06",
+          "engine": "ratevo-analytics 1.0.0",
+          "generatedAt": "2026-12-06T06:56:47.840274+00:00",
+          "model": "claude-opus-5-5",
+          "promptVersion": "2"
+        }
+      },
+      "quote": "NGN"
+    },
+    {
+      "analytics": {
+        "acceleration": "slower",
+        "annualisedVolPct": 9.01,
+        "anomalies": [
+          {
+            "date": "2026-11-20",
+            "pct": 1.596,
+            "severity": "high",
+            "z": 3.77
+          }
+        ],
+        "base": "GBP",
+        "change": {
+          "1": -0.26,
+          "7": -0.82,
+          "14": -1.74,
+          "30": -2.36,
+          "90": -0.83,
+          "180": -2.35,
+          "365": -8.41
+        },
+        "changeLabel": {
+          "1": "1D",
+          "7": "7D",
+          "14": "14D",
+          "30": "30D",
+          "90": "90D",
+          "180": "6M",
+          "365": "1Y"
+        },
+        "changePct": -2.36,
+        "changeSummary": {
+          "direction": "down",
+          "text": "The pair lost 2.4% over the last 30 days — from 1,814.51 to 1,771.61, a fall of 42.9, compared with a gain of 3.0% during the preceding 30 days. Recent movement is therefore weaker than the previous period.",
+          "verdict": "slower"
+        },
+        "coverage": {
+          "available": 353,
+          "calendarSpan": 365,
+          "complete": true,
+          "first": "2025-12-06",
+          "inWindow": 31,
+          "last": "2026-12-06",
+          "measurableDays": 30,
+          "missingCount": 13,
+          "missingDays": [
+            "2026-03-20",
+            "2026-04-04",
+            "2026-04-05",
+            "2026-04-06",
+            "2026-04-07",
+            "2026-06-22",
+            "2026-08-12",
+            "2026-10-13",
+            "2026-11-12",
+            "2026-11-18",
+            "2026-11-21",
+            "2026-11-26",
+            "2026-12-01"
+          ],
+          "partial": false,
+          "requested": 30
+        },
+        "currentRate": 1771.6087796410511,
+        "dailyVolPct": 0.472,
+        "deltaPp": -5.37,
+        "measured": {
+          "fromDate": "2026-11-06",
+          "offsetError": 0,
+          "pct": -2.36,
+          "requested": 30,
+          "spanDays": 30,
+          "substituted": false
+        },
+        "momentum": "moderate",
+        "momentumLabel": "Moderate",
+        "momentumPlain": "Recent moves are running in line with the wider period.",
+        "move": {
+          "abs": -42.9,
+          "from": 1814.5056,
+          "fromDate": "2026-11-06",
+          "pct": -2.36,
+          "spanDays": 30,
+          "to": 1771.6088,
+          "toDate": "2026-12-06"
+        },
+        "movingAverages": {
+          "sma20": 1784.367824,
+          "sma50": 1787.753567
+        },
+        "names": {
+          "base": "British Pound Sterling",
+          "quote": "Nigerian Naira"
+        },
+        "pair": "GBP/NGN",
+        "period": 30,
+        "periodLabel": "30D",
+        "persistence": 0.367,
+        "priorMove": {
+          "abs": 53.05,
+          "from": 1761.457,
+          "fromDate": "2026-10-07",
+          "pct": 3.0116334663515376,
+          "to": 1814.5056,
+          "toDate": "2026-11-06"
+        },
+        "priorPeriod": 3.0116334663515376,
+        "provenance": {
+          "engine": "ratevo-analytics 1.0.0",
+          "feed": "Composite mid-market",
+          "firstObservation": "2025-12-06",
+          "lastObservation": "2026-12-06",
+          "observations": 353,
+          "scoreVersion": "1.0.0",
+          "source": "exchange_rates",
+          "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+        },
+        "quote": "NGN",
+        "range": {
+          "days": 30,
+          "fromHighPct": 2.42,
+          "fromLowPct": 0,
+          "high": 1814.505626,
+          "highDate": "2026-11-06",
+          "label": "At range low",
+          "low": 1771.60878,
+          "lowDate": "2026-12-06",
+          "partial": false,
+          "position": 0,
+          "positionPct": 0,
+          "requested": 30
+        },
+        "rangeLabel": "At range low",
+        "rangePositionPct": 0,
+        "score": 51,
+        "scoreBand": "Balanced",
+        "scoreDetail": {
+          "band": "balanced",
+          "components": [
+            {
+              "key": "performance",
+              "label": "Performance",
+              "note": "Period return, scaled ±13%",
+              "value": 41,
+              "weight": 0.3
+            },
+            {
+              "key": "momentum",
+              "label": "Momentum",
+              "note": "Acceleration of recent moves",
+              "value": 60,
+              "weight": 0.25
+            },
+            {
+              "key": "trend",
+              "label": "Trend",
+              "note": "Direction, slope and persistence",
+              "value": 32,
+              "weight": 0.25
+            },
+            {
+              "key": "stability",
+              "label": "Stability",
+              "note": "Inverse of annualised volatility",
+              "value": 78,
+              "weight": 0.2
+            }
+          ],
+          "disclaimer": "A market-trend and analytics score. Not a buy, sell or hold rating, and not a forecast.",
+          "value": 51,
+          "version": "1.0.0"
+        },
+        "scoreInputChangePct": -2.36,
+        "scoreWindowDays": 30,
+        "trend": "downward",
+        "trendLabel": "Downward",
+        "version": "1.0.0",
+        "volatility": "moderate",
+        "volatilityBands": {
+          "high": 25,
+          "low": 6,
+          "moderate": 12
+        },
+        "volatilityLabel": "Moderate",
+        "volatilityPlain": "Day-to-day moves are close to this pair's normal pattern.",
+        "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+      },
+      "base": "GBP",
+      "history": {
+        "data": [
+          {
+            "date": "2026-11-06",
+            "value": 1814.505625811836
+          },
+          {
+            "date": "2026-11-07",
+            "value": 1802.95850045271
+          },
+          {
+            "date": "2026-11-08",
+            "value": 1803.0683275516303
+          },
+          {
+            "date": "2026-11-09",
+            "value": 1798.9115085399392
+          },
+          {
+            "date": "2026-11-10",
+            "value": 1811.571466746162
+          },
+          {
+            "date": "2026-11-11",
+            "value": 1804.9834715383256
+          },
+          {
+            "date": "2026-11-13",
+            "value": 1788.3345975430016
+          },
+          {
+            "date": "2026-11-14",
+            "value": 1787.8479070462272
+          },
+          {
+            "date": "2026-11-15",
+            "value": 1787.5307413758228
+          },
+          {
+            "date": "2026-11-16",
+            "value": 1787.1692837618498
+          },
+          {
+            "date": "2026-11-17",
+            "value": 1780.4763608548574
+          },
+          {
+            "date": "2026-11-19",
+            "value": 1781.592802529417
+          },
+          {
+            "date": "2026-11-20",
+            "value": 1774.633173831148
+          },
+          {
+            "date": "2026-11-22",
+            "value": 1802.9531024710548
+          },
+          {
+            "date": "2026-11-23",
+            "value": 1791.0998000201685
+          },
+          {
+            "date": "2026-11-24",
+            "value": 1800.1758913851031
+          },
+          {
+            "date": "2026-11-25",
+            "value": 1790.7616515278364
+          },
+          {
+            "date": "2026-11-27",
+            "value": 1790.1718239494858
+          },
+          {
+            "date": "2026-11-28",
+            "value": 1783.9621972635773
+          },
+          {
+            "date": "2026-11-29",
+            "value": 1786.1986804345263
+          },
+          {
+            "date": "2026-11-30",
+            "value": 1781.2850206236747
+          },
+          {
+            "date": "2026-12-02",
+            "value": 1780.9180038414727
+          },
+          {
+            "date": "2026-12-03",
+            "value": 1772.2199842258567
+          },
+          {
+            "date": "2026-12-04",
+            "value": 1772.184168333554
+          },
+          {
+            "date": "2026-12-05",
+            "value": 1776.2325017158678
+          },
+          {
+            "date": "2026-12-06",
+            "value": 1771.6087796410511
+          }
+        ]
+      },
+      "insight": {
+        "insight": {
+          "confidence": "medium",
+          "disclaimer": "AI-written description of Ratevo's measured data. It describes past movement only and is not a forecast or financial advice.",
+          "historicalContext": "Ratevo holds 353 daily observations for this pair from 2025-12-06 to 2026-12-06, with 13 days missing overall. Within the 30-day period, 5 days have no recorded rate: 2026-11-12, 2026-11-18, 2026-11-21, 2026-11-26 and 2026-12-01. The history supports measuring all windows up to one year, but the gaps mean some daily moves inside the period are not captured.",
+          "keyObservations": [
+            "The rate of 1771.61 on 2026-12-06 sits exactly at the bottom of its 30-day range.",
+            "The 2.4% fall over the last 30 days follows a gain of 3.0% in the preceding 30 days, so recent movement is weaker than the period before.",
+            "Ratevo flagged an unusually large move of 1.6% on 2026-11-20, rated high severity.",
+            "Ratevo's Trend Score, a measure of recent trend strength rather than a rating of the currency, is 51 out of 100, in the Balanced band."
+          ],
+          "performanceSummary": "Every window shows a fall. The rate dropped 0.26% over 1 day, 0.82% over 7 days, 1.74% over 14 days and 2.36% over 30 days. The 90-day fall is smaller at 0.83%, the 6-month fall is 2.35%, and the 1-year fall is the largest at 8.41%. All windows have enough history to be measured.",
+          "summary": "GBP/NGN fell 2.36% over the last 30 days, meaning one pound now buys fewer naira and the naira strengthened against the pound. The rate is 1771.61, which is the lowest point of its 30-day range, 2.42% below the high of 1814.51 set on 2026-11-06.",
+          "trendExplanation": "Ratevo labels the trend Downward, meaning the rate has mostly been moving lower. Momentum, how strongly recent moves are pushing, is Moderate: recent moves are running in line with the wider period. Volatility, how much the rate swings day to day, is Moderate at 9.01% on a yearly basis, close to this pair's normal pattern."
+        },
+        "insightUnavailable": null,
+        "measured": {
+          "coverage": {
+            "selectedPeriodMissingDays": 5
+          },
+          "selectedPeriod": {
+            "days": 30
+          }
+        },
+        "pair": "GBP/NGN",
+        "period": 30,
+        "provenance": {
+          "cached": true,
+          "contextVersion": "2",
+          "dataAsOf": "2026-12-06",
+          "engine": "ratevo-analytics 1.0.0",
+          "generatedAt": "2026-12-06T07:06:25.621865+00:00",
+          "model": "claude-opus-5-5",
+          "promptVersion": "2"
+        }
+      },
+      "quote": "NGN"
+    },
+    {
+      "analytics": {
+        "acceleration": "slower",
+        "annualisedVolPct": 9.54,
+        "anomalies": [
+          {
+            "date": "2026-11-11",
+            "pct": -1.056,
+            "severity": "moderate",
+            "z": -2.63
+          },
+          {
+            "date": "2026-11-20",
+            "pct": 1.703,
+            "severity": "high",
+            "z": 4.24
+          }
+        ],
+        "base": "EUR",
+        "change": {
+          "1": -0.26,
+          "7": -0.93,
+          "14": -2.16,
+          "30": -2.36,
+          "90": -3.73,
+          "180": -5.82,
+          "365": -12.48
+        },
+        "changeLabel": {
+          "1": "1D",
+          "7": "7D",
+          "14": "14D",
+          "30": "30D",
+          "90": "90D",
+          "180": "6M",
+          "365": "1Y"
+        },
+        "changePct": -2.36,
+        "changeSummary": {
+          "direction": "down",
+          "text": "The pair lost 2.4% over the last 30 days — from 1,513.82 to 1,478.12, a fall of 35.69, compared with a gain of 1.3% during the preceding 30 days. Recent movement is therefore weaker than the previous period.",
+          "verdict": "slower"
+        },
+        "coverage": {
+          "available": 353,
+          "calendarSpan": 365,
+          "complete": true,
+          "first": "2025-12-06",
+          "inWindow": 31,
+          "last": "2026-12-06",
+          "measurableDays": 30,
+          "missingCount": 13,
+          "missingDays": [
+            "2026-03-20",
+            "2026-04-04",
+            "2026-04-05",
+            "2026-04-06",
+            "2026-04-07",
+            "2026-06-22",
+            "2026-08-12",
+            "2026-10-13",
+            "2026-11-12",
+            "2026-11-18",
+            "2026-11-21",
+            "2026-11-26",
+            "2026-12-01"
+          ],
+          "partial": false,
+          "requested": 30
+        },
+        "currentRate": 1478.1243696223742,
+        "dailyVolPct": 0.499,
+        "deltaPp": -3.66,
+        "measured": {
+          "fromDate": "2026-11-06",
+          "offsetError": 0,
+          "pct": -2.36,
+          "requested": 30,
+          "spanDays": 30,
+          "substituted": false
+        },
+        "momentum": "moderate",
+        "momentumLabel": "Moderate",
+        "momentumPlain": "Recent moves are running in line with the wider period.",
+        "move": {
+          "abs": -35.69,
+          "from": 1513.8166,
+          "fromDate": "2026-11-06",
+          "pct": -2.36,
+          "spanDays": 30,
+          "to": 1478.1244,
+          "toDate": "2026-12-06"
+        },
+        "movingAverages": {
+          "sma20": 1490.790406,
+          "sma50": 1496.522364
+        },
+        "names": {
+          "base": "Euro",
+          "quote": "Nigerian Naira"
+        },
+        "pair": "EUR/NGN",
+        "period": 30,
+        "periodLabel": "30D",
+        "persistence": 0.433,
+        "priorMove": {
+          "abs": 19.43,
+          "from": 1494.3827,
+          "fromDate": "2026-10-07",
+          "pct": 1.3004645857441988,
+          "to": 1513.8166,
+          "toDate": "2026-11-06"
+        },
+        "priorPeriod": 1.3004645857441988,
+        "provenance": {
+          "engine": "ratevo-analytics 1.0.0",
+          "feed": "Composite mid-market",
+          "firstObservation": "2025-12-06",
+          "lastObservation": "2026-12-06",
+          "observations": 353,
+          "scoreVersion": "1.0.0",
+          "source": "exchange_rates",
+          "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+        },
+        "quote": "NGN",
+        "range": {
+          "days": 30,
+          "fromHighPct": 2.41,
+          "fromLowPct": 0.07,
+          "high": 1513.816646,
+          "highDate": "2026-11-06",
+          "label": "At range low",
+          "low": 1477.02492,
+          "lowDate": "2026-12-03",
+          "partial": false,
+          "position": 0.0299,
+          "positionPct": 3,
+          "requested": 30
+        },
+        "rangeLabel": "At range low",
+        "rangePositionPct": 3,
+        "score": 50,
+        "scoreBand": "Balanced",
+        "scoreDetail": {
+          "band": "balanced",
+          "components": [
+            {
+              "key": "performance",
+              "label": "Performance",
+              "note": "Period return, scaled ±13%",
+              "value": 41,
+              "weight": 0.3
+            },
+            {
+              "key": "momentum",
+              "label": "Momentum",
+              "note": "Acceleration of recent moves",
+              "value": 60,
+              "weight": 0.25
+            },
+            {
+              "key": "trend",
+              "label": "Trend",
+              "note": "Direction, slope and persistence",
+              "value": 32,
+              "weight": 0.25
+            },
+            {
+              "key": "stability",
+              "label": "Stability",
+              "note": "Inverse of annualised volatility",
+              "value": 76,
+              "weight": 0.2
+            }
+          ],
+          "disclaimer": "A market-trend and analytics score. Not a buy, sell or hold rating, and not a forecast.",
+          "value": 50,
+          "version": "1.0.0"
+        },
+        "scoreInputChangePct": -2.36,
+        "scoreWindowDays": 30,
+        "trend": "downward",
+        "trendLabel": "Downward",
+        "version": "1.0.0",
+        "volatility": "moderate",
+        "volatilityBands": {
+          "high": 25,
+          "low": 6,
+          "moderate": 12
+        },
+        "volatilityLabel": "Moderate",
+        "volatilityPlain": "Day-to-day moves are close to this pair's normal pattern.",
+        "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+      },
+      "base": "EUR",
+      "history": {
+        "data": [
+          {
+            "date": "2026-11-06",
+            "value": 1513.8166460785194
+          },
+          {
+            "date": "2026-11-07",
+            "value": 1504.3848321314827
+          },
+          {
+            "date": "2026-11-08",
+            "value": 1504.5271530364716
+          },
+          {
+            "date": "2026-11-09",
+            "value": 1500.9652042157654
+          },
+          {
+            "date": "2026-11-10",
+            "value": 1511.6494331888991
+          },
+          {
+            "date": "2026-11-11",
+            "value": 1510.6643540244336
+          },
+          {
+            "date": "2026-11-13",
+            "value": 1494.7122694083282
+          },
+          {
+            "date": "2026-11-14",
+            "value": 1492.749219055272
+          },
+          {
+            "date": "2026-11-15",
+            "value": 1492.3797384942782
+          },
+          {
+            "date": "2026-11-16",
+            "value": 1491.367351148162
+          },
+          {
+            "date": "2026-11-17",
+            "value": 1485.8891450873007
+          },
+          {
+            "date": "2026-11-19",
+            "value": 1485.9109566717477
+          },
+          {
+            "date": "2026-11-20",
+            "value": 1485.5142767107072
+          },
+          {
+            "date": "2026-11-22",
+            "value": 1510.8123205773131
+          },
+          {
+            "date": "2026-11-23",
+            "value": 1501.0334506230697
+          },
+          {
+            "date": "2026-11-24",
+            "value": 1507.2986585353865
+          },
+          {
+            "date": "2026-11-25",
+            "value": 1497.981100334265
+          },
+          {
+            "date": "2026-11-27",
+            "value": 1498.888523482053
+          },
+          {
+            "date": "2026-11-28",
+            "value": 1489.948156328945
+          },
+          {
+            "date": "2026-11-29",
+            "value": 1491.9495456625054
+          },
+          {
+            "date": "2026-11-30",
+            "value": 1487.3534613344416
+          },
+          {
+            "date": "2026-12-02",
+            "value": 1486.5937046895037
+          },
+          {
+            "date": "2026-12-03",
+            "value": 1477.024920111161
+          },
+          {
+            "date": "2026-12-04",
+            "value": 1478.3312676111204
+          },
+          {
+            "date": "2026-12-05",
+            "value": 1481.9456875545975
+          },
+          {
+            "date": "2026-12-06",
+            "value": 1478.1243696223742
+          }
+        ]
+      },
+      "insight": {
+        "insight": null,
+        "insightUnavailable": "not_configured",
+        "measured": {
+          "coverage": {
+            "selectedPeriodMissingDays": 5
+          },
+          "selectedPeriod": {
+            "days": 30
+          }
+        },
+        "pair": "EUR/NGN",
+        "period": 30,
+        "provenance": {
+          "cached": false,
+          "contextVersion": "2",
+          "dataAsOf": "2026-12-06",
+          "engine": "ratevo-analytics 1.0.0",
+          "generatedAt": null,
+          "model": null,
+          "promptVersion": "2"
+        }
+      },
+      "quote": "NGN"
+    },
+    {
+      "analytics": {
+        "acceleration": "faster",
+        "annualisedVolPct": 5.11,
+        "anomalies": [],
+        "base": "USD",
+        "change": {
+          "1": 0.01,
+          "7": -0.08,
+          "14": 0.76,
+          "30": 1.68,
+          "90": 4.71,
+          "180": 0.72,
+          "365": 2.36
+        },
+        "changeLabel": {
+          "1": "1D",
+          "7": "7D",
+          "14": "14D",
+          "30": "30D",
+          "90": "90D",
+          "180": "6M",
+          "365": "1Y"
+        },
+        "changePct": 1.68,
+        "changeSummary": {
+          "direction": "up",
+          "text": "The pair gained 1.7% over the last 30 days — from 11.70 to 11.89, a rise of 0.1965, compared with a gain of 0.7% during the preceding 30 days. Recent movement is therefore stronger than the previous period.",
+          "verdict": "faster"
+        },
+        "coverage": {
+          "available": 353,
+          "calendarSpan": 365,
+          "complete": true,
+          "first": "2025-12-06",
+          "inWindow": 31,
+          "last": "2026-12-06",
+          "measurableDays": 30,
+          "missingCount": 13,
+          "missingDays": [
+            "2026-03-20",
+            "2026-04-04",
+            "2026-04-05",
+            "2026-04-06",
+            "2026-04-07",
+            "2026-06-22",
+            "2026-08-12",
+            "2026-10-13",
+            "2026-11-12",
+            "2026-11-18",
+            "2026-11-21",
+            "2026-11-26",
+            "2026-12-01"
+          ],
+          "partial": false,
+          "requested": 30
+        },
+        "currentRate": 11.894784,
+        "dailyVolPct": 0.268,
+        "deltaPp": 1.03,
+        "measured": {
+          "fromDate": "2026-11-06",
+          "offsetError": 0,
+          "pct": 1.68,
+          "requested": 30,
+          "spanDays": 30,
+          "substituted": false
+        },
+        "momentum": "strong",
+        "momentumLabel": "Strong",
+        "momentumPlain": "Recent moves are building on the wider period's direction.",
+        "move": {
+          "abs": 0.1965,
+          "from": 11.6982,
+          "fromDate": "2026-11-06",
+          "pct": 1.68,
+          "spanDays": 30,
+          "to": 11.8948,
+          "toDate": "2026-12-06"
+        },
+        "movingAverages": {
+          "sma20": 11.825848,
+          "sma50": 11.7371
+        },
+        "names": {
+          "base": "United States Dollar",
+          "quote": "Ghanaian Cedi"
+        },
+        "pair": "USD/GHS",
+        "period": 30,
+        "periodLabel": "30D",
+        "persistence": 0.633,
+        "priorMove": {
+          "abs": 0.0758,
+          "from": 11.6224,
+          "fromDate": "2026-10-07",
+          "pct": 0.6524373282360552,
+          "to": 11.6982,
+          "toDate": "2026-11-06"
+        },
+        "priorPeriod": 0.6524373282360552,
+        "provenance": {
+          "engine": "ratevo-analytics 1.0.0",
+          "feed": "Composite mid-market",
+          "firstObservation": "2025-12-06",
+          "lastObservation": "2026-12-06",
+          "observations": 353,
+          "scoreVersion": "1.0.0",
+          "source": "exchange_rates",
+          "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+        },
+        "quote": "GHS",
+        "range": {
+          "days": 30,
+          "fromHighPct": 0.16,
+          "fromLowPct": 2.1,
+          "high": 11.913538,
+          "highDate": "2026-12-02",
+          "label": "At range high",
+          "low": 11.645516,
+          "lowDate": "2026-11-02",
+          "partial": false,
+          "position": 0.93,
+          "positionPct": 93,
+          "requested": 30
+        },
+        "rangeLabel": "At range high",
+        "rangePositionPct": 93,
+        "score": 75,
+        "scoreBand": "Strong",
+        "scoreDetail": {
+          "band": "strong",
+          "components": [
+            {
+              "key": "performance",
+              "label": "Performance",
+              "note": "Period return, scaled ±13%",
+              "value": 56,
+              "weight": 0.3
+            },
+            {
+              "key": "momentum",
+              "label": "Momentum",
+              "note": "Acceleration of recent moves",
+              "value": 91,
+              "weight": 0.25
+            },
+            {
+              "key": "trend",
+              "label": "Trend",
+              "note": "Direction, slope and persistence",
+              "value": 68,
+              "weight": 0.25
+            },
+            {
+              "key": "stability",
+              "label": "Stability",
+              "note": "Inverse of annualised volatility",
+              "value": 92,
+              "weight": 0.2
+            }
+          ],
+          "disclaimer": "A market-trend and analytics score. Not a buy, sell or hold rating, and not a forecast.",
+          "value": 75,
+          "version": "1.0.0"
+        },
+        "scoreInputChangePct": 1.68,
+        "scoreWindowDays": 30,
+        "trend": "upward",
+        "trendLabel": "Upward",
+        "version": "1.0.0",
+        "volatility": "low",
+        "volatilityBands": {
+          "high": 25,
+          "low": 6,
+          "moderate": 12
+        },
+        "volatilityLabel": "Low",
+        "volatilityPlain": "Day-to-day moves are smaller than usual for this pair.",
+        "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+      },
+      "base": "USD",
+      "history": {
+        "data": [
+          {
+            "date": "2026-11-06",
+            "value": 11.698248
+          },
+          {
+            "date": "2026-11-07",
+            "value": 11.706603
+          },
+          {
+            "date": "2026-11-08",
+            "value": 11.702983
+          },
+          {
+            "date": "2026-11-09",
+            "value": 11.675032
+          },
+          {
+            "date": "2026-11-10",
+            "value": 11.706158
+          },
+          {
+            "date": "2026-11-11",
+            "value": 11.70343
+          },
+          {
+            "date": "2026-11-13",
+            "value": 11.716289
+          },
+          {
+            "date": "2026-11-14",
+            "value": 11.755865
+          },
+          {
+            "date": "2026-11-15",
+            "value": 11.747527
+          },
+          {
+            "date": "2026-11-16",
+            "value": 11.719135
+          },
+          {
+            "date": "2026-11-17",
+            "value": 11.750509
+          },
+          {
+            "date": "2026-11-19",
+            "value": 11.753118
+          },
+          {
+            "date": "2026-11-20",
+            "value": 11.783525
+          },
+          {
+            "date": "2026-11-22",
+            "value": 11.804993
+          },
+          {
+            "date": "2026-11-23",
+            "value": 11.802194
+          },
+          {
+            "date": "2026-11-24",
+            "value": 11.82818
+          },
+          {
+            "date": "2026-11-25",
+            "value": 11.877358
+          },
+          {
+            "date": "2026-11-27",
+            "value": 11.881206
+          },
+          {
+            "date": "2026-11-28",
+            "value": 11.906523
+          },
+          {
+            "date": "2026-11-29",
+            "value": 11.90377
+          },
+          {
+            "date": "2026-11-30",
+            "value": 11.81822
+          },
+          {
+            "date": "2026-12-02",
+            "value": 11.913538
+          },
+          {
+            "date": "2026-12-03",
+            "value": 11.874215
+          },
+          {
+            "date": "2026-12-04",
+            "value": 11.892557
+          },
+          {
+            "date": "2026-12-05",
+            "value": 11.893451
+          },
+          {
+            "date": "2026-12-06",
+            "value": 11.894784
+          }
+        ]
+      },
+      "insight": {
+        "insight": null,
+        "insightUnavailable": "not_configured",
+        "measured": {
+          "coverage": {
+            "selectedPeriodMissingDays": 5
+          },
+          "selectedPeriod": {
+            "days": 30
+          }
+        },
+        "pair": "USD/GHS",
+        "period": 30,
+        "provenance": {
+          "cached": false,
+          "contextVersion": "2",
+          "dataAsOf": "2026-12-06",
+          "engine": "ratevo-analytics 1.0.0",
+          "generatedAt": null,
+          "model": null,
+          "promptVersion": "2"
+        }
+      },
+      "quote": "GHS"
+    },
+    {
+      "analytics": {
+        "acceleration": "slower",
+        "annualisedVolPct": 1.07,
+        "anomalies": [
+          {
+            "date": "2026-11-23",
+            "pct": 0.137,
+            "severity": "moderate",
+            "z": 2.79
+          }
+        ],
+        "base": "USD",
+        "change": {
+          "1": 0,
+          "7": 0.07,
+          "14": 0.15,
+          "30": 0.16,
+          "90": 0.61,
+          "180": 0.73,
+          "365": 0.67
+        },
+        "changeLabel": {
+          "1": "1D",
+          "7": "7D",
+          "14": "14D",
+          "30": "30D",
+          "90": "90D",
+          "180": "6M",
+          "365": "1Y"
+        },
+        "changePct": 0.16,
+        "changeSummary": {
+          "direction": "up",
+          "text": "The pair gained 0.2% over the last 30 days — from 129.95 to 130.16, a rise of 0.212, compared with a gain of 0.3% during the preceding 30 days. Recent movement is therefore weaker than the previous period.",
+          "verdict": "slower"
+        },
+        "coverage": {
+          "available": 353,
+          "calendarSpan": 365,
+          "complete": true,
+          "first": "2025-12-06",
+          "inWindow": 31,
+          "last": "2026-12-06",
+          "measurableDays": 30,
+          "missingCount": 13,
+          "missingDays": [
+            "2026-03-20",
+            "2026-04-04",
+            "2026-04-05",
+            "2026-04-06",
+            "2026-04-07",
+            "2026-06-22",
+            "2026-08-12",
+            "2026-10-13",
+            "2026-11-12",
+            "2026-11-18",
+            "2026-11-21",
+            "2026-11-26",
+            "2026-12-01"
+          ],
+          "partial": false,
+          "requested": 30
+        },
+        "currentRate": 130.163651,
+        "dailyVolPct": 0.056,
+        "deltaPp": -0.14,
+        "measured": {
+          "fromDate": "2026-11-06",
+          "offsetError": 0,
+          "pct": 0.16,
+          "requested": 30,
+          "spanDays": 30,
+          "substituted": false
+        },
+        "momentum": "weak",
+        "momentumLabel": "Weak",
+        "momentumPlain": "Recent moves are losing steam relative to the wider period.",
+        "move": {
+          "abs": 0.212,
+          "from": 129.9516,
+          "fromDate": "2026-11-06",
+          "pct": 0.16,
+          "spanDays": 30,
+          "to": 130.1637,
+          "toDate": "2026-12-06"
+        },
+        "movingAverages": {
+          "sma20": 130.06844,
+          "sma50": 129.943349
+        },
+        "names": {
+          "base": "United States Dollar",
+          "quote": "Kenyan Shilling"
+        },
+        "pair": "USD/KES",
+        "period": 30,
+        "periodLabel": "30D",
+        "persistence": 0.467,
+        "priorMove": {
+          "abs": 0.395,
+          "from": 129.5567,
+          "fromDate": "2026-10-07",
+          "pct": 0.3048797407608328,
+          "to": 129.9516,
+          "toDate": "2026-11-06"
+        },
+        "priorPeriod": 0.3048797407608328,
+        "provenance": {
+          "engine": "ratevo-analytics 1.0.0",
+          "feed": "Composite mid-market",
+          "firstObservation": "2025-12-06",
+          "lastObservation": "2026-12-06",
+          "observations": 353,
+          "scoreVersion": "1.0.0",
+          "source": "exchange_rates",
+          "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+        },
+        "quote": "KES",
+        "range": {
+          "days": 30,
+          "fromHighPct": 0.05,
+          "fromLowPct": 0.22,
+          "high": 130.227866,
+          "highDate": "2026-11-30",
+          "label": "Upper part of range",
+          "low": 129.871619,
+          "lowDate": "2026-11-05",
+          "partial": false,
+          "position": 0.8197,
+          "positionPct": 82,
+          "requested": 30
+        },
+        "rangeLabel": "Upper part of range",
+        "rangePositionPct": 82,
+        "score": 55,
+        "scoreBand": "Balanced",
+        "scoreDetail": {
+          "band": "balanced",
+          "components": [
+            {
+              "key": "performance",
+              "label": "Performance",
+              "note": "Period return, scaled ±13%",
+              "value": 51,
+              "weight": 0.3
+            },
+            {
+              "key": "momentum",
+              "label": "Momentum",
+              "note": "Acceleration of recent moves",
+              "value": 29,
+              "weight": 0.25
+            },
+            {
+              "key": "trend",
+              "label": "Trend",
+              "note": "Direction, slope and persistence",
+              "value": 50,
+              "weight": 0.25
+            },
+            {
+              "key": "stability",
+              "label": "Stability",
+              "note": "Inverse of annualised volatility",
+              "value": 100,
+              "weight": 0.2
+            }
+          ],
+          "disclaimer": "A market-trend and analytics score. Not a buy, sell or hold rating, and not a forecast.",
+          "value": 55,
+          "version": "1.0.0"
+        },
+        "scoreInputChangePct": 0.16,
+        "scoreWindowDays": 30,
+        "trend": "neutral",
+        "trendLabel": "Neutral",
+        "version": "1.0.0",
+        "volatility": "low",
+        "volatilityBands": {
+          "high": 25,
+          "low": 6,
+          "moderate": 12
+        },
+        "volatilityLabel": "Low",
+        "volatilityPlain": "Day-to-day moves are smaller than usual for this pair.",
+        "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+      },
+      "base": "USD",
+      "history": {
+        "data": [
+          {
+            "date": "2026-11-06",
+            "value": 129.951649
+          },
+          {
+            "date": "2026-11-07",
+            "value": 129.941015
+          },
+          {
+            "date": "2026-11-08",
+            "value": 129.920856
+          },
+          {
+            "date": "2026-11-09",
+            "value": 129.939272
+          },
+          {
+            "date": "2026-11-10",
+            "value": 129.931184
+          },
+          {
+            "date": "2026-11-11",
+            "value": 129.983263
+          },
+          {
+            "date": "2026-11-13",
+            "value": 130.03512
+          },
+          {
+            "date": "2026-11-14",
+            "value": 129.992415
+          },
+          {
+            "date": "2026-11-15",
+            "value": 129.985537
+          },
+          {
+            "date": "2026-11-16",
+            "value": 130.028659
+          },
+          {
+            "date": "2026-11-17",
+            "value": 129.980012
+          },
+          {
+            "date": "2026-11-19",
+            "value": 129.972516
+          },
+          {
+            "date": "2026-11-20",
+            "value": 129.983881
+          },
+          {
+            "date": "2026-11-22",
+            "value": 129.963338
+          },
+          {
+            "date": "2026-11-23",
+            "value": 129.915267
+          },
+          {
+            "date": "2026-11-24",
+            "value": 130.093683
+          },
+          {
+            "date": "2026-11-25",
+            "value": 129.983516
+          },
+          {
+            "date": "2026-11-27",
+            "value": 130.103586
+          },
+          {
+            "date": "2026-11-28",
+            "value": 130.208616
+          },
+          {
+            "date": "2026-11-29",
+            "value": 130.066421
+          },
+          {
+            "date": "2026-11-30",
+            "value": 130.227866
+          },
+          {
+            "date": "2026-12-02",
+            "value": 130.166041
+          },
+          {
+            "date": "2026-12-03",
+            "value": 130.152048
+          },
+          {
+            "date": "2026-12-04",
+            "value": 130.18491
+          },
+          {
+            "date": "2026-12-05",
+            "value": 130.161716
+          },
+          {
+            "date": "2026-12-06",
+            "value": 130.163651
+          }
+        ]
+      },
+      "insight": {
+        "insight": null,
+        "insightUnavailable": "not_configured",
+        "measured": {
+          "coverage": {
+            "selectedPeriodMissingDays": 5
+          },
+          "selectedPeriod": {
+            "days": 30
+          }
+        },
+        "pair": "USD/KES",
+        "period": 30,
+        "provenance": {
+          "cached": false,
+          "contextVersion": "2",
+          "dataAsOf": "2026-12-06",
+          "engine": "ratevo-analytics 1.0.0",
+          "generatedAt": null,
+          "model": null,
+          "promptVersion": "2"
+        }
+      },
+      "quote": "KES"
+    },
+    {
+      "analytics": {
+        "acceleration": "faster",
+        "annualisedVolPct": 11.75,
+        "anomalies": [
+          {
+            "date": "2026-11-04",
+            "pct": -1.165,
+            "severity": "moderate",
+            "z": -3.19
+          },
+          {
+            "date": "2026-11-11",
+            "pct": 1.422,
+            "severity": "moderate",
+            "z": 3.27
+          },
+          {
+            "date": "2026-11-17",
+            "pct": 1.663,
+            "severity": "moderate",
+            "z": 3.39
+          }
+        ],
+        "base": "USD",
+        "change": {
+          "1": 0.01,
+          "7": 0.24,
+          "14": -0.69,
+          "30": 5.81,
+          "90": 9.08,
+          "180": 5.44,
+          "365": 2.77
+        },
+        "changeLabel": {
+          "1": "1D",
+          "7": "7D",
+          "14": "14D",
+          "30": "30D",
+          "90": "90D",
+          "180": "6M",
+          "365": "1Y"
+        },
+        "changePct": 5.81,
+        "changeSummary": {
+          "direction": "up",
+          "text": "The pair gained 5.8% over the last 30 days — from 16.45 to 17.41, a rise of 0.9556, compared with a loss of 0.5% during the preceding 30 days. Recent movement is therefore stronger than the previous period.",
+          "verdict": "faster"
+        },
+        "coverage": {
+          "available": 353,
+          "calendarSpan": 365,
+          "complete": true,
+          "first": "2025-12-06",
+          "inWindow": 31,
+          "last": "2026-12-06",
+          "measurableDays": 30,
+          "missingCount": 13,
+          "missingDays": [
+            "2026-03-20",
+            "2026-04-04",
+            "2026-04-05",
+            "2026-04-06",
+            "2026-04-07",
+            "2026-06-22",
+            "2026-08-12",
+            "2026-10-13",
+            "2026-11-12",
+            "2026-11-18",
+            "2026-11-21",
+            "2026-11-26",
+            "2026-12-01"
+          ],
+          "partial": false,
+          "requested": 30
+        },
+        "currentRate": 17.408479,
+        "dailyVolPct": 0.615,
+        "deltaPp": 6.3,
+        "measured": {
+          "fromDate": "2026-11-06",
+          "offsetError": 0,
+          "pct": 5.81,
+          "requested": 30,
+          "spanDays": 30,
+          "substituted": false
+        },
+        "momentum": "weak",
+        "momentumLabel": "Weak",
+        "momentumPlain": "Recent moves are losing steam relative to the wider period.",
+        "move": {
+          "abs": 0.9556,
+          "from": 16.4529,
+          "fromDate": "2026-11-06",
+          "pct": 5.81,
+          "spanDays": 30,
+          "to": 17.4085,
+          "toDate": "2026-12-06"
+        },
+        "movingAverages": {
+          "sma20": 17.284642,
+          "sma50": 16.836426
+        },
+        "names": {
+          "base": "United States Dollar",
+          "quote": "South African Rand"
+        },
+        "pair": "USD/ZAR",
+        "period": 30,
+        "periodLabel": "30D",
+        "persistence": 0.733,
+        "priorMove": {
+          "abs": -0.0813,
+          "from": 16.5342,
+          "fromDate": "2026-10-07",
+          "pct": -0.49166700838351174,
+          "to": 16.4529,
+          "toDate": "2026-11-06"
+        },
+        "priorPeriod": -0.49166700838351174,
+        "provenance": {
+          "engine": "ratevo-analytics 1.0.0",
+          "feed": "Composite mid-market",
+          "firstObservation": "2025-12-06",
+          "lastObservation": "2026-12-06",
+          "observations": 353,
+          "scoreVersion": "1.0.0",
+          "source": "exchange_rates",
+          "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+        },
+        "quote": "ZAR",
+        "range": {
+          "days": 30,
+          "fromHighPct": 0.73,
+          "fromLowPct": 5.76,
+          "high": 17.536372,
+          "highDate": "2026-11-27",
+          "label": "At range high",
+          "low": 16.406164,
+          "lowDate": "2026-11-10",
+          "partial": false,
+          "position": 0.8868,
+          "positionPct": 89,
+          "requested": 30
+        },
+        "rangeLabel": "At range high",
+        "rangePositionPct": 89,
+        "score": 62,
+        "scoreBand": "Positive",
+        "scoreDetail": {
+          "band": "positive",
+          "components": [
+            {
+              "key": "performance",
+              "label": "Performance",
+              "note": "Period return, scaled ±13%",
+              "value": 72,
+              "weight": 0.3
+            },
+            {
+              "key": "momentum",
+              "label": "Momentum",
+              "note": "Acceleration of recent moves",
+              "value": 29,
+              "weight": 0.25
+            },
+            {
+              "key": "trend",
+              "label": "Trend",
+              "note": "Direction, slope and persistence",
+              "value": 80,
+              "weight": 0.25
+            },
+            {
+              "key": "stability",
+              "label": "Stability",
+              "note": "Inverse of annualised volatility",
+              "value": 68,
+              "weight": 0.2
+            }
+          ],
+          "disclaimer": "A market-trend and analytics score. Not a buy, sell or hold rating, and not a forecast.",
+          "value": 62,
+          "version": "1.0.0"
+        },
+        "scoreInputChangePct": 5.81,
+        "scoreWindowDays": 30,
+        "trend": "strong_upward",
+        "trendLabel": "Strong upward",
+        "version": "1.0.0",
+        "volatility": "moderate",
+        "volatilityBands": {
+          "high": 25,
+          "low": 6,
+          "moderate": 12
+        },
+        "volatilityLabel": "Moderate",
+        "volatilityPlain": "Day-to-day moves are close to this pair's normal pattern.",
+        "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+      },
+      "base": "USD",
+      "history": {
+        "data": [
+          {
+            "date": "2026-11-06",
+            "value": 16.452865
+          },
+          {
+            "date": "2026-11-07",
+            "value": 16.5148
+          },
+          {
+            "date": "2026-11-08",
+            "value": 16.515529
+          },
+          {
+            "date": "2026-11-09",
+            "value": 16.534264
+          },
+          {
+            "date": "2026-11-10",
+            "value": 16.406164
+          },
+          {
+            "date": "2026-11-11",
+            "value": 16.500956
+          },
+          {
+            "date": "2026-11-13",
+            "value": 16.735572
+          },
+          {
+            "date": "2026-11-14",
+            "value": 16.898089
+          },
+          {
+            "date": "2026-11-15",
+            "value": 16.919798
+          },
+          {
+            "date": "2026-11-16",
+            "value": 16.933937
+          },
+          {
+            "date": "2026-11-17",
+            "value": 16.959311
+          },
+          {
+            "date": "2026-11-19",
+            "value": 17.241297
+          },
+          {
+            "date": "2026-11-20",
+            "value": 17.409621
+          },
+          {
+            "date": "2026-11-22",
+            "value": 17.529792
+          },
+          {
+            "date": "2026-11-23",
+            "value": 17.513472
+          },
+          {
+            "date": "2026-11-24",
+            "value": 17.428652
+          },
+          {
+            "date": "2026-11-25",
+            "value": 17.532655
+          },
+          {
+            "date": "2026-11-27",
+            "value": 17.536372
+          },
+          {
+            "date": "2026-11-28",
+            "value": 17.359648
+          },
+          {
+            "date": "2026-11-29",
+            "value": 17.367302
+          },
+          {
+            "date": "2026-11-30",
+            "value": 17.366992
+          },
+          {
+            "date": "2026-12-02",
+            "value": 17.402059
+          },
+          {
+            "date": "2026-12-03",
+            "value": 17.370102
+          },
+          {
+            "date": "2026-12-04",
+            "value": 17.373025
+          },
+          {
+            "date": "2026-12-05",
+            "value": 17.40667
+          },
+          {
+            "date": "2026-12-06",
+            "value": 17.408479
+          }
+        ]
+      },
+      "insight": {
+        "insight": null,
+        "insightUnavailable": "not_configured",
+        "measured": {
+          "coverage": {
+            "selectedPeriodMissingDays": 5
+          },
+          "selectedPeriod": {
+            "days": 30
+          }
+        },
+        "pair": "USD/ZAR",
+        "period": 30,
+        "provenance": {
+          "cached": false,
+          "contextVersion": "2",
+          "dataAsOf": "2026-12-06",
+          "engine": "ratevo-analytics 1.0.0",
+          "generatedAt": null,
+          "model": null,
+          "promptVersion": "2"
+        }
+      },
+      "quote": "ZAR"
+    },
+    {
+      "analytics": {
+        "acceleration": "slower",
+        "annualisedVolPct": 6.01,
+        "anomalies": [
+          {
+            "date": "2026-11-06",
+            "pct": -0.629,
+            "severity": "moderate",
+            "z": -2.86
+          },
+          {
+            "date": "2026-11-09",
+            "pct": 0.501,
+            "severity": "moderate",
+            "z": 2.67
+          },
+          {
+            "date": "2026-11-11",
+            "pct": -1.059,
+            "severity": "high",
+            "z": -4.44
+          }
+        ],
+        "base": "EUR",
+        "change": {
+          "1": -0.01,
+          "7": -1.11,
+          "14": -1.36,
+          "30": -3.61,
+          "90": -6.8,
+          "180": -6.15,
+          "365": -7.02
+        },
+        "changeLabel": {
+          "1": "1D",
+          "7": "7D",
+          "14": "14D",
+          "30": "30D",
+          "90": "90D",
+          "180": "6M",
+          "365": "1Y"
+        },
+        "changePct": -3.61,
+        "changeSummary": {
+          "direction": "down",
+          "text": "The pair lost 3.6% over the last 30 days — from 1.12 to 1.08, a fall of 0.0406, compared with a loss of 0.2% during the preceding 30 days. Recent movement is therefore weaker than the previous period.",
+          "verdict": "slower"
+        },
+        "coverage": {
+          "available": 353,
+          "calendarSpan": 365,
+          "complete": true,
+          "first": "2025-12-06",
+          "inWindow": 31,
+          "last": "2026-12-06",
+          "measurableDays": 30,
+          "missingCount": 13,
+          "missingDays": [
+            "2026-03-20",
+            "2026-04-04",
+            "2026-04-05",
+            "2026-04-06",
+            "2026-04-07",
+            "2026-06-22",
+            "2026-08-12",
+            "2026-10-13",
+            "2026-11-12",
+            "2026-11-18",
+            "2026-11-21",
+            "2026-11-26",
+            "2026-12-01"
+          ],
+          "partial": false,
+          "requested": 30
+        },
+        "currentRate": 1.082425629241079,
+        "dailyVolPct": 0.315,
+        "deltaPp": -3.41,
+        "measured": {
+          "fromDate": "2026-11-06",
+          "offsetError": 0,
+          "pct": -3.61,
+          "requested": 30,
+          "spanDays": 30,
+          "substituted": false
+        },
+        "momentum": "moderate",
+        "momentumLabel": "Moderate",
+        "momentumPlain": "Recent moves are running in line with the wider period.",
+        "move": {
+          "abs": -0.0406,
+          "from": 1.123,
+          "fromDate": "2026-11-06",
+          "pct": -3.61,
+          "spanDays": 30,
+          "to": 1.0824,
+          "toDate": "2026-12-06"
+        },
+        "movingAverages": {
+          "sma20": 1.094797,
+          "sma50": 1.109559
+        },
+        "names": {
+          "base": "Euro",
+          "quote": "United States Dollar"
+        },
+        "pair": "EUR/USD",
+        "period": 30,
+        "periodLabel": "30D",
+        "persistence": 0.3,
+        "priorMove": {
+          "abs": -0.002197,
+          "from": 1.1252,
+          "fromDate": "2026-10-07",
+          "pct": -0.19528793459708815,
+          "to": 1.123,
+          "toDate": "2026-11-06"
+        },
+        "priorPeriod": -0.19528793459708815,
+        "provenance": {
+          "engine": "ratevo-analytics 1.0.0",
+          "feed": "Composite mid-market",
+          "firstObservation": "2025-12-06",
+          "lastObservation": "2026-12-06",
+          "observations": 353,
+          "scoreVersion": "1.0.0",
+          "source": "exchange_rates",
+          "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+        },
+        "quote": "USD",
+        "range": {
+          "days": 30,
+          "fromHighPct": 3.81,
+          "fromLowPct": 0.03,
+          "high": 1.123707,
+          "highDate": "2026-11-05",
+          "label": "At range low",
+          "low": 1.082096,
+          "lowDate": "2026-12-04",
+          "partial": false,
+          "position": 0.0079,
+          "positionPct": 1,
+          "requested": 30
+        },
+        "rangeLabel": "At range low",
+        "rangePositionPct": 1,
+        "score": 52,
+        "scoreBand": "Balanced",
+        "scoreDetail": {
+          "band": "balanced",
+          "components": [
+            {
+              "key": "performance",
+              "label": "Performance",
+              "note": "Period return, scaled ±13%",
+              "value": 36,
+              "weight": 0.3
+            },
+            {
+              "key": "momentum",
+              "label": "Momentum",
+              "note": "Acceleration of recent moves",
+              "value": 60,
+              "weight": 0.25
+            },
+            {
+              "key": "trend",
+              "label": "Trend",
+              "note": "Direction, slope and persistence",
+              "value": 32,
+              "weight": 0.25
+            },
+            {
+              "key": "stability",
+              "label": "Stability",
+              "note": "Inverse of annualised volatility",
+              "value": 89,
+              "weight": 0.2
+            }
+          ],
+          "disclaimer": "A market-trend and analytics score. Not a buy, sell or hold rating, and not a forecast.",
+          "value": 52,
+          "version": "1.0.0"
+        },
+        "scoreInputChangePct": -3.61,
+        "scoreWindowDays": 30,
+        "trend": "downward",
+        "trendLabel": "Downward",
+        "version": "1.0.0",
+        "volatility": "moderate",
+        "volatilityBands": {
+          "high": 25,
+          "low": 6,
+          "moderate": 12
+        },
+        "volatilityLabel": "Moderate",
+        "volatilityPlain": "Day-to-day moves are close to this pair's normal pattern.",
+        "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+      },
+      "base": "EUR",
+      "history": {
+        "data": [
+          {
+            "date": "2026-11-06",
+            "value": 1.1229898481717724
+          },
+          {
+            "date": "2026-11-07",
+            "value": 1.1159244653047924
+          },
+          {
+            "date": "2026-11-08",
+            "value": 1.1163293305484638
+          },
+          {
+            "date": "2026-11-09",
+            "value": 1.1149278808900247
+          },
+          {
+            "date": "2026-11-10",
+            "value": 1.1205122085407682
+          },
+          {
+            "date": "2026-11-11",
+            "value": 1.1186595773480386
+          },
+          {
+            "date": "2026-11-13",
+            "value": 1.1068178875052435
+          },
+          {
+            "date": "2026-11-14",
+            "value": 1.1038088026544393
+          },
+          {
+            "date": "2026-11-15",
+            "value": 1.1037722520486013
+          },
+          {
+            "date": "2026-11-16",
+            "value": 1.1029942986224706
+          },
+          {
+            "date": "2026-11-17",
+            "value": 1.100613702200347
+          },
+          {
+            "date": "2026-11-19",
+            "value": 1.0973900771794443
+          },
+          {
+            "date": "2026-11-20",
+            "value": 1.097997362610335
+          },
+          {
+            "date": "2026-11-22",
+            "value": 1.0973864643963935
+          },
+          {
+            "date": "2026-11-23",
+            "value": 1.0975334034291333
+          },
+          {
+            "date": "2026-11-24",
+            "value": 1.0921310863100275
+          },
+          {
+            "date": "2026-11-25",
+            "value": 1.0959504630390706
+          },
+          {
+            "date": "2026-11-27",
+            "value": 1.0973178260378158
+          },
+          {
+            "date": "2026-11-28",
+            "value": 1.0945565513587825
+          },
+          {
+            "date": "2026-11-29",
+            "value": 1.0945254028400746
+          },
+          {
+            "date": "2026-11-30",
+            "value": 1.093714966942465
+          },
+          {
+            "date": "2026-12-02",
+            "value": 1.0877238399697178
+          },
+          {
+            "date": "2026-12-03",
+            "value": 1.084709287063974
+          },
+          {
+            "date": "2026-12-04",
+            "value": 1.0820964970372198
+          },
+          {
+            "date": "2026-12-05",
+            "value": 1.0824818711348632
+          },
+          {
+            "date": "2026-12-06",
+            "value": 1.082425629241079
+          }
+        ]
+      },
+      "insight": {
+        "insight": null,
+        "insightUnavailable": "not_configured",
+        "measured": {
+          "coverage": {
+            "selectedPeriodMissingDays": 5
+          },
+          "selectedPeriod": {
+            "days": 30
+          }
+        },
+        "pair": "EUR/USD",
+        "period": 30,
+        "provenance": {
+          "cached": false,
+          "contextVersion": "2",
+          "dataAsOf": "2026-12-06",
+          "engine": "ratevo-analytics 1.0.0",
+          "generatedAt": null,
+          "model": null,
+          "promptVersion": "2"
+        }
+      },
+      "quote": "USD"
+    },
+    {
+      "analytics": {
+        "acceleration": "slower",
+        "annualisedVolPct": 5.77,
+        "anomalies": [
+          {
+            "date": "2026-11-06",
+            "pct": -0.642,
+            "severity": "moderate",
+            "z": -2.84
+          },
+          {
+            "date": "2026-11-11",
+            "pct": -0.925,
+            "severity": "high",
+            "z": -3.62
+          }
+        ],
+        "base": "GBP",
+        "change": {
+          "1": -0.01,
+          "7": -1,
+          "14": -0.93,
+          "30": -3.62,
+          "90": -4,
+          "180": -2.7,
+          "365": -2.7
+        },
+        "changeLabel": {
+          "1": "1D",
+          "7": "7D",
+          "14": "14D",
+          "30": "30D",
+          "90": "90D",
+          "180": "6M",
+          "365": "1Y"
+        },
+        "changePct": -3.62,
+        "changeSummary": {
+          "direction": "down",
+          "text": "The pair lost 3.6% over the last 30 days — from 1.35 to 1.30, a fall of 0.0487, compared with a gain of 1.5% during the preceding 30 days. Recent movement is therefore weaker than the previous period.",
+          "verdict": "slower"
+        },
+        "coverage": {
+          "available": 353,
+          "calendarSpan": 365,
+          "complete": true,
+          "first": "2025-12-06",
+          "inWindow": 31,
+          "last": "2026-12-06",
+          "measurableDays": 30,
+          "missingCount": 13,
+          "missingDays": [
+            "2026-03-20",
+            "2026-04-04",
+            "2026-04-05",
+            "2026-04-06",
+            "2026-04-07",
+            "2026-06-22",
+            "2026-08-12",
+            "2026-10-13",
+            "2026-11-12",
+            "2026-11-18",
+            "2026-11-21",
+            "2026-11-26",
+            "2026-12-01"
+          ],
+          "partial": false,
+          "requested": 30
+        },
+        "currentRate": 1.2973433003894626,
+        "dailyVolPct": 0.302,
+        "deltaPp": -5.11,
+        "measured": {
+          "fromDate": "2026-11-06",
+          "offsetError": 0,
+          "pct": -3.62,
+          "requested": 30,
+          "spanDays": 30,
+          "substituted": false
+        },
+        "momentum": "moderate",
+        "momentumLabel": "Moderate",
+        "momentumPlain": "Recent moves are running in line with the wider period.",
+        "move": {
+          "abs": -0.0487,
+          "from": 1.346,
+          "fromDate": "2026-11-06",
+          "pct": -3.62,
+          "spanDays": 30,
+          "to": 1.2973,
+          "toDate": "2026-12-06"
+        },
+        "movingAverages": {
+          "sma20": 1.310399,
+          "sma50": 1.325453
+        },
+        "names": {
+          "base": "British Pound Sterling",
+          "quote": "United States Dollar"
+        },
+        "pair": "GBP/USD",
+        "period": 30,
+        "periodLabel": "30D",
+        "persistence": 0.367,
+        "priorMove": {
+          "abs": 0.0198,
+          "from": 1.3263,
+          "fromDate": "2026-10-07",
+          "pct": 1.4906146732802439,
+          "to": 1.346,
+          "toDate": "2026-11-06"
+        },
+        "priorPeriod": 1.4906146732802439,
+        "provenance": {
+          "engine": "ratevo-analytics 1.0.0",
+          "feed": "Composite mid-market",
+          "firstObservation": "2025-12-06",
+          "lastObservation": "2026-12-06",
+          "observations": 353,
+          "scoreVersion": "1.0.0",
+          "source": "exchange_rates",
+          "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+        },
+        "quote": "USD",
+        "range": {
+          "days": 30,
+          "fromHighPct": 3.84,
+          "fromLowPct": 0.01,
+          "high": 1.347135,
+          "highDate": "2026-11-05",
+          "label": "At range low",
+          "low": 1.297188,
+          "lowDate": "2026-12-04",
+          "partial": false,
+          "position": 0.0031,
+          "positionPct": 0,
+          "requested": 30
+        },
+        "rangeLabel": "At range low",
+        "rangePositionPct": 0,
+        "score": 52,
+        "scoreBand": "Balanced",
+        "scoreDetail": {
+          "band": "balanced",
+          "components": [
+            {
+              "key": "performance",
+              "label": "Performance",
+              "note": "Period return, scaled ±13%",
+              "value": 36,
+              "weight": 0.3
+            },
+            {
+              "key": "momentum",
+              "label": "Momentum",
+              "note": "Acceleration of recent moves",
+              "value": 60,
+              "weight": 0.25
+            },
+            {
+              "key": "trend",
+              "label": "Trend",
+              "note": "Direction, slope and persistence",
+              "value": 32,
+              "weight": 0.25
+            },
+            {
+              "key": "stability",
+              "label": "Stability",
+              "note": "Inverse of annualised volatility",
+              "value": 90,
+              "weight": 0.2
+            }
+          ],
+          "disclaimer": "A market-trend and analytics score. Not a buy, sell or hold rating, and not a forecast.",
+          "value": 52,
+          "version": "1.0.0"
+        },
+        "scoreInputChangePct": -3.62,
+        "scoreWindowDays": 30,
+        "trend": "downward",
+        "trendLabel": "Downward",
+        "version": "1.0.0",
+        "volatility": "low",
+        "volatilityBands": {
+          "high": 25,
+          "low": 6,
+          "moderate": 12
+        },
+        "volatilityLabel": "Low",
+        "volatilityPlain": "Day-to-day moves are smaller than usual for this pair.",
+        "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+      },
+      "base": "GBP",
+      "history": {
+        "data": [
+          {
+            "date": "2026-11-06",
+            "value": 1.346049009644441
+          },
+          {
+            "date": "2026-11-07",
+            "value": 1.3374008150120567
+          },
+          {
+            "date": "2026-11-08",
+            "value": 1.3378409654930679
+          },
+          {
+            "date": "2026-11-09",
+            "value": 1.3362445648252326
+          },
+          {
+            "date": "2026-11-10",
+            "value": 1.342829825861828
+          },
+          {
+            "date": "2026-11-11",
+            "value": 1.3366053432135199
+          },
+          {
+            "date": "2026-11-13",
+            "value": 1.3242419707898707
+          },
+          {
+            "date": "2026-11-14",
+            "value": 1.32201861666616
+          },
+          {
+            "date": "2026-11-15",
+            "value": 1.3220675550079257
+          },
+          {
+            "date": "2026-11-16",
+            "value": 1.321765243918558
+          },
+          {
+            "date": "2026-11-17",
+            "value": 1.318817548186296
+          },
+          {
+            "date": "2026-11-19",
+            "value": 1.315760042209582
+          },
+          {
+            "date": "2026-11-20",
+            "value": 1.3116956026716615
+          },
+          {
+            "date": "2026-11-22",
+            "value": 1.309584455756344
+          },
+          {
+            "date": "2026-11-23",
+            "value": 1.3096256173247756
+          },
+          {
+            "date": "2026-11-24",
+            "value": 1.3043387524260701
+          },
+          {
+            "date": "2026-11-25",
+            "value": 1.3101540872221982
+          },
+          {
+            "date": "2026-11-27",
+            "value": 1.3105627425360176
+          },
+          {
+            "date": "2026-11-28",
+            "value": 1.3105472845460264
+          },
+          {
+            "date": "2026-11-29",
+            "value": 1.3103927246995926
+          },
+          {
+            "date": "2026-11-30",
+            "value": 1.3098554836444896
+          },
+          {
+            "date": "2026-12-02",
+            "value": 1.3030776086962186
+          },
+          {
+            "date": "2026-12-03",
+            "value": 1.3014969818284992
+          },
+          {
+            "date": "2026-12-04",
+            "value": 1.2971884737020982
+          },
+          {
+            "date": "2026-12-05",
+            "value": 1.2974426108697148
+          },
+          {
+            "date": "2026-12-06",
+            "value": 1.2973433003894626
+          }
+        ]
+      },
+      "insight": {
+        "insight": null,
+        "insightUnavailable": "not_configured",
+        "measured": {
+          "coverage": {
+            "selectedPeriodMissingDays": 5
+          },
+          "selectedPeriod": {
+            "days": 30
+          }
+        },
+        "pair": "GBP/USD",
+        "period": 30,
+        "provenance": {
+          "cached": false,
+          "contextVersion": "2",
+          "dataAsOf": "2026-12-06",
+          "engine": "ratevo-analytics 1.0.0",
+          "generatedAt": null,
+          "model": null,
+          "promptVersion": "2"
+        }
+      },
+      "quote": "USD"
+    },
+    {
+      "analytics": {
+        "acceleration": "faster",
+        "annualisedVolPct": 4.96,
+        "anomalies": [
+          {
+            "date": "2026-11-11",
+            "pct": 0.782,
+            "severity": "moderate",
+            "z": 2.82
+          },
+          {
+            "date": "2026-11-20",
+            "pct": -0.627,
+            "severity": "moderate",
+            "z": -2.58
+          }
+        ],
+        "base": "USD",
+        "change": {
+          "1": 0.01,
+          "7": 0.77,
+          "14": 1.26,
+          "30": 1.84,
+          "90": 2.92,
+          "180": 0.37,
+          "365": 3.56
+        },
+        "changeLabel": {
+          "1": "1D",
+          "7": "7D",
+          "14": "14D",
+          "30": "30D",
+          "90": "90D",
+          "180": "6M",
+          "365": "1Y"
+        },
+        "changePct": 1.84,
+        "changeSummary": {
+          "direction": "up",
+          "text": "The pair gained 1.8% over the last 30 days — from 157.84 to 160.74, a rise of 2.9, compared with a loss of 0.2% during the preceding 30 days. Recent movement is therefore stronger than the previous period.",
+          "verdict": "faster"
+        },
+        "coverage": {
+          "available": 353,
+          "calendarSpan": 365,
+          "complete": true,
+          "first": "2025-12-06",
+          "inWindow": 31,
+          "last": "2026-12-06",
+          "measurableDays": 30,
+          "missingCount": 13,
+          "missingDays": [
+            "2026-03-20",
+            "2026-04-04",
+            "2026-04-05",
+            "2026-04-06",
+            "2026-04-07",
+            "2026-06-22",
+            "2026-08-12",
+            "2026-10-13",
+            "2026-11-12",
+            "2026-11-18",
+            "2026-11-21",
+            "2026-11-26",
+            "2026-12-01"
+          ],
+          "partial": false,
+          "requested": 30
+        },
+        "currentRate": 160.739883,
+        "dailyVolPct": 0.259,
+        "deltaPp": 2.04,
+        "measured": {
+          "fromDate": "2026-11-06",
+          "offsetError": 0,
+          "pct": 1.84,
+          "requested": 30,
+          "spanDays": 30,
+          "substituted": false
+        },
+        "momentum": "strong",
+        "momentumLabel": "Strong",
+        "momentumPlain": "Recent moves are building on the wider period's direction.",
+        "move": {
+          "abs": 2.9,
+          "from": 157.8355,
+          "fromDate": "2026-11-06",
+          "pct": 1.84,
+          "spanDays": 30,
+          "to": 160.7399,
+          "toDate": "2026-12-06"
+        },
+        "movingAverages": {
+          "sma20": 159.744566,
+          "sma50": 158.640457
+        },
+        "names": {
+          "base": "United States Dollar",
+          "quote": "Japanese Yen"
+        },
+        "pair": "USD/JPY",
+        "period": 30,
+        "periodLabel": "30D",
+        "persistence": 0.6,
+        "priorMove": {
+          "abs": -0.3099,
+          "from": 158.1454,
+          "fromDate": "2026-10-07",
+          "pct": -0.1959658816729548,
+          "to": 157.8355,
+          "toDate": "2026-11-06"
+        },
+        "priorPeriod": -0.1959658816729548,
+        "provenance": {
+          "engine": "ratevo-analytics 1.0.0",
+          "feed": "Composite mid-market",
+          "firstObservation": "2025-12-06",
+          "lastObservation": "2026-12-06",
+          "observations": 353,
+          "scoreVersion": "1.0.0",
+          "source": "exchange_rates",
+          "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+        },
+        "quote": "JPY",
+        "range": {
+          "days": 30,
+          "fromHighPct": 0.08,
+          "fromLowPct": 2,
+          "high": 160.864648,
+          "highDate": "2026-12-03",
+          "label": "At range high",
+          "low": 157.532149,
+          "lowDate": "2026-11-02",
+          "partial": false,
+          "position": 0.9626,
+          "positionPct": 96,
+          "requested": 30
+        },
+        "rangeLabel": "At range high",
+        "rangePositionPct": 96,
+        "score": 75,
+        "scoreBand": "Strong",
+        "scoreDetail": {
+          "band": "strong",
+          "components": [
+            {
+              "key": "performance",
+              "label": "Performance",
+              "note": "Period return, scaled ±13%",
+              "value": 57,
+              "weight": 0.3
+            },
+            {
+              "key": "momentum",
+              "label": "Momentum",
+              "note": "Acceleration of recent moves",
+              "value": 91,
+              "weight": 0.25
+            },
+            {
+              "key": "trend",
+              "label": "Trend",
+              "note": "Direction, slope and persistence",
+              "value": 68,
+              "weight": 0.25
+            },
+            {
+              "key": "stability",
+              "label": "Stability",
+              "note": "Inverse of annualised volatility",
+              "value": 93,
+              "weight": 0.2
+            }
+          ],
+          "disclaimer": "A market-trend and analytics score. Not a buy, sell or hold rating, and not a forecast.",
+          "value": 75,
+          "version": "1.0.0"
+        },
+        "scoreInputChangePct": 1.84,
+        "scoreWindowDays": 30,
+        "trend": "upward",
+        "trendLabel": "Upward",
+        "version": "1.0.0",
+        "volatility": "low",
+        "volatilityBands": {
+          "high": 25,
+          "low": 6,
+          "moderate": 12
+        },
+        "volatilityLabel": "Low",
+        "volatilityPlain": "Day-to-day moves are smaller than usual for this pair.",
+        "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+      },
+      "base": "USD",
+      "history": {
+        "data": [
+          {
+            "date": "2026-11-06",
+            "value": 157.835475
+          },
+          {
+            "date": "2026-11-07",
+            "value": 158.368984
+          },
+          {
+            "date": "2026-11-08",
+            "value": 158.318418
+          },
+          {
+            "date": "2026-11-09",
+            "value": 158.326221
+          },
+          {
+            "date": "2026-11-10",
+            "value": 158.023471
+          },
+          {
+            "date": "2026-11-11",
+            "value": 158.555343
+          },
+          {
+            "date": "2026-11-13",
+            "value": 159.795417
+          },
+          {
+            "date": "2026-11-14",
+            "value": 159.799454
+          },
+          {
+            "date": "2026-11-15",
+            "value": 159.778993
+          },
+          {
+            "date": "2026-11-16",
+            "value": 159.784314
+          },
+          {
+            "date": "2026-11-17",
+            "value": 159.580113
+          },
+          {
+            "date": "2026-11-19",
+            "value": 159.360785
+          },
+          {
+            "date": "2026-11-20",
+            "value": 159.74951
+          },
+          {
+            "date": "2026-11-22",
+            "value": 158.747474
+          },
+          {
+            "date": "2026-11-23",
+            "value": 158.701406
+          },
+          {
+            "date": "2026-11-24",
+            "value": 159.06171
+          },
+          {
+            "date": "2026-11-25",
+            "value": 159.238818
+          },
+          {
+            "date": "2026-11-27",
+            "value": 159.277231
+          },
+          {
+            "date": "2026-11-28",
+            "value": 159.521535
+          },
+          {
+            "date": "2026-11-29",
+            "value": 159.51762
+          },
+          {
+            "date": "2026-11-30",
+            "value": 159.541396
+          },
+          {
+            "date": "2026-12-02",
+            "value": 160.36042
+          },
+          {
+            "date": "2026-12-03",
+            "value": 160.864648
+          },
+          {
+            "date": "2026-12-04",
+            "value": 160.740462
+          },
+          {
+            "date": "2026-12-05",
+            "value": 160.730138
+          },
+          {
+            "date": "2026-12-06",
+            "value": 160.739883
+          }
+        ]
+      },
+      "insight": {
+        "insight": null,
+        "insightUnavailable": "not_configured",
+        "measured": {
+          "coverage": {
+            "selectedPeriodMissingDays": 5
+          },
+          "selectedPeriod": {
+            "days": 30
+          }
+        },
+        "pair": "USD/JPY",
+        "period": 30,
+        "provenance": {
+          "cached": false,
+          "contextVersion": "2",
+          "dataAsOf": "2026-12-06",
+          "engine": "ratevo-analytics 1.0.0",
+          "generatedAt": null,
+          "model": null,
+          "promptVersion": "2"
+        }
+      },
+      "quote": "JPY"
+    },
+    {
+      "analytics": {
+        "acceleration": "faster",
+        "annualisedVolPct": 5.26,
+        "anomalies": [],
+        "base": "USD",
+        "change": {
+          "1": 0.03,
+          "7": 0.17,
+          "14": 0.23,
+          "30": -1.52,
+          "90": -1.54,
+          "180": -2.76,
+          "365": 3.43
+        },
+        "changeLabel": {
+          "1": "1D",
+          "7": "7D",
+          "14": "14D",
+          "30": "30D",
+          "90": "90D",
+          "180": "6M",
+          "365": "1Y"
+        },
+        "changePct": -1.52,
+        "changeSummary": {
+          "direction": "down",
+          "text": "The pair lost 1.5% over the last 30 days — from 94.54 to 93.10, a fall of 1.44, compared with a loss of 2.0% during the preceding 30 days. Recent movement is therefore stronger than the previous period.",
+          "verdict": "faster"
+        },
+        "coverage": {
+          "available": 353,
+          "calendarSpan": 365,
+          "complete": true,
+          "first": "2025-12-06",
+          "inWindow": 31,
+          "last": "2026-12-06",
+          "measurableDays": 30,
+          "missingCount": 13,
+          "missingDays": [
+            "2026-03-20",
+            "2026-04-04",
+            "2026-04-05",
+            "2026-04-06",
+            "2026-04-07",
+            "2026-06-22",
+            "2026-08-12",
+            "2026-10-13",
+            "2026-11-12",
+            "2026-11-18",
+            "2026-11-21",
+            "2026-11-26",
+            "2026-12-01"
+          ],
+          "partial": false,
+          "requested": 30
+        },
+        "currentRate": 93.098246,
+        "dailyVolPct": 0.275,
+        "deltaPp": 0.48,
+        "measured": {
+          "fromDate": "2026-11-06",
+          "offsetError": 0,
+          "pct": -1.52,
+          "requested": 30,
+          "spanDays": 30,
+          "substituted": false
+        },
+        "momentum": "weak",
+        "momentumLabel": "Weak",
+        "momentumPlain": "Recent moves are losing steam relative to the wider period.",
+        "move": {
+          "abs": -1.44,
+          "from": 94.537,
+          "fromDate": "2026-11-06",
+          "pct": -1.52,
+          "spanDays": 30,
+          "to": 93.0982,
+          "toDate": "2026-12-06"
+        },
+        "movingAverages": {
+          "sma20": 93.298487,
+          "sma50": 94.260639
+        },
+        "names": {
+          "base": "United States Dollar",
+          "quote": "Indian Rupee"
+        },
+        "pair": "USD/INR",
+        "period": 30,
+        "periodLabel": "30D",
+        "persistence": 0.367,
+        "priorMove": {
+          "abs": -1.93,
+          "from": 96.4676,
+          "fromDate": "2026-10-07",
+          "pct": -2.0012310872970063,
+          "to": 94.537,
+          "toDate": "2026-11-06"
+        },
+        "priorPeriod": -2.0012310872970063,
+        "provenance": {
+          "engine": "ratevo-analytics 1.0.0",
+          "feed": "Composite mid-market",
+          "firstObservation": "2025-12-06",
+          "lastObservation": "2026-12-06",
+          "observations": 353,
+          "scoreVersion": "1.0.0",
+          "source": "exchange_rates",
+          "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+        },
+        "quote": "INR",
+        "range": {
+          "days": 30,
+          "fromHighPct": 2.13,
+          "fromLowPct": 0.62,
+          "high": 95.082494,
+          "highDate": "2026-11-02",
+          "label": "Lower part of range",
+          "low": 92.520426,
+          "lowDate": "2026-11-27",
+          "partial": false,
+          "position": 0.2255,
+          "positionPct": 23,
+          "requested": 30
+        },
+        "rangeLabel": "Lower part of range",
+        "rangePositionPct": 23,
+        "score": 47,
+        "scoreBand": "Balanced",
+        "scoreDetail": {
+          "band": "balanced",
+          "components": [
+            {
+              "key": "performance",
+              "label": "Performance",
+              "note": "Period return, scaled ±13%",
+              "value": 44,
+              "weight": 0.3
+            },
+            {
+              "key": "momentum",
+              "label": "Momentum",
+              "note": "Acceleration of recent moves",
+              "value": 29,
+              "weight": 0.25
+            },
+            {
+              "key": "trend",
+              "label": "Trend",
+              "note": "Direction, slope and persistence",
+              "value": 32,
+              "weight": 0.25
+            },
+            {
+              "key": "stability",
+              "label": "Stability",
+              "note": "Inverse of annualised volatility",
+              "value": 92,
+              "weight": 0.2
+            }
+          ],
+          "disclaimer": "A market-trend and analytics score. Not a buy, sell or hold rating, and not a forecast.",
+          "value": 47,
+          "version": "1.0.0"
+        },
+        "scoreInputChangePct": -1.52,
+        "scoreWindowDays": 30,
+        "trend": "downward",
+        "trendLabel": "Downward",
+        "version": "1.0.0",
+        "volatility": "low",
+        "volatilityBands": {
+          "high": 25,
+          "low": 6,
+          "moderate": 12
+        },
+        "volatilityLabel": "Low",
+        "volatilityPlain": "Day-to-day moves are smaller than usual for this pair.",
+        "windowNote": "Windows are calendar days between published daily snapshots, not rolling 24-hour moves. The 1D window is the change since the previous snapshot."
+      },
+      "base": "USD",
+      "history": {
+        "data": [
+          {
+            "date": "2026-11-06",
+            "value": 94.537031
+          },
+          {
+            "date": "2026-11-07",
+            "value": 94.139177
+          },
+          {
+            "date": "2026-11-08",
+            "value": 94.114483
+          },
+          {
+            "date": "2026-11-09",
+            "value": 94.047485
+          },
+          {
+            "date": "2026-11-10",
+            "value": 93.929192
+          },
+          {
+            "date": "2026-11-11",
+            "value": 93.955805
+          },
+          {
+            "date": "2026-11-13",
+            "value": 94.086126
+          },
+          {
+            "date": "2026-11-14",
+            "value": 94.289707
+          },
+          {
+            "date": "2026-11-15",
+            "value": 94.262076
+          },
+          {
+            "date": "2026-11-16",
+            "value": 94.399626
+          },
+          {
+            "date": "2026-11-17",
+            "value": 93.959855
+          },
+          {
+            "date": "2026-11-19",
+            "value": 93.513568
+          },
+          {
+            "date": "2026-11-20",
+            "value": 93.372746
+          },
+          {
+            "date": "2026-11-22",
+            "value": 92.889095
+          },
+          {
+            "date": "2026-11-23",
+            "value": 92.753491
+          },
+          {
+            "date": "2026-11-24",
+            "value": 92.995018
+          },
+          {
+            "date": "2026-11-25",
+            "value": 92.925233
+          },
+          {
+            "date": "2026-11-27",
+            "value": 92.520426
+          },
+          {
+            "date": "2026-11-28",
+            "value": 92.976116
+          },
+          {
+            "date": "2026-11-29",
+            "value": 92.944558
+          },
+          {
+            "date": "2026-11-30",
+            "value": 93.154575
+          },
+          {
+            "date": "2026-12-02",
+            "value": 92.593225
+          },
+          {
+            "date": "2026-12-03",
+            "value": 93.08069
+          },
+          {
+            "date": "2026-12-04",
+            "value": 93.087307
+          },
+          {
+            "date": "2026-12-05",
+            "value": 93.068061
+          },
+          {
+            "date": "2026-12-06",
+            "value": 93.098246
+          }
+        ]
+      },
+      "insight": {
+        "insight": null,
+        "insightUnavailable": "not_configured",
+        "measured": {
+          "coverage": {
+            "selectedPeriodMissingDays": 5
+          },
+          "selectedPeriod": {
+            "days": 30
+          }
+        },
+        "pair": "USD/INR",
+        "period": 30,
+        "provenance": {
+          "cached": false,
+          "contextVersion": "2",
+          "dataAsOf": "2026-12-06",
+          "engine": "ratevo-analytics 1.0.0",
+          "generatedAt": null,
+          "model": null,
+          "promptVersion": "2"
+        }
+      },
+      "quote": "INR"
+    }
+  ],
+  "period": 30,
+  "rankings": {
+    "averageChangePct": 6.1121,
+    "base": "USD",
+    "currencyCount": 161,
+    "endDate": "2026-12-06",
+    "method": "Each currency is measured by its return against the base over the window, centred on the mean move of the whole tracked basket, standardised, and mapped to 0-100 where 50 is the basket average. The scale is relative to the currencies in the basket and is not comparable across providers or baskets. A pegged currency sits near the middle by construction.",
+    "period": 30,
+    "provenance": {
+      "engine": "ratevo-analytics 1.0.0",
+      "feed": "Composite mid-market",
+      "source": "exchange_rates"
+    },
+    "rows": [
+      {
+        "changePct": 1226.825,
+        "code": "ZWL",
+        "isBase": false,
+        "name": "Zimbabwean Dollar",
+        "rank": 1,
+        "rateNow": 2,
+        "rateThen": 26.5365,
+        "score": 98,
+        "vsAveragePct": 1220.7129
+      },
+      {
+        "changePct": 4.0533,
+        "code": "LRD",
+        "isBase": false,
+        "name": "Liberian Dollar",
+        "rank": 2,
+        "rateNow": 163.5602,
+        "rateThen": 170.1897,
+        "score": 50,
+        "vsAveragePct": -2.0588
+      },
+      {
+        "changePct": 2.6152,
+        "code": "CRC",
+        "isBase": false,
+        "name": "Costa Rican Colón",
+        "rank": 3,
+        "rateNow": 442.6079,
+        "rateThen": 454.1828,
+        "score": 49,
+        "vsAveragePct": -3.497
+      },
+      {
+        "changePct": 2.1868,
+        "code": "KRW",
+        "isBase": false,
+        "name": "South Korean Won",
+        "rank": 4,
+        "rateNow": 1318.8537,
+        "rateThen": 1347.695,
+        "score": 49,
+        "vsAveragePct": -3.9253
+      },
+      {
+        "changePct": 1.5456,
+        "code": "BTN",
+        "isBase": false,
+        "name": "Bhutanese Ngultrum",
+        "rank": 5,
+        "rateNow": 93.0979,
+        "rateThen": 94.5368,
+        "score": 49,
+        "vsAveragePct": -4.5665
+      },
+      {
+        "changePct": 1.5456,
+        "code": "NPR",
+        "isBase": false,
+        "name": "Nepalese Rupee",
+        "rank": 6,
+        "rateNow": 148.9566,
+        "rateThen": 151.2589,
+        "score": 49,
+        "vsAveragePct": -4.5665
+      },
+      {
+        "changePct": 1.5454,
+        "code": "INR",
+        "isBase": false,
+        "name": "Indian Rupee",
+        "rank": 7,
+        "rateNow": 93.0982,
+        "rateThen": 94.537,
+        "score": 49,
+        "vsAveragePct": -4.5667
+      },
+      {
+        "changePct": 1.4922,
+        "code": "SCR",
+        "isBase": false,
+        "name": "Seychellois Rupee",
+        "rank": 8,
+        "rateNow": 13.8369,
+        "rateThen": 14.0433,
+        "score": 49,
+        "vsAveragePct": -4.6199
+      },
+      {
+        "changePct": 1.3996,
+        "code": "BOB",
+        "isBase": false,
+        "name": "Bolivian Boliviano",
+        "rank": 9,
+        "rateNow": 11.9356,
+        "rateThen": 12.1027,
+        "score": 49,
+        "vsAveragePct": -4.7125
+      },
+      {
+        "changePct": 1.2114,
+        "code": "IRR",
+        "isBase": false,
+        "name": "Iranian Rial",
+        "rank": 10,
+        "rateNow": 1776895.3913,
+        "rateThen": 1798420.9259,
+        "score": 49,
+        "vsAveragePct": -4.9007
+      },
+      {
+        "changePct": 1.1635,
+        "code": "SRD",
+        "isBase": false,
+        "name": "Surinamese Dollar",
+        "rank": 11,
+        "rateNow": 37.2228,
+        "rateThen": 37.6559,
+        "score": 49,
+        "vsAveragePct": -4.9486
+      },
+      {
+        "changePct": 1.0457,
+        "code": "KWD",
+        "isBase": false,
+        "name": "Kuwaiti Dinar",
+        "rank": 12,
+        "rateNow": 0.307063,
+        "rateThen": 0.310274,
+        "score": 49,
+        "vsAveragePct": -5.0664
+      },
+      {
+        "changePct": 0.743,
+        "code": "UAH",
+        "isBase": false,
+        "name": "Ukrainian Hryvnia",
+        "rank": 13,
+        "rateNow": 45.1639,
+        "rateThen": 45.4995,
+        "score": 49,
+        "vsAveragePct": -5.3691
+      },
+      {
+        "changePct": 0.719,
+        "code": "SDG",
+        "isBase": false,
+        "name": "Sudanese Pound",
+        "rank": 14,
+        "rateNow": 509.0094,
+        "rateThen": 512.6692,
+        "score": 49,
+        "vsAveragePct": -5.3931
+      },
+      {
+        "changePct": 0.3416,
+        "code": "GYD",
+        "isBase": false,
+        "name": "Guyanaese Dollar",
+        "rank": 15,
+        "rateNow": 209.157,
+        "rateThen": 209.8715,
+        "score": 49,
+        "vsAveragePct": -5.7705
+      },
+      {
+        "changePct": 0.3049,
+        "code": "KHR",
+        "isBase": false,
+        "name": "Cambodian Riel",
+        "rank": 16,
+        "rateNow": 4081.1309,
+        "rateThen": 4093.5758,
+        "score": 49,
+        "vsAveragePct": -5.8072
+      },
+      {
+        "changePct": 0.2406,
+        "code": "JMD",
+        "isBase": false,
+        "name": "Jamaican Dollar",
+        "rank": 17,
+        "rateNow": 158.286,
+        "rateThen": 158.6669,
+        "score": 49,
+        "vsAveragePct": -5.8715
+      },
+      {
+        "changePct": 0.2314,
+        "code": "GEL",
+        "isBase": false,
+        "name": "Georgian Lari",
+        "rank": 18,
+        "rateNow": 2.5897,
+        "rateThen": 2.5957,
+        "score": 49,
+        "vsAveragePct": -5.8807
+      },
+      {
+        "changePct": 0.2185,
+        "code": "SLE",
+        "isBase": false,
+        "name": "Sierra Leonean Leone",
+        "rank": 19,
+        "rateNow": 22.9854,
+        "rateThen": 23.0357,
+        "score": 49,
+        "vsAveragePct": -5.8936
+      },
+      {
+        "changePct": 0.2185,
+        "code": "SLL",
+        "isBase": false,
+        "name": "Sierra Leonean Leone",
+        "rank": 20,
+        "rateNow": 22985.4331,
+        "rateThen": 23035.6545,
+        "score": 49,
+        "vsAveragePct": -5.8936
+      },
+      {
+        "changePct": 0.1988,
+        "code": "SOS",
+        "isBase": false,
+        "name": "Somali Shilling",
+        "rank": 21,
+        "rateNow": 571.0257,
+        "rateThen": 572.1611,
+        "score": 49,
+        "vsAveragePct": -5.9133
+      },
+      {
+        "changePct": 0.1988,
+        "code": "AMD",
+        "isBase": false,
+        "name": "Armenian Dram",
+        "rank": 22,
+        "rateNow": 359.9435,
+        "rateThen": 360.659,
+        "score": 49,
+        "vsAveragePct": -5.9133
+      },
+      {
+        "changePct": 0.1697,
+        "code": "PKR",
+        "isBase": false,
+        "name": "Pakistani Rupee",
+        "rank": 23,
+        "rateNow": 276.1604,
+        "rateThen": 276.629,
+        "score": 49,
+        "vsAveragePct": -5.9424
+      },
+      {
+        "changePct": 0.1681,
+        "code": "IQD",
+        "isBase": false,
+        "name": "Iraqi Dinar",
+        "rank": 24,
+        "rateNow": 1516.1678,
+        "rateThen": 1518.7157,
+        "score": 49,
+        "vsAveragePct": -5.9441
+      },
+      {
+        "changePct": 0.1256,
+        "code": "TWD",
+        "isBase": false,
+        "name": "Taiwan New Dollar",
+        "rank": 25,
+        "rateNow": 33.0104,
+        "rateThen": 33.0519,
+        "score": 49,
+        "vsAveragePct": -5.9865
+      },
+      {
+        "changePct": 0.1134,
+        "code": "TTD",
+        "isBase": false,
+        "name": "Trinidad and Tobago Dollar",
+        "rank": 26,
+        "rateNow": 6.7546,
+        "rateThen": 6.7623,
+        "score": 49,
+        "vsAveragePct": -5.9987
+      },
+      {
+        "changePct": 0.1114,
+        "code": "MOP",
+        "isBase": false,
+        "name": "Macanese Pataca",
+        "rank": 27,
+        "rateNow": 8.0692,
+        "rateThen": 8.0782,
+        "score": 49,
+        "vsAveragePct": -6.0007
+      },
+      {
+        "changePct": 0.1101,
+        "code": "HKD",
+        "isBase": false,
+        "name": "Hong Kong Dollar",
+        "rank": 28,
+        "rateNow": 7.8341,
+        "rateThen": 7.8428,
+        "score": 49,
+        "vsAveragePct": -6.002
+      },
+      {
+        "changePct": 0.0981,
+        "code": "KGS",
+        "isBase": false,
+        "name": "Kyrgystani Som",
+        "rank": 29,
+        "rateNow": 87.4477,
+        "rateThen": 87.5335,
+        "score": 49,
+        "vsAveragePct": -6.014
+      },
+      {
+        "changePct": 0.0805,
+        "code": "TMT",
+        "isBase": false,
+        "name": "Turkmenistani Manat",
+        "rank": 30,
+        "rateNow": 3.5001,
+        "rateThen": 3.5029,
+        "score": 49,
+        "vsAveragePct": -6.0316
+      },
+      {
+        "changePct": 0.0736,
+        "code": "MVR",
+        "isBase": false,
+        "name": "Maldivian Rufiyaa",
+        "rank": 31,
+        "rateNow": 15.4421,
+        "rateThen": 15.4534,
+        "score": 49,
+        "vsAveragePct": -6.0385
+      },
+      {
+        "changePct": 0.0405,
+        "code": "NIO",
+        "isBase": false,
+        "name": "Nicaraguan Córdoba",
+        "rank": 32,
+        "rateNow": 36.8106,
+        "rateThen": 36.8255,
+        "score": 49,
+        "vsAveragePct": -6.0716
+      },
+      {
+        "changePct": 0.035,
+        "code": "SYP",
+        "isBase": false,
+        "name": "Syrian Pound",
+        "rank": 33,
+        "rateNow": 121.8469,
+        "rateThen": 121.8895,
+        "score": 49,
+        "vsAveragePct": -6.0771
+      },
+      {
+        "changePct": 0.0336,
+        "code": "MZN",
+        "isBase": false,
+        "name": "Mozambican Metical",
+        "rank": 34,
+        "rateNow": 63.7596,
+        "rateThen": 63.781,
+        "score": 49,
+        "vsAveragePct": -6.0786
+      },
+      {
+        "changePct": 0.0322,
+        "code": "AZN",
+        "isBase": false,
+        "name": "Azerbaijani Manat",
+        "rank": 35,
+        "rateNow": 1.7006,
+        "rateThen": 1.7011,
+        "score": 49,
+        "vsAveragePct": -6.0799
+      },
+      {
+        "changePct": null,
+        "code": "USD",
+        "isBase": true,
+        "name": "United States Dollar",
+        "rank": 36,
+        "rateNow": 1,
+        "rateThen": 1,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "AED",
+        "isBase": false,
+        "name": "United Arab Emirates Dirham",
+        "rank": 37,
+        "rateNow": 3.6725,
+        "rateThen": 3.6725,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "ANG",
+        "isBase": false,
+        "name": "Netherlands Antillean Guilder",
+        "rank": 38,
+        "rateNow": 1.79,
+        "rateThen": 1.79,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "AWG",
+        "isBase": false,
+        "name": "Aruban Florin",
+        "rank": 39,
+        "rateNow": 1.79,
+        "rateThen": 1.79,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "BBD",
+        "isBase": false,
+        "name": "Barbadian Dollar",
+        "rank": 40,
+        "rateNow": 2,
+        "rateThen": 2,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "BHD",
+        "isBase": false,
+        "name": "Bahraini Dinar",
+        "rank": 41,
+        "rateNow": 0.376,
+        "rateThen": 0.376,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "BMD",
+        "isBase": false,
+        "name": "Bermudian Dollar",
+        "rank": 42,
+        "rateNow": 1,
+        "rateThen": 1,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "BSD",
+        "isBase": false,
+        "name": "Bahamian Dollar",
+        "rank": 43,
+        "rateNow": 1,
+        "rateThen": 1,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "BZD",
+        "isBase": false,
+        "name": "Belize Dollar",
+        "rank": 44,
+        "rateNow": 2,
+        "rateThen": 2,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "CUP",
+        "isBase": false,
+        "name": "Cuban Peso",
+        "rank": 45,
+        "rateNow": 24,
+        "rateThen": 24,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "DJF",
+        "isBase": false,
+        "name": "Djiboutian Franc",
+        "rank": 46,
+        "rateNow": 177.721,
+        "rateThen": 177.721,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "ERN",
+        "isBase": false,
+        "name": "Eritrean Nakfa",
+        "rank": 47,
+        "rateNow": 15,
+        "rateThen": 15,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "JOD",
+        "isBase": false,
+        "name": "Jordanian Dinar",
+        "rank": 48,
+        "rateNow": 0.709,
+        "rateThen": 0.709,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "KYD",
+        "isBase": false,
+        "name": "Cayman Islands Dollar",
+        "rank": 49,
+        "rateNow": 0.833333,
+        "rateThen": 0.833333,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "LBP",
+        "isBase": false,
+        "name": "Lebanese Pound",
+        "rank": 50,
+        "rateNow": 89500,
+        "rateThen": 89500,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "OMR",
+        "isBase": false,
+        "name": "Omani Rial",
+        "rank": 51,
+        "rateNow": 0.384497,
+        "rateThen": 0.384497,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "PAB",
+        "isBase": false,
+        "name": "Panamanian Balboa",
+        "rank": 52,
+        "rateNow": 1,
+        "rateThen": 1,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "QAR",
+        "isBase": false,
+        "name": "Qatari Riyal",
+        "rank": 53,
+        "rateNow": 3.64,
+        "rateThen": 3.64,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "SAR",
+        "isBase": false,
+        "name": "Saudi Riyal",
+        "rank": 54,
+        "rateNow": 3.75,
+        "rateThen": 3.75,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": 0,
+        "code": "XCD",
+        "isBase": false,
+        "name": "East Caribbean Dollar",
+        "rank": 55,
+        "rateNow": 2.7,
+        "rateThen": 2.7,
+        "score": 49,
+        "vsAveragePct": -6.1121
+      },
+      {
+        "changePct": -0.0102,
+        "code": "GTQ",
+        "isBase": false,
+        "name": "Guatemalan Quetzal",
+        "rank": 56,
+        "rateNow": 7.6503,
+        "rateThen": 7.6495,
+        "score": 49,
+        "vsAveragePct": -6.1223
+      },
+      {
+        "changePct": -0.026,
+        "code": "HNL",
+        "isBase": false,
+        "name": "Honduran Lempira",
+        "rank": 57,
+        "rateNow": 26.9067,
+        "rateThen": 26.8997,
+        "score": 49,
+        "vsAveragePct": -6.1381
+      },
+      {
+        "changePct": -0.0391,
+        "code": "EGP",
+        "isBase": false,
+        "name": "Egyptian Pound",
+        "rank": 58,
+        "rateNow": 53.9218,
+        "rateThen": 53.9007,
+        "score": 49,
+        "vsAveragePct": -6.1512
+      },
+      {
+        "changePct": -0.0508,
+        "code": "CNY",
+        "isBase": false,
+        "name": "Chinese Yuan",
+        "rank": 59,
+        "rateNow": 6.6859,
+        "rateThen": 6.6825,
+        "score": 49,
+        "vsAveragePct": -6.1629
+      },
+      {
+        "changePct": -0.0572,
+        "code": "GMD",
+        "isBase": false,
+        "name": "Gambian Dalasi",
+        "rank": 60,
+        "rateNow": 74.7887,
+        "rateThen": 74.7459,
+        "score": 49,
+        "vsAveragePct": -6.1693
+      },
+      {
+        "changePct": -0.0614,
+        "code": "HTG",
+        "isBase": false,
+        "name": "Haitian Gourde",
+        "rank": 61,
+        "rateNow": 131.2184,
+        "rateThen": 131.1378,
+        "score": 49,
+        "vsAveragePct": -6.1735
+      },
+      {
+        "changePct": -0.0813,
+        "code": "YER",
+        "isBase": false,
+        "name": "Yemeni Rial",
+        "rank": 62,
+        "rateNow": 236.5643,
+        "rateThen": 236.3719,
+        "score": 49,
+        "vsAveragePct": -6.1934
+      },
+      {
+        "changePct": -0.0913,
+        "code": "MMK",
+        "isBase": false,
+        "name": "Myanmar Kyat",
+        "rank": 63,
+        "rateNow": 2101.9582,
+        "rateThen": 2100.0393,
+        "score": 49,
+        "vsAveragePct": -6.2034
+      },
+      {
+        "changePct": -0.112,
+        "code": "BDT",
+        "isBase": false,
+        "name": "Bangladeshi Taka",
+        "rank": 64,
+        "rateNow": 124.7406,
+        "rateThen": 124.6009,
+        "score": 49,
+        "vsAveragePct": -6.2241
+      },
+      {
+        "changePct": -0.132,
+        "code": "LKR",
+        "isBase": false,
+        "name": "Sri Lankan Rupee",
+        "rank": 65,
+        "rateNow": 332.8244,
+        "rateThen": 332.385,
+        "score": 49,
+        "vsAveragePct": -6.2441
+      },
+      {
+        "changePct": -0.1616,
+        "code": "MWK",
+        "isBase": false,
+        "name": "Malawian Kwacha",
+        "rank": 66,
+        "rateNow": 1745.1431,
+        "rateThen": 1742.3229,
+        "score": 49,
+        "vsAveragePct": -6.2737
+      },
+      {
+        "changePct": -0.1629,
+        "code": "KES",
+        "isBase": false,
+        "name": "Kenyan Shilling",
+        "rank": 67,
+        "rateNow": 130.1637,
+        "rateThen": 129.9516,
+        "score": 49,
+        "vsAveragePct": -6.275
+      },
+      {
+        "changePct": -0.1724,
+        "code": "LAK",
+        "isBase": false,
+        "name": "Laotian Kip",
+        "rank": 68,
+        "rateNow": 22439.7077,
+        "rateThen": 22401.0138,
+        "score": 49,
+        "vsAveragePct": -6.2845
+      },
+      {
+        "changePct": -0.1828,
+        "code": "GNF",
+        "isBase": false,
+        "name": "Guinean Franc",
+        "rank": 69,
+        "rateNow": 8862.6587,
+        "rateThen": 8846.4572,
+        "score": 49,
+        "vsAveragePct": -6.2949
+      },
+      {
+        "changePct": -0.2132,
+        "code": "ETB",
+        "isBase": false,
+        "name": "Ethiopian Birr",
+        "rank": 70,
+        "rateNow": 162.0394,
+        "rateThen": 161.6939,
+        "score": 49,
+        "vsAveragePct": -6.3253
+      },
+      {
+        "changePct": -0.218,
+        "code": "RWF",
+        "isBase": false,
+        "name": "Rwandan Franc",
+        "rank": 71,
+        "rateNow": 1483.6463,
+        "rateThen": 1480.4116,
+        "score": 49,
+        "vsAveragePct": -6.3301
+      },
+      {
+        "changePct": -0.3715,
+        "code": "MUR",
+        "isBase": false,
+        "name": "Mauritian Rupee",
+        "rank": 72,
+        "rateNow": 46.9923,
+        "rateThen": 46.8178,
+        "score": 49,
+        "vsAveragePct": -6.4836
+      },
+      {
+        "changePct": -0.3735,
+        "code": "BIF",
+        "isBase": false,
+        "name": "Burundian Franc",
+        "rank": 73,
+        "rateNow": 3012.487,
+        "rateThen": 3001.235,
+        "score": 49,
+        "vsAveragePct": -6.4856
+      },
+      {
+        "changePct": -0.4304,
+        "code": "AOA",
+        "isBase": false,
+        "name": "Angolan Kwanza",
+        "rank": 74,
+        "rateNow": 931.7456,
+        "rateThen": 927.7351,
+        "score": 49,
+        "vsAveragePct": -6.5425
+      },
+      {
+        "changePct": -0.8385,
+        "code": "PGK",
+        "isBase": false,
+        "name": "Papua New Guinean Kina",
+        "rank": 75,
+        "rateNow": 4.5458,
+        "rateThen": 4.5077,
+        "score": 49,
+        "vsAveragePct": -6.9507
+      },
+      {
+        "changePct": -0.8872,
+        "code": "PEN",
+        "isBase": false,
+        "name": "Peruvian Sol",
+        "rank": 76,
+        "rateNow": 3.4801,
+        "rateThen": 3.4493,
+        "score": 49,
+        "vsAveragePct": -6.9993
+      },
+      {
+        "changePct": -0.8881,
+        "code": "UZS",
+        "isBase": false,
+        "name": "Uzbekistani Som",
+        "rank": 77,
+        "rateNow": 12050.2804,
+        "rateThen": 11943.2606,
+        "score": 49,
+        "vsAveragePct": -7.0002
+      },
+      {
+        "changePct": -0.932,
+        "code": "MGA",
+        "isBase": false,
+        "name": "Malagasy Ariary",
+        "rank": 78,
+        "rateNow": 4613.3159,
+        "rateThen": 4570.319,
+        "score": 49,
+        "vsAveragePct": -7.0441
+      },
+      {
+        "changePct": -1.097,
+        "code": "MRU",
+        "isBase": false,
+        "name": "Mauritanian Ouguiya",
+        "rank": 79,
+        "rateNow": 40.8901,
+        "rateThen": 40.4415,
+        "score": 49,
+        "vsAveragePct": -7.2091
+      },
+      {
+        "changePct": -1.1569,
+        "code": "LYD",
+        "isBase": false,
+        "name": "Libyan Dinar",
+        "rank": 80,
+        "rateNow": 6.4948,
+        "rateThen": 6.4197,
+        "score": 49,
+        "vsAveragePct": -7.269
+      },
+      {
+        "changePct": -1.1649,
+        "code": "TJS",
+        "isBase": false,
+        "name": "Tajikistani Somoni",
+        "rank": 81,
+        "rateNow": 9.3219,
+        "rateThen": 9.2133,
+        "score": 49,
+        "vsAveragePct": -7.277
+      },
+      {
+        "changePct": -1.1988,
+        "code": "SBD",
+        "isBase": false,
+        "name": "Solomon Islands Dollar",
+        "rank": 82,
+        "rateNow": 8.0581,
+        "rateThen": 7.9615,
+        "score": 49,
+        "vsAveragePct": -7.3109
+      },
+      {
+        "changePct": -1.2681,
+        "code": "TOP",
+        "isBase": false,
+        "name": "Tongan Paʻanga",
+        "rank": 83,
+        "rateNow": 2.419,
+        "rateThen": 2.3883,
+        "score": 49,
+        "vsAveragePct": -7.3802
+      },
+      {
+        "changePct": -1.2847,
+        "code": "NGN",
+        "isBase": false,
+        "name": "Nigerian Naira",
+        "rank": 84,
+        "rateNow": 1365.5667,
+        "rateThen": 1348.0234,
+        "score": 49,
+        "vsAveragePct": -7.3968
+      },
+      {
+        "changePct": -1.3641,
+        "code": "SGD",
+        "isBase": false,
+        "name": "Singapore Dollar",
+        "rank": 85,
+        "rateNow": 1.2953,
+        "rateThen": 1.2776,
+        "score": 49,
+        "vsAveragePct": -7.4762
+      },
+      {
+        "changePct": -1.3641,
+        "code": "BND",
+        "isBase": false,
+        "name": "Brunei Dollar",
+        "rank": 86,
+        "rateNow": 1.2953,
+        "rateThen": 1.2776,
+        "score": 49,
+        "vsAveragePct": -7.4762
+      },
+      {
+        "changePct": -1.4098,
+        "code": "UYU",
+        "isBase": false,
+        "name": "Uruguayan Peso",
+        "rank": 87,
+        "rateNow": 40.835,
+        "rateThen": 40.2593,
+        "score": 49,
+        "vsAveragePct": -7.5219
+      },
+      {
+        "changePct": -1.4587,
+        "code": "RUB",
+        "isBase": false,
+        "name": "Russian Ruble",
+        "rank": 88,
+        "rateNow": 82.8212,
+        "rateThen": 81.613,
+        "score": 49,
+        "vsAveragePct": -7.5708
+      },
+      {
+        "changePct": -1.4633,
+        "code": "VND",
+        "isBase": false,
+        "name": "Vietnamese Dong",
+        "rank": 89,
+        "rateNow": 26073.9908,
+        "rateThen": 25692.444,
+        "score": 49,
+        "vsAveragePct": -7.5754
+      },
+      {
+        "changePct": -1.4667,
+        "code": "XDR",
+        "isBase": false,
+        "name": "Special Drawing Rights",
+        "rank": 90,
+        "rateNow": 0.749027,
+        "rateThen": 0.738041,
+        "score": 49,
+        "vsAveragePct": -7.5788
+      },
+      {
+        "changePct": -1.4747,
+        "code": "SSP",
+        "isBase": false,
+        "name": "South Sudanese Pound",
+        "rank": 91,
+        "rateNow": 6091.7565,
+        "rateThen": 6001.9228,
+        "score": 49,
+        "vsAveragePct": -7.5868
+      },
+      {
+        "changePct": -1.4985,
+        "code": "DZD",
+        "isBase": false,
+        "name": "Algerian Dinar",
+        "rank": 92,
+        "rateNow": 138.1819,
+        "rateThen": 136.1113,
+        "score": 49,
+        "vsAveragePct": -7.6106
+      },
+      {
+        "changePct": -1.5495,
+        "code": "TZS",
+        "isBase": false,
+        "name": "Tanzanian Shilling",
+        "rank": 93,
+        "rateNow": 2686.9588,
+        "rateThen": 2645.3242,
+        "score": 49,
+        "vsAveragePct": -7.6616
+      },
+      {
+        "changePct": -1.5738,
+        "code": "DOP",
+        "isBase": false,
+        "name": "Dominican Peso",
+        "rank": 94,
+        "rateNow": 61.3531,
+        "rateThen": 60.3875,
+        "score": 49,
+        "vsAveragePct": -7.6859
+      },
+      {
+        "changePct": -1.6141,
+        "code": "CDF",
+        "isBase": false,
+        "name": "Congolese Franc",
+        "rank": 95,
+        "rateNow": 2301.193,
+        "rateThen": 2264.0491,
+        "score": 49,
+        "vsAveragePct": -7.7262
+      },
+      {
+        "changePct": -1.6166,
+        "code": "THB",
+        "isBase": false,
+        "name": "Thai Baht",
+        "rank": 96,
+        "rateNow": 33.9911,
+        "rateThen": 33.4416,
+        "score": 49,
+        "vsAveragePct": -7.7287
+      },
+      {
+        "changePct": -1.6523,
+        "code": "GHS",
+        "isBase": false,
+        "name": "Ghanaian Cedi",
+        "rank": 97,
+        "rateNow": 11.8948,
+        "rateThen": 11.6982,
+        "score": 49,
+        "vsAveragePct": -7.7644
+      },
+      {
+        "changePct": -1.6593,
+        "code": "KZT",
+        "isBase": false,
+        "name": "Kazakhstani Tenge",
+        "rank": 98,
+        "rateNow": 458.2023,
+        "rateThen": 450.5996,
+        "score": 49,
+        "vsAveragePct": -7.7714
+      },
+      {
+        "changePct": -1.6737,
+        "code": "CAD",
+        "isBase": false,
+        "name": "Canadian Dollar",
+        "rank": 99,
+        "rateNow": 1.4229,
+        "rateThen": 1.3991,
+        "score": 49,
+        "vsAveragePct": -7.7858
+      },
+      {
+        "changePct": -1.6817,
+        "code": "PHP",
+        "isBase": false,
+        "name": "Philippine Peso",
+        "rank": 100,
+        "rateNow": 64.099,
+        "rateThen": 63.021,
+        "score": 49,
+        "vsAveragePct": -7.7938
+      },
+      {
+        "changePct": -1.6886,
+        "code": "BYN",
+        "isBase": false,
+        "name": "Belarusian Ruble",
+        "rank": 101,
+        "rateNow": 3.0333,
+        "rateThen": 2.9821,
+        "score": 49,
+        "vsAveragePct": -7.8007
+      },
+      {
+        "changePct": -1.7524,
+        "code": "TRY",
+        "isBase": false,
+        "name": "Turkish Lira",
+        "rank": 102,
+        "rateNow": 50.9694,
+        "rateThen": 50.0762,
+        "score": 49,
+        "vsAveragePct": -7.8645
+      },
+      {
+        "changePct": -1.8069,
+        "code": "JPY",
+        "isBase": false,
+        "name": "Japanese Yen",
+        "rank": 103,
+        "rateNow": 160.7399,
+        "rateThen": 157.8355,
+        "score": 49,
+        "vsAveragePct": -7.919
+      },
+      {
+        "changePct": -1.809,
+        "code": "IDR",
+        "isBase": false,
+        "name": "Indonesian Rupiah",
+        "rank": 104,
+        "rateNow": 18413.0939,
+        "rateThen": 18079.9944,
+        "score": 49,
+        "vsAveragePct": -7.9211
+      },
+      {
+        "changePct": -1.8775,
+        "code": "MNT",
+        "isBase": false,
+        "name": "Mongolian Tugrik",
+        "rank": 105,
+        "rateNow": 3651.0308,
+        "rateThen": 3582.4816,
+        "score": 49,
+        "vsAveragePct": -7.9896
+      },
+      {
+        "changePct": -1.9123,
+        "code": "VUV",
+        "isBase": false,
+        "name": "Vanuatu Vatu",
+        "rank": 106,
+        "rateNow": 122.3387,
+        "rateThen": 119.9992,
+        "score": 49,
+        "vsAveragePct": -8.0244
+      },
+      {
+        "changePct": -2.1626,
+        "code": "AFN",
+        "isBase": false,
+        "name": "Afghan Afghani",
+        "rank": 107,
+        "rateNow": 66.544,
+        "rateThen": 65.105,
+        "score": 49,
+        "vsAveragePct": -8.2747
+      },
+      {
+        "changePct": -2.1793,
+        "code": "ALL",
+        "isBase": false,
+        "name": "Albanian Lek",
+        "rank": 108,
+        "rateNow": 82.79,
+        "rateThen": 80.9858,
+        "score": 49,
+        "vsAveragePct": -8.2914
+      },
+      {
+        "changePct": -2.1805,
+        "code": "WST",
+        "isBase": false,
+        "name": "Samoan Tala",
+        "rank": 109,
+        "rateNow": 2.8068,
+        "rateThen": 2.7456,
+        "score": 49,
+        "vsAveragePct": -8.2926
+      },
+      {
+        "changePct": -2.6456,
+        "code": "FJD",
+        "isBase": false,
+        "name": "Fijian Dollar",
+        "rank": 110,
+        "rateNow": 2.3068,
+        "rateThen": 2.2458,
+        "score": 49,
+        "vsAveragePct": -8.7577
+      },
+      {
+        "changePct": -2.7193,
+        "code": "ILS",
+        "isBase": false,
+        "name": "Israeli New Shekel",
+        "rank": 111,
+        "rateNow": 3.2838,
+        "rateThen": 3.1945,
+        "score": 49,
+        "vsAveragePct": -8.8314
+      },
+      {
+        "changePct": -2.8901,
+        "code": "TND",
+        "isBase": false,
+        "name": "Tunisian Dinar",
+        "rank": 112,
+        "rateNow": 3.09,
+        "rateThen": 3.0007,
+        "score": 49,
+        "vsAveragePct": -9.0022
+      },
+      {
+        "changePct": -3.0262,
+        "code": "MKD",
+        "isBase": false,
+        "name": "Macedonian Denar",
+        "rank": 113,
+        "rateNow": 56.6422,
+        "rateThen": 54.9281,
+        "score": 49,
+        "vsAveragePct": -9.1383
+      },
+      {
+        "changePct": -3.3162,
+        "code": "MYR",
+        "isBase": false,
+        "name": "Malaysian Ringgit",
+        "rank": 114,
+        "rateNow": 4.1846,
+        "rateThen": 4.0458,
+        "score": 49,
+        "vsAveragePct": -9.4283
+      },
+      {
+        "changePct": -3.4264,
+        "code": "MDL",
+        "isBase": false,
+        "name": "Moldovan Leu",
+        "rank": 115,
+        "rateNow": 18.5378,
+        "rateThen": 17.9026,
+        "score": 49,
+        "vsAveragePct": -9.5385
+      },
+      {
+        "changePct": -3.6115,
+        "code": "HRK",
+        "isBase": false,
+        "name": "Croatian Kuna",
+        "rank": 116,
+        "rateNow": 6.9607,
+        "rateThen": 6.7094,
+        "score": 48,
+        "vsAveragePct": -9.7236
+      },
+      {
+        "changePct": -3.6115,
+        "code": "XPF",
+        "isBase": false,
+        "name": "CFP Franc",
+        "rank": 117,
+        "rateNow": 110.2448,
+        "rateThen": 106.2633,
+        "score": 48,
+        "vsAveragePct": -9.7236
+      },
+      {
+        "changePct": -3.6115,
+        "code": "KMF",
+        "isBase": false,
+        "name": "Comorian Franc",
+        "rank": 118,
+        "rateNow": 454.5042,
+        "rateThen": 438.0898,
+        "score": 48,
+        "vsAveragePct": -9.7236
+      },
+      {
+        "changePct": -3.6115,
+        "code": "XAF",
+        "isBase": false,
+        "name": "Central African CFA Franc",
+        "rank": 119,
+        "rateNow": 606.0056,
+        "rateThen": 584.1198,
+        "score": 48,
+        "vsAveragePct": -9.7236
+      },
+      {
+        "changePct": -3.6115,
+        "code": "XOF",
+        "isBase": false,
+        "name": "West African CFA Franc",
+        "rank": 120,
+        "rateNow": 606.0056,
+        "rateThen": 584.1198,
+        "score": 48,
+        "vsAveragePct": -9.7236
+      },
+      {
+        "changePct": -3.6115,
+        "code": "CVE",
+        "isBase": false,
+        "name": "Cape Verdean Escudo",
+        "rank": 121,
+        "rateNow": 101.8683,
+        "rateThen": 98.1893,
+        "score": 48,
+        "vsAveragePct": -9.7236
+      },
+      {
+        "changePct": -3.6115,
+        "code": "STN",
+        "isBase": false,
+        "name": "São Tomé and Príncipe Dobra",
+        "rank": 122,
+        "rateNow": 22.6343,
+        "rateThen": 21.8169,
+        "score": 48,
+        "vsAveragePct": -9.7236
+      },
+      {
+        "changePct": -3.6115,
+        "code": "BAM",
+        "isBase": false,
+        "name": "Bosnia-Herzegovina Convertible Mark",
+        "rank": 123,
+        "rateNow": 1.8069,
+        "rateThen": 1.7416,
+        "score": 48,
+        "vsAveragePct": -9.7236
+      },
+      {
+        "changePct": -3.6122,
+        "code": "EUR",
+        "isBase": false,
+        "name": "Euro",
+        "rank": 124,
+        "rateNow": 0.923851,
+        "rateThen": 0.89048,
+        "score": 48,
+        "vsAveragePct": -9.7243
+      },
+      {
+        "changePct": -3.6184,
+        "code": "GBP",
+        "isBase": false,
+        "name": "British Pound Sterling",
+        "rank": 125,
+        "rateNow": 0.770806,
+        "rateThen": 0.742915,
+        "score": 48,
+        "vsAveragePct": -9.7305
+      },
+      {
+        "changePct": -3.6187,
+        "code": "FKP",
+        "isBase": false,
+        "name": "Falkland Islands Pound",
+        "rank": 126,
+        "rateNow": 0.770803,
+        "rateThen": 0.74291,
+        "score": 48,
+        "vsAveragePct": -9.7308
+      },
+      {
+        "changePct": -3.6187,
+        "code": "GGP",
+        "isBase": false,
+        "name": "Guernsey Pound",
+        "rank": 127,
+        "rateNow": 0.770803,
+        "rateThen": 0.74291,
+        "score": 48,
+        "vsAveragePct": -9.7308
+      },
+      {
+        "changePct": -3.6187,
+        "code": "GIP",
+        "isBase": false,
+        "name": "Gibraltar Pound",
+        "rank": 128,
+        "rateNow": 0.770803,
+        "rateThen": 0.74291,
+        "score": 48,
+        "vsAveragePct": -9.7308
+      },
+      {
+        "changePct": -3.6187,
+        "code": "IMP",
+        "isBase": false,
+        "name": "Isle of Man Pound",
+        "rank": 129,
+        "rateNow": 0.770803,
+        "rateThen": 0.74291,
+        "score": 48,
+        "vsAveragePct": -9.7308
+      },
+      {
+        "changePct": -3.6187,
+        "code": "JEP",
+        "isBase": false,
+        "name": "Jersey Pound",
+        "rank": 130,
+        "rateNow": 0.770803,
+        "rateThen": 0.74291,
+        "score": 48,
+        "vsAveragePct": -9.7308
+      },
+      {
+        "changePct": -3.6187,
+        "code": "SHP",
+        "isBase": false,
+        "name": "Saint Helena Pound",
+        "rank": 131,
+        "rateNow": 0.770803,
+        "rateThen": 0.74291,
+        "score": 48,
+        "vsAveragePct": -9.7308
+      },
+      {
+        "changePct": -3.6927,
+        "code": "RSD",
+        "isBase": false,
+        "name": "Serbian Dinar",
+        "rank": 132,
+        "rateNow": 108.6742,
+        "rateThen": 104.6612,
+        "score": 48,
+        "vsAveragePct": -9.8048
+      },
+      {
+        "changePct": -3.7003,
+        "code": "BRL",
+        "isBase": false,
+        "name": "Brazilian Real",
+        "rank": 133,
+        "rateNow": 5.6783,
+        "rateThen": 5.4682,
+        "score": 48,
+        "vsAveragePct": -9.8124
+      },
+      {
+        "changePct": -3.7056,
+        "code": "FOK",
+        "isBase": false,
+        "name": "Faroese Króna",
+        "rank": 134,
+        "rateNow": 6.9141,
+        "rateThen": 6.6579,
+        "score": 48,
+        "vsAveragePct": -9.8177
+      },
+      {
+        "changePct": -3.7179,
+        "code": "DKK",
+        "isBase": false,
+        "name": "Danish Krone",
+        "rank": 135,
+        "rateNow": 6.915,
+        "rateThen": 6.6579,
+        "score": 48,
+        "vsAveragePct": -9.83
+      },
+      {
+        "changePct": -3.7776,
+        "code": "ISK",
+        "isBase": false,
+        "name": "Icelandic Króna",
+        "rank": 136,
+        "rateNow": 126.5334,
+        "rateThen": 121.7534,
+        "score": 48,
+        "vsAveragePct": -9.8897
+      },
+      {
+        "changePct": -3.8044,
+        "code": "RON",
+        "isBase": false,
+        "name": "Romanian Leu",
+        "rank": 137,
+        "rateNow": 4.9431,
+        "rateThen": 4.7551,
+        "score": 48,
+        "vsAveragePct": -9.9165
+      },
+      {
+        "changePct": -3.8441,
+        "code": "CZK",
+        "isBase": false,
+        "name": "Czech Koruna",
+        "rank": 138,
+        "rateNow": 22.5265,
+        "rateThen": 21.6605,
+        "score": 48,
+        "vsAveragePct": -9.9562
+      },
+      {
+        "changePct": -3.9229,
+        "code": "MAD",
+        "isBase": false,
+        "name": "Moroccan Dirham",
+        "rank": 139,
+        "rateNow": 10.1516,
+        "rateThen": 9.7534,
+        "score": 48,
+        "vsAveragePct": -10.035
+      },
+      {
+        "changePct": -3.9238,
+        "code": "UGX",
+        "isBase": false,
+        "name": "Ugandan Shilling",
+        "rank": 140,
+        "rateNow": 4171.8303,
+        "rateThen": 4008.1373,
+        "score": 48,
+        "vsAveragePct": -10.0359
+      },
+      {
+        "changePct": -4.0173,
+        "code": "PYG",
+        "isBase": false,
+        "name": "Paraguayan Guarani",
+        "rank": 141,
+        "rateNow": 6348.6929,
+        "rateThen": 6093.6481,
+        "score": 48,
+        "vsAveragePct": -10.1294
+      },
+      {
+        "changePct": -4.0466,
+        "code": "NZD",
+        "isBase": false,
+        "name": "New Zealand Dollar",
+        "rank": 142,
+        "rateNow": 1.8587,
+        "rateThen": 1.7835,
+        "score": 48,
+        "vsAveragePct": -10.1587
+      },
+      {
+        "changePct": -4.0607,
+        "code": "ZMW",
+        "isBase": false,
+        "name": "Zambian Kwacha",
+        "rank": 143,
+        "rateNow": 21.1756,
+        "rateThen": 20.3157,
+        "score": 48,
+        "vsAveragePct": -10.1728
+      },
+      {
+        "changePct": -4.2525,
+        "code": "CHF",
+        "isBase": false,
+        "name": "Swiss Franc",
+        "rank": 144,
+        "rateNow": 0.852434,
+        "rateThen": 0.816184,
+        "score": 48,
+        "vsAveragePct": -10.3646
+      },
+      {
+        "changePct": -4.2964,
+        "code": "VES",
+        "isBase": false,
+        "name": "Venezuelan Bolívar",
+        "rank": 145,
+        "rateNow": 936.3518,
+        "rateThen": 896.1225,
+        "score": 48,
+        "vsAveragePct": -10.4085
+      },
+      {
+        "changePct": -4.5511,
+        "code": "ARS",
+        "isBase": false,
+        "name": "Argentine Peso",
+        "rank": 146,
+        "rateNow": 1619.0835,
+        "rateThen": 1545.3974,
+        "score": 48,
+        "vsAveragePct": -10.6632
+      },
+      {
+        "changePct": -4.6234,
+        "code": "PLN",
+        "isBase": false,
+        "name": "Polish Złoty",
+        "rank": 147,
+        "rateNow": 4.1078,
+        "rateThen": 3.9179,
+        "score": 48,
+        "vsAveragePct": -10.7355
+      },
+      {
+        "changePct": -4.7599,
+        "code": "BWP",
+        "isBase": false,
+        "name": "Botswanan Pula",
+        "rank": 148,
+        "rateNow": 14.7065,
+        "rateThen": 14.0065,
+        "score": 48,
+        "vsAveragePct": -10.872
+      },
+      {
+        "changePct": -5.0225,
+        "code": "HUF",
+        "isBase": false,
+        "name": "Hungarian Forint",
+        "rank": 149,
+        "rateNow": 341.2765,
+        "rateThen": 324.1359,
+        "score": 48,
+        "vsAveragePct": -11.1346
+      },
+      {
+        "changePct": -5.3138,
+        "code": "MXN",
+        "isBase": false,
+        "name": "Mexican Peso",
+        "rank": 150,
+        "rateNow": 19.7685,
+        "rateThen": 18.7181,
+        "score": 48,
+        "vsAveragePct": -11.4259
+      },
+      {
+        "changePct": -5.3749,
+        "code": "AUD",
+        "isBase": false,
+        "name": "Australian Dollar",
+        "rank": 151,
+        "rateNow": 1.5193,
+        "rateThen": 1.4376,
+        "score": 48,
+        "vsAveragePct": -11.487
+      },
+      {
+        "changePct": -5.4721,
+        "code": "LSL",
+        "isBase": false,
+        "name": "Lesotho Loti",
+        "rank": 152,
+        "rateNow": 17.4084,
+        "rateThen": 16.4558,
+        "score": 48,
+        "vsAveragePct": -11.5843
+      },
+      {
+        "changePct": -5.4721,
+        "code": "NAD",
+        "isBase": false,
+        "name": "Namibian Dollar",
+        "rank": 153,
+        "rateNow": 17.4084,
+        "rateThen": 16.4558,
+        "score": 48,
+        "vsAveragePct": -11.5843
+      },
+      {
+        "changePct": -5.4721,
+        "code": "SZL",
+        "isBase": false,
+        "name": "Swazi Lilangeni",
+        "rank": 154,
+        "rateNow": 17.4084,
+        "rateThen": 16.4558,
+        "score": 48,
+        "vsAveragePct": -11.5843
+      },
+      {
+        "changePct": -5.4863,
+        "code": "KID",
+        "isBase": false,
+        "name": "Kiribati Dollar",
+        "rank": 155,
+        "rateNow": 1.5192,
+        "rateThen": 1.4359,
+        "score": 48,
+        "vsAveragePct": -11.5984
+      },
+      {
+        "changePct": -5.4863,
+        "code": "TVD",
+        "isBase": false,
+        "name": "Tuvaluan Dollar",
+        "rank": 156,
+        "rateNow": 1.5192,
+        "rateThen": 1.4359,
+        "score": 48,
+        "vsAveragePct": -11.5984
+      },
+      {
+        "changePct": -5.4894,
+        "code": "ZAR",
+        "isBase": false,
+        "name": "South African Rand",
+        "rank": 157,
+        "rateNow": 17.4085,
+        "rateThen": 16.4529,
+        "score": 48,
+        "vsAveragePct": -11.6015
+      },
+      {
+        "changePct": -5.5941,
+        "code": "SEK",
+        "isBase": false,
+        "name": "Swedish Krona",
+        "rank": 158,
+        "rateNow": 10.3769,
+        "rateThen": 9.7964,
+        "score": 48,
+        "vsAveragePct": -11.7062
+      },
+      {
+        "changePct": -6.044,
+        "code": "CLP",
+        "isBase": false,
+        "name": "Chilean Peso",
+        "rank": 159,
+        "rateNow": 1028.1929,
+        "rateThen": 966.0487,
+        "score": 48,
+        "vsAveragePct": -12.1561
+      },
+      {
+        "changePct": -6.3279,
+        "code": "NOK",
+        "isBase": false,
+        "name": "Norwegian Krone",
+        "rank": 160,
+        "rateNow": 9.9264,
+        "rateThen": 9.2983,
+        "score": 48,
+        "vsAveragePct": -12.44
+      },
+      {
+        "changePct": -6.6347,
+        "code": "COP",
+        "isBase": false,
+        "name": "Colombian Peso",
+        "rank": 161,
+        "rateNow": 3466.8307,
+        "rateThen": 3236.8186,
+        "score": 48,
+        "vsAveragePct": -12.7468
+      }
+    ],
+    "spanDays": 30,
+    "startDate": "2026-11-06"
+  },
+  "source": "https://currency-exchange-api-eight.vercel.app"
+}

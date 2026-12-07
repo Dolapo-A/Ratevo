@@ -3,48 +3,46 @@
 	<head>
 		<meta charset="UTF-8" />
 		<!--
-			Every claim here is checkable against the product, because a search
-			result promising things the page does not do is the cheapest way to lose
-			the trust the rest of the work is built on. Specifically:
-
-			  - "daily indicative rates", not "live". The feed publishes one
-			    snapshot per calendar day and the provider states the rates are
-			    indicative mid-rates, not for settlement. The footer says so too.
-			  - "161", which is what the picker actually offers. The provider
-			    publishes 166; five of them are not selectable.
-			  - no favourites and no side-by-side price comparison. Neither exists.
-			    COMPARE is an unbuilt Phase 2 flag, so describing it would be
-			    advertising a roadmap item.
-
-			The differentiator is the analysis, not the arithmetic — anyone can
-			multiply two numbers. That is what the description leads with, and what
-			the title now says instead of "Live Rates".
+			Old shared links ("/#rankings", "/#/pair/USD-NGN") were made when the
+			converter lived at "/". Send them on to "/app/" before anything paints.
+			Mirrors legacyRedirectTarget in src/landing/legacyRedirect.js; the test
+			there runs this exact script, so change both together.
 		-->
+		<script id="legacy-redirect">
+			(function (l) {
+				var a = ["main", "hero", "check", "questions", "how", "gainers", "yours", "next", "faq", "start", "pair-rate", "full-picture", "globe", "dashboard", "dashboard-panel"];
+				var h = l.hash;
+				if (!h || h === "#") return;
+				var id = h.slice(1);
+				if (id.charAt(0) !== "/" && (/^tab-[A-Z]{3}-[A-Z]{3}$/.test(id) || a.indexOf(id.replace(/-title$/, "")) !== -1)) return;
+				l.replace("/app/" + (l.search || "") + h);
+			})(window.location);
+		</script>
+		<!--
+			Ratevo's landing page, served at "/". The converter app lives at /app/
+			(app/index.html). This file is a template: `npm run build` prerenders the
+			page into #root and adds the canonical link, Open Graph and Twitter tags
+			and JSON-LD at the marker below (scripts/prerender.mjs), so crawlers get
+			the full page without running JavaScript. No AdSense on this page.
+		-->
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Ratevo: understand the world's currencies</title>
 		<meta
 			name="description"
-			content="Convert between 161 currencies at daily indicative rates — plus the range, trend and volatility behind the number, and a composite Ratevo score."
+			content="Ratevo converts between 161 currencies and tells you, in plain words, where today's rate stands: how it compares with recent weeks, which way it is heading, how much it usually moves and whether anything unusual happened."
 		/>
+		<meta name="robots" content="index, follow, max-image-preview:large" />
 		<link rel="icon" type="image/svg+xml" href="/logo.svg" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<link rel="stylesheet" href="./src/index.css" />
+		<!--landing-head-->
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
 			href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300..800&display=swap"
 			rel="stylesheet"
 		/>
-		<title>Ratevo — Convert 161 Currencies with Rate Analytics</title>
-		<script
-			async
-			src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2268924820751234"
-			crossorigin="anonymous"
-		></script>
-		<!-- <script>
-			(adsbygoogle = window.adsbygoogle || []).push({});
-		</script> -->
 	</head>
 	<body>
 		<div id="root"></div>
-		<script type="module" src="/src/main.jsx"></script>
+		<script type="module" src="/src/landing/main.jsx"></script>
 	</body>
 </html>

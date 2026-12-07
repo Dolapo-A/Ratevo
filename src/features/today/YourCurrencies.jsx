@@ -39,9 +39,28 @@ function changeText(pct) {
 }
 
 function PairRow({ pair, selected, onRemove }) {
+	const { analytics, isLoading } = useAnalytics(pair.base, pair.quote, WINDOW);
+	const { history } = useConversionHistory(pair.base, pair.quote, WINDOW);
+	return (
+		<PairRowView
+			pair={pair}
+			analytics={analytics}
+			history={history}
+			isLoading={isLoading}
+			selected={selected}
+			onRemove={onRemove}
+		/>
+	);
+}
+
+/**
+ * One saved pair, drawn from data it is handed. PairRow above fetches that data
+ * live; the landing page passes a stored snapshot. Without `onRemove` there is
+ * no remove button. `hrefPrefix` points the link at the app from another page
+ * (the landing page passes "/app/").
+ */
+export function PairRowView({ pair, analytics, history, isLoading = false, selected = false, onRemove, hrefPrefix = "" }) {
 	const { base, quote } = pair;
-	const { analytics, isLoading } = useAnalytics(base, quote, WINDOW);
-	const { history } = useConversionHistory(base, quote, WINDOW);
 
 	const change = analytics?.change?.[WINDOW] ?? analytics?.changePct ?? null;
 	const direction = !Number.isFinite(change) ? "flat" : change >= 0 ? "up" : "down";
@@ -66,7 +85,7 @@ function PairRow({ pair, selected, onRemove }) {
 	return (
 		<li ref={itemRef} className="group relative min-w-[232px] snap-start lg:min-w-0">
 			<a
-				href={pairHref(base, quote)}
+				href={`${hrefPrefix}${pairHref(base, quote)}`}
 				aria-current={selected ? "true" : undefined}
 				aria-label={label}
 				className={`pressable-soft focus-ring grid grid-cols-[auto_minmax(0,1fr)_64px] items-center gap-x-3 gap-y-1 rounded-2xl border px-3 py-3 transition-[background-color,border-color,transform] duration-200 lg:grid-cols-[auto_minmax(0,1fr)_52px_54px] lg:hover:translate-x-0.5 ${
@@ -121,6 +140,7 @@ function PairRow({ pair, selected, onRemove }) {
 					) : null}
 				</span>
 			</a>
+			{onRemove && (
 			<button
 				type="button"
 				onClick={() => onRemove(pair)}
@@ -129,6 +149,7 @@ function PairRow({ pair, selected, onRemove }) {
 			>
 				<XMarkIcon aria-hidden="true" className="h-3.5 w-3.5" />
 			</button>
+			)}
 		</li>
 	);
 }
