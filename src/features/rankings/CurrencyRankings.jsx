@@ -103,6 +103,71 @@ function Notice({ children }) {
 	);
 }
 
+/**
+ * The ranked table itself, given rows that are already filtered and ordered.
+ * CurrencyRankings feeds it live data; the landing page feeds it a stored
+ * snapshot.
+ */
+export function RankingsTable({ rows, scale, base, order = "weakest", periodWords }) {
+	return (
+			<table className="w-full border-collapse text-left">
+				<caption className="sr-only">
+					Currencies ranked by change in value against {base} over the last{" "}
+					{periodWords}, {order === "weakest" ? "weakest" : "strongest"} first.
+				</caption>
+				<thead>
+					<tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-400">
+						<th scope="col" className="w-10 py-2 pr-2 text-right font-semibold" title="1 is the strongest">
+							Rank
+						</th>
+						<th scope="col" className="py-2 pl-2 font-semibold">
+							Currency
+						</th>
+						<th scope="col" className="py-2 text-right font-semibold">
+							Change against {base}
+						</th>
+						<th scope="col" className="hidden py-2 pl-4 text-right font-semibold md:table-cell">
+							1 {base} bought
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					{rows.map((row) => (
+						<tr key={row.code} className="border-b border-slate-100 last:border-0" data-code={row.code}>
+							<td className="num py-2 pr-2 text-right text-[12px] font-semibold tabular-nums text-slate-400">
+								{row.rank}
+							</td>
+							<td className="py-2 pl-2">
+								<div className="flex min-w-0 items-center gap-2">
+									<CurrencyFlag code={row.code} className="h-3.5 w-5" />
+									<span className="text-[13px] font-bold text-slate-900">{row.code}</span>
+									<span className="hidden truncate text-[12px] text-slate-500 sm:inline">
+										{row.name}
+									</span>
+								</div>
+								<p className="mt-0.5 truncate pl-7 text-[11px] text-slate-500 sm:hidden">
+									{row.name}
+								</p>
+								{isExtreme(row.changePct) && (
+									<p className="mt-0.5 pl-7 text-[11px] leading-snug text-possible sm:pl-0">
+										Unusually large move, often from very high inflation or a currency
+										being redenominated.
+									</p>
+								)}
+							</td>
+							<td className="py-2 sm:w-[45%]">
+								<ChangeBar changePct={row.changePct} scale={scale} />
+							</td>
+							<td className="num hidden whitespace-nowrap py-2 pl-4 text-right text-[12px] tabular-nums text-slate-500 md:table-cell">
+								{formatRate(row.rateThen)} → {formatRate(row.rateNow)} {row.code}
+							</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+	);
+}
+
 export default function CurrencyRankings({ currencies }) {
 	const [period, setPeriod] = useState(30);
 	const [base, setBase] = useState("USD");
@@ -256,61 +321,7 @@ export default function CurrencyRankings({ currencies }) {
 							</button>
 						</Notice>
 					) : (
-						<table className="w-full border-collapse text-left">
-							<caption className="sr-only">
-								Currencies ranked by change in value against {base} over the last{" "}
-								{periodInfo.words}, {order === "weakest" ? "weakest" : "strongest"} first.
-							</caption>
-							<thead>
-								<tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-400">
-									<th scope="col" className="w-10 py-2 pr-2 text-right font-semibold" title="1 is the strongest">
-										Rank
-									</th>
-									<th scope="col" className="py-2 pl-2 font-semibold">
-										Currency
-									</th>
-									<th scope="col" className="py-2 text-right font-semibold">
-										Change against {base}
-									</th>
-									<th scope="col" className="hidden py-2 pl-4 text-right font-semibold md:table-cell">
-										1 {base} bought
-									</th>
-								</tr>
-							</thead>
-							<tbody>
-								{shown.map((row) => (
-									<tr key={row.code} className="border-b border-slate-100 last:border-0" data-code={row.code}>
-										<td className="num py-2 pr-2 text-right text-[12px] font-semibold tabular-nums text-slate-400">
-											{row.rank}
-										</td>
-										<td className="py-2 pl-2">
-											<div className="flex min-w-0 items-center gap-2">
-												<CurrencyFlag code={row.code} className="h-3.5 w-5" />
-												<span className="text-[13px] font-bold text-slate-900">{row.code}</span>
-												<span className="hidden truncate text-[12px] text-slate-500 sm:inline">
-													{row.name}
-												</span>
-											</div>
-											<p className="mt-0.5 truncate pl-7 text-[11px] text-slate-500 sm:hidden">
-												{row.name}
-											</p>
-											{isExtreme(row.changePct) && (
-												<p className="mt-0.5 pl-7 text-[11px] leading-snug text-possible sm:pl-0">
-													Unusually large move, often from very high inflation or a currency
-													being redenominated.
-												</p>
-											)}
-										</td>
-										<td className="py-2 sm:w-[45%]">
-											<ChangeBar changePct={row.changePct} scale={scale} />
-										</td>
-										<td className="num hidden whitespace-nowrap py-2 pl-4 text-right text-[12px] tabular-nums text-slate-500 md:table-cell">
-											{formatRate(row.rateThen)} → {formatRate(row.rateNow)} {row.code}
-										</td>
-									</tr>
-								))}
-							</tbody>
-						</table>
+						<RankingsTable rows={shown} scale={scale} base={base} order={order} periodWords={periodInfo.words} />
 					)}
 
 					{rows.length > INITIAL_ROWS && (

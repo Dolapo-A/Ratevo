@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/landing-snapshot.mjs && vite build && vite build --ssr src/landing/entry-server.js --outDir dist-ssr && node scripts/prerender.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "landing:snapshot": "node scripts/landing-snapshot.mjs"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
@@ -17,11 +18,14 @@
     "@tanstack/react-query-devtools": "^5.61.0",
     "@vercel/analytics": "^1.4.1",
     "axios": "^1.7.7",
+    "d3-geo": "^3.1.2",
     "lottie-react": "^2.4.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-hot-toast": "^2.4.1",
-    "recharts": "^2.15.1"
+    "recharts": "^2.15.1",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   },
   "devDependencies": {
     "@eslint/js": "^9.13.0",

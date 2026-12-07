@@ -144,7 +144,7 @@ function EveryWindow({ change, base, quote }) {
 	);
 }
 
-export function PairHero({ analytics, base, quote, isLoading, children }) {
+export function PairHero({ analytics, base, quote, isLoading, children, rateHeading: RateHeading = "h1" }) {
 	const { range, position, days } = rangeOf(analytics);
 	const rate = analytics?.currentRate;
 	const hasRate = Number.isFinite(rate);
@@ -188,7 +188,9 @@ export function PairHero({ analytics, base, quote, isLoading, children }) {
 						)}
 					</p>
 
-					<h1 id="pair-rate" className="num mt-2 tabular-nums text-slate-900">
+					{/* The app's page heading. A page that already has its own h1 (the
+					    landing page) passes rateHeading="h2". */}
+					<RateHeading id="pair-rate" className="num mt-2 tabular-nums text-slate-900">
 						<span className="text-[15px] font-medium text-slate-600 sm:text-[16px]">1 {base} = </span>
 						{isLoading && !hasRate ? (
 							<span className="inline-block h-8 w-40 animate-pulse rounded-xl bg-slate-100 align-middle" />
@@ -201,7 +203,7 @@ export function PairHero({ analytics, base, quote, isLoading, children }) {
 							</span>
 						)}
 						<span className="text-[15px] font-medium text-slate-600 sm:text-[16px]"> {quote}</span>
-					</h1>
+					</RateHeading>
 
 					{summary && <p className="mt-2.5 max-w-[62ch] text-[14.5px] leading-relaxed text-slate-700">{summary}</p>}
 
@@ -289,16 +291,10 @@ function Tile({ label, info, value, detail, missing }) {
 }
 
 export function FullPicture({ analytics, base, quote }) {
-	const [showMethod, setShowMethod] = useState(false);
 	if (!analytics) return null;
 
 	const { range, position, days } = rangeOf(analytics);
 	const rate = analytics.currentRate;
-	const score = analytics.score;
-	const scoreMissing = !Number.isFinite(score);
-	const detail = analytics.scoreDetail;
-	const components = detail?.components || [];
-	const band = scoreBandName(detail?.band) || analytics.scoreBand;
 	const notEnough = notReadyYet(days, analytics.coverage?.available);
 
 	const arrow = trendArrow(analytics.trend);
@@ -385,90 +381,109 @@ export function FullPicture({ analytics, base, quote }) {
 					/>
 				</div>
 				{/* The score and what it's made of. */}
-				<div className="min-w-0 rounded-2xl border border-slate-200 p-5 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-8">
-					<FieldLabel className="lg:col-start-1">Ratevo score</FieldLabel>
-					{scoreMissing ? (
-						<div className="mt-2">
-							<RegisterPill kind="possible">Not ready yet</RegisterPill>
-							<p className="mt-2 text-[14px] leading-snug text-possible">{SCORE_NOT_READY}</p>
-						</div>
-					) : (
-						<>
-							<div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-3 lg:col-start-1 lg:row-start-2 lg:self-start">
-								<ScoreGauge score={score} band={band} size={136} />
-								<div className="min-w-0 flex-1 basis-[12rem]">
-									<p className="text-[15px] font-semibold text-slate-900">
-										{score} / 100 <span className="text-slate-400">·</span>{" "}
-										<span className="text-measured">{band}</span>
-									</p>
-									<p className="mt-1 text-[14px] leading-relaxed text-slate-600">
-										{scoreDefinition(base, quote, days)}
-									</p>
-								</div>
-							</div>
-
-							{components.length > 0 && (
-								<div className="mt-5 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0">
-									<h3 className="text-[14px] font-semibold text-slate-900">What makes up this score</h3>
-									<ul className="mt-2 divide-y divide-dashed divide-slate-200">
-										{components.map((c) => {
-											const f = scoreFactor(c, analytics, base, quote);
-											const weight = Number.isFinite(c.weight) ? `${Math.round(c.weight * 100)}%` : null;
-											return (
-												<li key={c.key} className="py-2.5" data-factor={c.key}>
-													<div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_32px] items-center gap-3">
-														<span className="min-w-0 text-[13px] font-semibold text-slate-700">
-															{f.name}
-															{weight && <span className="ml-1.5 font-normal text-slate-500">{weight}</span>}
-														</span>
-														<span className="block h-2 overflow-hidden rounded-full bg-slate-100">
-															<span
-																className={`block h-full rounded-full transition-[width] duration-700 ease-out ${
-																	c.key === "stability" && c.value < 50 ? "bg-possible" : "bg-measured"
-																}`}
-																style={{ width: `${c.value}%` }}
-															/>
-														</span>
-														<span className="num text-right text-[13px] font-bold tabular-nums text-slate-900">
-															{c.value}
-														</span>
-													</div>
-													{f.status && <p className="mt-0.5 text-[13px] leading-snug text-slate-600">{f.status}</p>}
-												</li>
-											);
-										})}
-									</ul>
-									<button
-										type="button"
-										onClick={() => setShowMethod((v) => !v)}
-										aria-expanded={showMethod}
-										className="pressable focus-ring mt-2 rounded-lg py-1 text-[13px] font-semibold text-measured underline underline-offset-2"
-									>
-										{showMethod ? "Hide how we calculate the score" : "How we calculate the score"}
-									</button>
-									{showMethod && (
-										<div className="mt-2 text-[13px] leading-relaxed text-slate-600">
-											<div className="num rounded-lg bg-slate-50 px-3 py-2 text-[12.5px] text-slate-700">
-												score = 0.30·how far it moved + 0.25·speeding up or slowing down + 0.25·direction +
-												0.20·steadiness
-											</div>
-											<p className="mt-2">
-												Each part is scored from 0 to 100 using the figures on this page for the{" "}
-												{windowPhrase(days)}, then combined with these fixed weights. The method is version{" "}
-												{detail?.version || "1.0.0"}, so the same rates always give the same score.
-											</p>
-										</div>
-									)}
-								</div>
-							)}
-							<p className="mt-3 text-[12.5px] text-slate-500 lg:col-start-1 lg:row-start-3">
-								Describes past movement only. Not a buy, sell or hold rating, and not a forecast.
-							</p>
-						</>
-					)}
-				</div>
+				<ScoreBreakdown analytics={analytics} base={base} quote={quote} />
 
 			</div>
 		</section>
+	);
+}
+
+/**
+ * The Ratevo score, its four parts and how it is calculated. Part of the full
+ * picture in the app; the landing page shows it on its own.
+ */
+export function ScoreBreakdown({ analytics, base, quote }) {
+	const [showMethod, setShowMethod] = useState(false);
+	if (!analytics) return null;
+	const { days } = rangeOf(analytics);
+	const score = analytics.score;
+	const scoreMissing = !Number.isFinite(score);
+	const detail = analytics.scoreDetail;
+	const components = detail?.components || [];
+	const band = scoreBandName(detail?.band) || analytics.scoreBand;
+
+	return (
+		<div className="min-w-0 rounded-2xl border border-slate-200 p-5 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-8">
+			<FieldLabel className="lg:col-start-1">Ratevo score</FieldLabel>
+			{scoreMissing ? (
+				<div className="mt-2">
+					<RegisterPill kind="possible">Not ready yet</RegisterPill>
+					<p className="mt-2 text-[14px] leading-snug text-possible">{SCORE_NOT_READY}</p>
+				</div>
+			) : (
+				<>
+					<div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-3 lg:col-start-1 lg:row-start-2 lg:self-start">
+						<ScoreGauge score={score} band={band} size={136} />
+						<div className="min-w-0 flex-1 basis-[12rem]">
+							<p className="text-[15px] font-semibold text-slate-900">
+								{score} / 100 <span className="text-slate-400">·</span>{" "}
+								<span className="text-measured">{band}</span>
+							</p>
+							<p className="mt-1 text-[14px] leading-relaxed text-slate-600">
+								{scoreDefinition(base, quote, days)}
+							</p>
+						</div>
+					</div>
+
+					{components.length > 0 && (
+						<div className="mt-5 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0">
+							<h3 className="text-[14px] font-semibold text-slate-900">What makes up this score</h3>
+							<ul className="mt-2 divide-y divide-dashed divide-slate-200">
+								{components.map((c) => {
+									const f = scoreFactor(c, analytics, base, quote);
+									const weight = Number.isFinite(c.weight) ? `${Math.round(c.weight * 100)}%` : null;
+									return (
+										<li key={c.key} className="py-2.5" data-factor={c.key}>
+											<div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_32px] items-center gap-3">
+												<span className="min-w-0 text-[13px] font-semibold text-slate-700">
+													{f.name}
+													{weight && <span className="ml-1.5 font-normal text-slate-500">{weight}</span>}
+												</span>
+												<span className="block h-2 overflow-hidden rounded-full bg-slate-100">
+													<span
+														className={`block h-full rounded-full transition-[width] duration-700 ease-out ${
+															c.key === "stability" && c.value < 50 ? "bg-possible" : "bg-measured"
+														}`}
+														style={{ width: `${c.value}%` }}
+													/>
+												</span>
+												<span className="num text-right text-[13px] font-bold tabular-nums text-slate-900">
+													{c.value}
+												</span>
+											</div>
+											{f.status && <p className="mt-0.5 text-[13px] leading-snug text-slate-600">{f.status}</p>}
+										</li>
+									);
+								})}
+							</ul>
+							<button
+								type="button"
+								onClick={() => setShowMethod((v) => !v)}
+								aria-expanded={showMethod}
+								className="pressable focus-ring mt-2 rounded-lg py-1 text-[13px] font-semibold text-measured underline underline-offset-2"
+							>
+								{showMethod ? "Hide how we calculate the score" : "How we calculate the score"}
+							</button>
+							{showMethod && (
+								<div className="mt-2 text-[13px] leading-relaxed text-slate-600">
+									<div className="num rounded-lg bg-slate-50 px-3 py-2 text-[12.5px] text-slate-700">
+										score = 0.30·how far it moved + 0.25·speeding up or slowing down + 0.25·direction +
+										0.20·steadiness
+									</div>
+									<p className="mt-2">
+										Each part is scored from 0 to 100 using the figures on this page for the{" "}
+										{windowPhrase(days)}, then combined with these fixed weights. The method is version{" "}
+										{detail?.version || "1.0.0"}, so the same rates always give the same score.
+									</p>
+								</div>
+							)}
+						</div>
+					)}
+					<p className="mt-3 text-[12.5px] text-slate-500 lg:col-start-1 lg:row-start-3">
+						Describes past movement only. Not a buy, sell or hold rating, and not a forecast.
+					</p>
+				</>
+			)}
+		</div>
 	);
 }

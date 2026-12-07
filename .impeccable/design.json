@@ -1,0 +1,647 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T22:49:28+00:00",
+  "title": "Design System: Ratevo",
+  "extensions": {
+    "colorMeta": {
+      "measured": {
+        "role": "primary",
+        "displayName": "Ledger Blue",
+        "tonalRamp": [
+          "#020036",
+          "#0b1b64",
+          "#1629b5",
+          "#2f54de",
+          "#547efc",
+          "#89abfe",
+          "#c2d4fe",
+          "#e8eefd"
+        ],
+        "canonical": "oklch(49.3% 0.214 266.8)"
+      },
+      "measured-deep": {
+        "role": "primary",
+        "displayName": "Ink Blue",
+        "tonalRamp": [
+          "#020036",
+          "#0b1b64",
+          "#1629b5",
+          "#2f54de",
+          "#547efc",
+          "#89abfe",
+          "#c2d4fe",
+          "#e8eefd"
+        ]
+      },
+      "measured-soft": {
+        "role": "primary",
+        "displayName": "Ledger Wash",
+        "tonalRamp": [
+          "#020036",
+          "#0b1b64",
+          "#1629b5",
+          "#2f54de",
+          "#547efc",
+          "#89abfe",
+          "#c2d4fe",
+          "#e8eefd"
+        ]
+      },
+      "measured-line": {
+        "role": "primary",
+        "displayName": "Ledger Rule",
+        "tonalRamp": [
+          "#020036",
+          "#0b1b64",
+          "#1629b5",
+          "#2f54de",
+          "#547efc",
+          "#89abfe",
+          "#c2d4fe",
+          "#e8eefd"
+        ]
+      },
+      "ai": {
+        "role": "secondary",
+        "displayName": "Explanation Blue",
+        "tonalRamp": [
+          "#000925",
+          "#002650",
+          "#054483",
+          "#1766b8",
+          "#358ae9",
+          "#77b1f8",
+          "#b7d7ff",
+          "#e4f0fe"
+        ],
+        "canonical": "oklch(69.3% 0.165 254.0)"
+      },
+      "ai-deep": {
+        "role": "secondary",
+        "displayName": "Explanation Blue Deep",
+        "tonalRamp": [
+          "#000925",
+          "#002650",
+          "#054483",
+          "#1766b8",
+          "#358ae9",
+          "#77b1f8",
+          "#b7d7ff",
+          "#e4f0fe"
+        ]
+      },
+      "ai-soft": {
+        "role": "secondary",
+        "displayName": "Explanation Wash",
+        "tonalRamp": [
+          "#000925",
+          "#002650",
+          "#054483",
+          "#1766b8",
+          "#358ae9",
+          "#77b1f8",
+          "#b7d7ff",
+          "#e4f0fe"
+        ]
+      },
+      "ai-line": {
+        "role": "secondary",
+        "displayName": "Explanation Rule",
+        "tonalRamp": [
+          "#000925",
+          "#002650",
+          "#054483",
+          "#1766b8",
+          "#358ae9",
+          "#77b1f8",
+          "#b7d7ff",
+          "#e4f0fe"
+        ]
+      },
+      "evidence": {
+        "role": "tertiary",
+        "displayName": "Source Teal",
+        "tonalRamp": [
+          "#000f0b",
+          "#002e26",
+          "#0a5144",
+          "#037765",
+          "#3d9c88",
+          "#66c2ad",
+          "#ade1d4",
+          "#c7fcee"
+        ]
+      },
+      "evidence-soft": {
+        "role": "tertiary",
+        "displayName": "Source Wash",
+        "tonalRamp": [
+          "#000f0b",
+          "#002e26",
+          "#0a5144",
+          "#037765",
+          "#3d9c88",
+          "#66c2ad",
+          "#ade1d4",
+          "#c7fcee"
+        ]
+      },
+      "evidence-line": {
+        "role": "tertiary",
+        "displayName": "Source Rule",
+        "tonalRamp": [
+          "#000f0b",
+          "#002e26",
+          "#0a5144",
+          "#037765",
+          "#3d9c88",
+          "#66c2ad",
+          "#ade1d4",
+          "#c7fcee"
+        ]
+      },
+      "possible": {
+        "role": "tertiary",
+        "displayName": "Caveat Amber",
+        "tonalRamp": [
+          "#180600",
+          "#3a1f00",
+          "#623b0a",
+          "#905707",
+          "#b67a38",
+          "#de9f5e",
+          "#f3cca6",
+          "#feebd9"
+        ]
+      },
+      "possible-soft": {
+        "role": "tertiary",
+        "displayName": "Caveat Wash",
+        "tonalRamp": [
+          "#180600",
+          "#3a1f00",
+          "#623b0a",
+          "#905707",
+          "#b67a38",
+          "#de9f5e",
+          "#f3cca6",
+          "#feebd9"
+        ]
+      },
+      "possible-line": {
+        "role": "tertiary",
+        "displayName": "Caveat Rule",
+        "tonalRamp": [
+          "#180600",
+          "#3a1f00",
+          "#623b0a",
+          "#905707",
+          "#b67a38",
+          "#de9f5e",
+          "#f3cca6",
+          "#feebd9"
+        ]
+      },
+      "direction-up": {
+        "role": "tertiary",
+        "displayName": "Rising Green",
+        "tonalRamp": [
+          "#001006",
+          "#012f1d",
+          "#0e5237",
+          "#0c7952",
+          "#409d74",
+          "#68c498",
+          "#aee2c7",
+          "#c8fde1"
+        ],
+        "canonical": "oklch(51.4% 0.109 161.6)"
+      },
+      "direction-down": {
+        "role": "tertiary",
+        "displayName": "Falling Red",
+        "tonalRamp": [
+          "#210003",
+          "#4e0213",
+          "#850024",
+          "#b42840",
+          "#df5262",
+          "#fb868d",
+          "#ffc3c4",
+          "#fee8e9"
+        ],
+        "canonical": "oklch(50.6% 0.176 17.0)"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#64748b",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "ink-strong": {
+        "role": "neutral",
+        "displayName": "Strong Ink",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#64748b",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "text-body": {
+        "role": "neutral",
+        "displayName": "Body Slate",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#64748b",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Slate",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#64748b",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Muted Slate",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#64748b",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "control-line": {
+        "role": "neutral",
+        "displayName": "Control Line",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#64748b",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#64748b",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "Well",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#64748b",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#64748b",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#64748b",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The one hero line of a marketing page."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Marketing section headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Question-level headings inside a marketing section."
+      },
+      "title-card": {
+        "displayName": "Card Title",
+        "purpose": "Headings of product cards."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "The headline rate; 30px on phones, 40px in marketing showcases."
+      },
+      "body-lead": {
+        "displayName": "Body Lead",
+        "purpose": "Marketing leads, max 60ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Product summaries and section copy, 48 to 62ch."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Detail, meta and captions inside cards."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase name of a data field directly above its value. Never a kicker."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 2px rgba(18,24,40,.05), 0 1px 1px rgba(18,24,40,.03)",
+        "purpose": "Every resting card and panel."
+      },
+      {
+        "name": "raised",
+        "value": "0 2px 4px rgba(18,24,40,.04), 0 8px 20px -8px rgba(18,24,40,.12)",
+        "purpose": "The primary object of a view."
+      },
+      {
+        "name": "sheet",
+        "value": "0 1px 0 0 rgba(255,255,255,0.6) inset, 0 12px 40px -12px rgba(15,23,42,0.28), 0 4px 12px -4px rgba(15,23,42,0.12)",
+        "purpose": "Modal sheets only, with background rgba(255,255,255,.72) and backdrop-filter blur(24px) saturate(180%); solid white under reduced transparency."
+      },
+      {
+        "name": "primary-glow",
+        "value": "0 2px 6px rgba(28,57,168,.25)",
+        "purpose": "Faint blue under-glow on the primary button."
+      },
+      {
+        "name": "trace-ring",
+        "value": "0 0 0 3px rgba(74,158,255,.25)",
+        "purpose": "Rings a measured figure in AI blue when its phrase is traced."
+      },
+      {
+        "name": "focus",
+        "value": "outline: 2px solid; outline-offset: 2px",
+        "purpose": "Keyboard focus on every control (:focus-visible only); Highlight under forced colours."
+      }
+    ],
+    "motion": [
+      {
+        "name": "press",
+        "value": "100ms cubic-bezier(0.2, 0, 0.2, 1); scale(0.97) on :active",
+        "purpose": "Touch-down feedback on every pressable control."
+      },
+      {
+        "name": "press-soft",
+        "value": "120ms cubic-bezier(0.2, 0, 0.2, 1); scale(0.985) on :active",
+        "purpose": "Larger soft surfaces such as pair rows and info toggles."
+      },
+      {
+        "name": "ease-settle",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Arrivals: figures rising into place (520ms from 6px and 4px blur), AI words (550ms), sections opening (500ms)."
+      },
+      {
+        "name": "sheet-in",
+        "value": "240ms cubic-bezier(0.2, 0, 0.2, 1); scale 0.96 to 1 with fade",
+        "purpose": "Modal sheet entrance over a 180ms scrim fade."
+      },
+      {
+        "name": "skeleton-sweep",
+        "value": "1.6s ease-in-out infinite",
+        "purpose": "Loading placeholders that occupy the final layout."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "durations to 0.01ms, no transform on press",
+        "purpose": "Keep colour and opacity state changes, drop all travel and loops."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one page-level action: measured fill, pill, 48px.",
+      "html": "<button class=\"ds-btn-primary\">See where it stands <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3\"/></svg></button>",
+      "css": ".ds-btn-primary{font-family:'Funnel Display',system-ui,-apple-system,sans-serif;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 24px;border:0;border-radius:9999px;background:#2b4ed8;color:#fff;font-size:15.5px;font-weight:600;box-shadow:0 2px 6px rgba(28,57,168,.25);cursor:pointer;transition:transform 100ms cubic-bezier(0.2,0,0.2,1),background-color 100ms cubic-bezier(0.2,0,0.2,1),border-color 100ms cubic-bezier(0.2,0,0.2,1);}.ds-btn-primary:hover{background:#1c39a8}.ds-btn-primary:active{transform:scale(.97)}.ds-btn-primary:focus-visible{outline:2px solid #2b4ed8;outline-offset:2px;}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Secondary action beside or below a primary.",
+      "html": "<button class=\"ds-btn-quiet\">Open the rankings <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3\"/></svg></button>",
+      "css": ".ds-btn-quiet{font-family:'Funnel Display',system-ui,-apple-system,sans-serif;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 24px;border:1px solid #cbd5e1;border-radius:9999px;background:#fff;color:#1e293b;font-size:15.5px;font-weight:600;cursor:pointer;transition:transform 100ms cubic-bezier(0.2,0,0.2,1),background-color 100ms cubic-bezier(0.2,0,0.2,1),border-color 100ms cubic-bezier(0.2,0,0.2,1);}.ds-btn-quiet:hover{border-color:#94a3b8;background:#f8fafc}.ds-btn-quiet:active{transform:scale(.97)}.ds-btn-quiet:focus-visible{outline:2px solid #2b4ed8;outline-offset:2px;}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link-active",
+      "description": "Desktop pill links; the active page is a solid ink pill.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link ds-nav-link--active\" href=\"#\" aria-current=\"page\">Today</a><a class=\"ds-nav-link\" href=\"#\">Rankings</a><a class=\"ds-nav-link\" href=\"#\">Alerts</a></nav>",
+      "css": ".ds-nav{font-family:'Funnel Display',system-ui,-apple-system,sans-serif;display:flex;gap:4px}.ds-nav-link{padding:8px 16px;border-radius:9999px;font-size:14.5px;font-weight:500;color:#475569;text-decoration:none;transition:transform 100ms cubic-bezier(0.2,0,0.2,1),background-color 100ms cubic-bezier(0.2,0,0.2,1),border-color 100ms cubic-bezier(0.2,0,0.2,1);}.ds-nav-link:hover{background:rgba(226,232,240,.6);color:#0f172a}.ds-nav-link--active,.ds-nav-link--active:hover{background:#0f172a;color:#fff}.ds-nav-link:active{transform:scale(.97)}.ds-nav-link:focus-visible{outline:2px solid #2b4ed8;outline-offset:2px;}"
+    },
+    {
+      "name": "Currency Select",
+      "kind": "input",
+      "refersTo": "select",
+      "description": "Currency picker field with inset flag and chevron.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">From</span><span class=\"ds-select-wrap\"><span class=\"ds-flag\"></span><select class=\"ds-select\"><option>USD · US dollar</option><option>NGN · Nigerian naira</option></select><span class=\"ds-chev\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m19.5 8.25-7.5 7.5-7.5-7.5\"/></svg></span></span></label>",
+      "css": ".ds-field{font-family:'Funnel Display',system-ui,-apple-system,sans-serif;display:block;max-width:260px}.ds-field-label{display:block;margin-bottom:6px;font-size:13px;font-weight:600;color:#334155}.ds-select-wrap{position:relative;display:block}.ds-flag{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:15px;border-radius:2px;background:linear-gradient(#b22234 0 50%,#fff 50%);box-shadow:inset 0 0 0 1px #e2e8f0;pointer-events:none}.ds-select{appearance:none;width:100%;padding:12px 36px 12px 44px;border:1px solid #cbd5e1;border-radius:14px;background:#fff;color:#0f172a;font:inherit;font-size:16px;font-weight:600}.ds-select:hover{border-color:#94a3b8}.ds-select:focus-visible{outline:2px solid #2b4ed8;outline-offset:2px;}.ds-chev{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#64748b;pointer-events:none;display:flex}"
+    },
+    {
+      "name": "Example Tag",
+      "kind": "chip",
+      "refersTo": "example-tag",
+      "description": "Amber possible-register tag on every sample figure and planned feature.",
+      "html": "<span class=\"ds-tag\"><span class=\"ds-tag-dot\"></span>Example</span>",
+      "css": ".ds-tag{font-family:'Funnel Display',system-ui,-apple-system,sans-serif;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid #f2ddb4;border-radius:9999px;background:#fdf1dd;color:#8f5605;font-size:12px;font-weight:600}.ds-tag-dot{width:6px;height:6px;border-radius:9999px;background:#8f5605}"
+    },
+    {
+      "name": "Score Chip",
+      "kind": "chip",
+      "refersTo": "score-chip",
+      "description": "The Ratevo score at a glance, linking to the full picture.",
+      "html": "<a class=\"ds-score\" href=\"#\"><span class=\"ds-score-dot\"></span>Ratevo score <b>62</b>/100 · Balanced</a>",
+      "css": ".ds-score{font-family:'Funnel Display',system-ui,-apple-system,sans-serif;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid #c8d5f8;border-radius:9999px;background:#e9eefc;color:#1c39a8;font-size:13px;text-decoration:none;font-variant-numeric:tabular-nums;transition:transform 100ms cubic-bezier(0.2,0,0.2,1),background-color 100ms cubic-bezier(0.2,0,0.2,1),border-color 100ms cubic-bezier(0.2,0,0.2,1);}.ds-score b{font-size:14px}.ds-score:hover{background:#e1e8fb}.ds-score:active{transform:scale(.97)}.ds-score:focus-visible{outline:2px solid #2b4ed8;outline-offset:2px;}.ds-score-dot{width:10px;height:10px;border-radius:9999px;background:#2b4ed8}"
+    },
+    {
+      "name": "Measured Tile",
+      "kind": "card",
+      "refersTo": "tile",
+      "description": "One measured fact: field label, plain-words value, detail.",
+      "html": "<div class=\"ds-tile\"><span class=\"ds-label\">Direction</span><p class=\"ds-tile-value\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18\"/></svg> USD rising against NGN</p><p class=\"ds-tile-detail\">It rose on 17 of 26 days.</p></div>",
+      "css": ".ds-tile{font-family:'Funnel Display',system-ui,-apple-system,sans-serif;max-width:280px;padding:16px;border:1px solid #e2e8f0;border-radius:16px;background:rgba(248,250,252,.5)}.ds-label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#64748b}.ds-tile-value{margin:6px 0 0;font-size:15px;font-weight:600;line-height:1.35;color:#0f7a53;display:flex;align-items:center;gap:4px}.ds-tile-detail{margin:6px 0 0;font-size:13.5px;line-height:1.6;color:#475569}"
+    },
+    {
+      "name": "Range Track",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Today's rate placed between the period's low and high, inside a card.",
+      "html": "<div class=\"ds-card\"><p class=\"ds-card-title\">Higher than most of the last 30 days</p><div class=\"ds-track\"><span class=\"ds-track-today\">Today 1,520.40</span><span class=\"ds-track-dot\"></span></div><div class=\"ds-track-ends\"><span>Low <b>1,478.10</b></span><span>High <b>1,541.90</b></span></div></div>",
+      "css": ".ds-card{font-family:'Funnel Display',system-ui,-apple-system,sans-serif;max-width:420px;padding:20px;border:1px solid #e2e8f0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(18,24,40,.05),0 1px 1px rgba(18,24,40,.03)}.ds-card-title{margin:0;font-size:15px;font-weight:600;color:#0f172a}.ds-track{position:relative;margin-top:36px;height:8px;border-radius:9999px;background:linear-gradient(90deg,#f1f5f9,#c8d5f8)}.ds-track-today{position:absolute;left:72%;bottom:100%;margin-bottom:8px;transform:translateX(-50%);white-space:nowrap;font-size:14px;font-weight:600;color:#2b4ed8;font-variant-numeric:tabular-nums}.ds-track-dot{position:absolute;left:72%;top:50%;width:20px;height:20px;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:9999px;background:#2b4ed8;box-shadow:0 1px 3px rgba(18,24,40,.3)}.ds-track-ends{display:flex;justify-content:space-between;margin-top:8px;font-size:14px;color:#475569;font-variant-numeric:tabular-nums}.ds-track-ends b{font-weight:600;color:#1e293b}"
+    },
+    {
+      "name": "AI Summary",
+      "kind": "custom",
+      "refersTo": "ai-soft",
+      "description": "Plain-words explanation in the AI register, phrases underlined to their source figures.",
+      "html": "<div class=\"ds-ai\"><p class=\"ds-ai-head\"><span class=\"ds-ai-dot\"></span>In plain words, written from those figures</p><blockquote class=\"ds-ai-quote\">Today's rate is <span class=\"ds-trace\" tabindex=\"0\">higher than most of the last 30 days</span>, and the dollar has <span class=\"ds-trace ds-trace--up\" tabindex=\"0\">mostly been rising</span>.</blockquote></div>",
+      "css": ".ds-ai{font-family:'Funnel Display',system-ui,-apple-system,sans-serif;max-width:440px}.ds-ai-head{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:600;color:#334155}.ds-ai-dot{width:8px;height:8px;border-radius:9999px;background:#4a9eff}.ds-ai-quote{margin:8px 0 0;padding:16px;border:1px solid #b3d7fb;border-radius:16px;background:rgba(228,241,255,.7);font-size:15.5px;line-height:1.625;color:#1e293b}.ds-trace{cursor:help;border-radius:4px;text-decoration:underline 2px #2b4ed8;text-underline-offset:5px;transition:background-color 150ms,color 150ms}.ds-trace--up{text-decoration-color:#0f7a53}.ds-trace:hover{background:rgba(255,255,255,.7)}.ds-trace:focus-visible{outline:2px solid #2b4ed8;outline-offset:2px;background:#fff;color:#1c39a8}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Measured Ledger",
+    "overview": "**Creative North Star: \"The Measured Ledger\"**\n\nRatevo is a calm, light ledger of figures that the product worked out itself, with explanation laid over them in a lighter hand. The whole system turns on one idea, enforced in colour: every statement belongs to a register, and a reader can always tell a figure Ratevo measured from a sentence an AI wrote, from a source it cites, from something that is only possible. Measured blue carries authority; the airy AI blue carries interpretation; amber marks what is unconfirmed or illustrative; green and red only ever mean a currency rose or fell.\n\nThe world is a cool slate ground with white cards resting on it under soft, diffuse shadows. One typeface, Funnel Display, does everything; hierarchy comes from scale, weight and tight tracking at the top of the ramp, and from tabular figures everywhere a number appears. Density is moderate: generous in the marketing sections (80 to 112px between sections), compact and data-dense inside product cards (13px detail text, 16px tiles). Gaps in the data are drawn, never hidden: a missing day is a dashed outline, a missing figure is an em dash with its reason attached.\n\nMotion is short and physical. Every control answers the touch-down with a small scale, figures settle into place with a brief rise out of blur, and every animation has a reduced-motion path that keeps the state change and drops the travel.",
+    "keyCharacteristics": [
+      "Four colour registers (measured, AI, evidence, possible) plus a direction pair, never mixed in meaning.",
+      "Slate-50 ground, white cards, two soft shadows, translucency only for floating sheets.",
+      "One face (Funnel Display) from 11px labels to an 86px display line.",
+      "Tabular figures for every number; currency codes never wrap away from their figure.",
+      "Pill-shaped controls, 14 to 20px rounded containers.",
+      "Press feedback on every control; reduced motion honoured everywhere."
+    ],
+    "rules": [
+      {
+        "name": "The Four Registers Rule",
+        "body": "Measured, AI, evidence and possible must never be mistakable for one another. Measured and AI are both blue on purpose and are told apart by value (dark versus light), weight and fill, never by adding a second hue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Arrow-and-Words Rule",
+        "body": "Direction green and red never carry meaning alone: every rise or fall also has an arrow, a sign, or a sentence saying which currency gained.",
+        "section": "colors"
+      },
+      {
+        "name": "The Meaning-Only Colour Rule",
+        "body": "Colour outside the neutrals always means a register or a direction. Decorative colour has no place in the system.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figure Rule",
+        "body": "Every number is set in tabular figures, so a changing amount never shifts sideways. A currency code is a unit and never wraps away from its figure.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Face Rule",
+        "body": "Funnel Display carries every role. Hierarchy comes from size, weight (400, 500, 600, 700) and tracking, not from a second family.",
+        "section": "typography"
+      },
+      {
+        "name": "The Field Label Rule",
+        "body": "The uppercase label names a data field next to its value. It never sits above a section headline as a decorative kicker.",
+        "section": "typography"
+      },
+      {
+        "name": "The Soft Lift Rule",
+        "body": "Only two resting shadows exist, card and raised. Depth beyond that comes from translucency for floating layers, never from heavier or offset shadows.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Honest Gap Rule",
+        "body": "Missing data is drawn, not filled: a dashed outline where a day has no rate, an em dash with its reason where a figure cannot be measured. Never a zero, never a blank.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do put every calculated number in the measured family and every AI-written sentence in the AI family, each introduced by its register dot.",
+      "Do pair every green or red with an arrow, a sign, or words.",
+      "Do set every figure in tabular figures and keep currency codes on the same line as their number.",
+      "Do mark any sample or illustrative figure with the amber Example tag.",
+      "Do draw missing days as dashed outlines and missing figures as an em dash with the reason.",
+      "Do give every pressable control the 0.97 press and a visible focus outline, and keep the state change (colour, opacity) when reduced motion removes the travel.",
+      "Do keep text at text-muted or darker on white, and at 11px or larger."
+    ],
+    "donts": [
+      "Don't introduce a second hue to separate measured from AI; separate them by value, weight and fill.",
+      "Don't use green or red for anything except a rise or a fall.",
+      "Don't add a second typeface.",
+      "Don't use shadows heavier than raised, or hard offset shadows.",
+      "Don't place a small uppercase label above a headline as a kicker; the uppercase label only names a data field.",
+      "Don't use text glyphs as icons (arrow characters beside a change, a letter \"i\" for info); use the outline SVG icon set. The arrow between two currency codes in a pair name is typography and stays.",
+      "Don't render a missing value as 0 or leave it blank."
+    ]
+  }
+}
