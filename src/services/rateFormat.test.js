@@ -24,6 +24,8 @@ describe("fmtRate", () => {
 		expect(fmtRate(0.0084)).toBe("0.0084");
 		expect(fmtRate(0.0000084)).toBe("0.0000084");
 		expect(fmtRate(0.000001)).toBe("0.000001");
+		// Four significant figures, not every digit the float carries.
+		expect(fmtRate(0.0007333302549107)).toBe("0.0007333");
 
 		// And the fixed-precision version that must not be used here.
 		expect((0.0084).toFixed(2)).toBe("0.01");

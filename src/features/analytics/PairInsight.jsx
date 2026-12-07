@@ -263,7 +263,7 @@ export default function PairInsight({ response, isLoading, error, className = ""
 			aria-label="AI summary of this currency pair"
 			aria-busy={state === "loading"}
 			data-insight={state}
-			className={`insight-card relative overflow-hidden rounded-2xl border border-ai-line bg-white shadow-raised ${
+			className={`insight-card insight-glow relative overflow-hidden rounded-2xl ${
 				inView && animate ? "insight-arrive" : ""
 			} ${settled ? "insight-settled" : ""} ${phase} ${className}`}
 		>

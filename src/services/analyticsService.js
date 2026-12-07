@@ -81,9 +81,11 @@ export async function fetchInsight(base, quote, period = 30) {
  * Every supported currency, ranked by how it moved against `base` over
  * `period` days. Served by /api/strength.
  */
-export async function fetchStrength(base = "USD", period = 30) {
+export async function fetchStrength(base = "USD", period = 30, { volatility = false } = {}) {
 	const response = await fetch(
-		`${API_BASE_URL}/api/strength?base=${encodeURIComponent(base)}&period=${encodeURIComponent(period)}`
+		`${API_BASE_URL}/api/strength?base=${encodeURIComponent(base)}&period=${encodeURIComponent(period)}${
+			volatility ? "&include=volatility" : ""
+		}`
 	);
 
 	if (!response.ok) {

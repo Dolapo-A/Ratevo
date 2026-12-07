@@ -9,38 +9,68 @@ import { useEffect, useState } from "react";
  *
  *   #/                  Today, on the visitor's default pair
  *   #/pair/USD-NGN      Today, on that pair (shareable)
+ *   #/pair/NGN-USD/90   ...over that period (one of config/periods.js)
+ *   #/compare           Pair comparison
  *   #/rankings          Currency rankings
  *   #/alerts            Alerts
  *
  * `#rankings` (no slash) still works, so links shared before this change keep
  * landing where they used to.
  */
-export const ROUTES = { home: "home", rankings: "rankings", alerts: "alerts" };
+export const ROUTES = { home: "home", rankings: "rankings", compare: "compare", alerts: "alerts" };
 
 const CODE = /^[A-Z]{3}$/;
+/** Periods a link may carry; the same list as config/periods.js. */
+const LINK_PERIODS = new Set([1, 7, 30, 90, 180, 365]);
 
-/** Parses a hash into `{ route, pair }`. `pair` is `{ base, quote }` or null. */
+/**
+ * Parses a hash into `{ route, pair, period }`. `pair` is `{ base, quote }` or
+ * null; `period` is a whole number of days from a pair link, or null.
+ */
 export function parseHash(hash) {
-	const path = String(hash || "").replace(/^#\/?/, "");
-	const [head, rest] = path.split("/");
+	const path = String(hash || "").replace(/^#\/?/, "").split("?")[0];
+	const [head, rest, days] = path.split("/");
 
-	if (head === ROUTES.rankings) return { route: ROUTES.rankings, pair: null };
-	if (head === ROUTES.alerts) return { route: ROUTES.alerts, pair: null };
+	if (head === ROUTES.rankings) return { route: ROUTES.rankings, pair: null, period: null };
+	if (head === ROUTES.compare) {
+		// #/compare/USD-NGN,EUR-NGN/90: the pairs and period are optional.
+		const pairs = String(rest || "")
+			.toUpperCase()
+			.split(",")
+			.map((k) => k.split("-"))
+			.filter(([b, q]) => CODE.test(b || "") && CODE.test(q || "") && b !== q)
+			.map(([b, q]) => ({ base: b, quote: q }));
+		const n = Number(days);
+		return {
+			route: ROUTES.compare,
+			pair: null,
+			period: LINK_PERIODS.has(n) ? n : null,
+			pairs: pairs.length ? pairs : undefined,
+		};
+	}
+	if (head === ROUTES.alerts) return { route: ROUTES.alerts, pair: null, period: null };
 
 	if (head === "pair" && rest) {
 		const [base, quote] = rest.toUpperCase().split("-");
 		if (CODE.test(base || "") && CODE.test(quote || "") && base !== quote) {
-			return { route: ROUTES.home, pair: { base, quote } };
+			const n = Number(days);
+			return {
+				route: ROUTES.home,
+				pair: { base, quote },
+				period: LINK_PERIODS.has(n) ? n : null,
+			};
 		}
 	}
 
-	return { route: ROUTES.home, pair: null };
+	return { route: ROUTES.home, pair: null, period: null };
 }
 
 function readLocation() {
-	if (typeof window === "undefined") return { route: ROUTES.home, pair: null };
+	if (typeof window === "undefined") return { route: ROUTES.home, pair: null, period: null };
 	return parseHash(window.location.hash);
 }
+
+let seq = 0;
 
 /** The route and, on Today, the pair named in the URL (if any). */
 export function useHashLocation() {
@@ -48,7 +78,9 @@ export function useHashLocation() {
 
 	useEffect(() => {
 		const onChange = () => {
-			const next = readLocation();
+			// `seq` changes on every navigation, so following the same pair link
+			// twice still re-applies it (after the visitor changed the period).
+			const next = { ...readLocation(), seq: (seq += 1) };
 			setLocation((prev) => {
 				// Switching pairs keeps the scroll position; changing page resets it.
 				if (prev.route !== next.route) window.scrollTo?.(0, 0);
@@ -69,12 +101,13 @@ export function useHashRoute() {
 
 export function hrefFor(route) {
 	if (route === ROUTES.rankings) return "#/rankings";
+	if (route === ROUTES.compare) return "#/compare";
 	if (route === ROUTES.alerts) return "#/alerts";
 	return "#/";
 }
 
-export function pairHref(base, quote) {
-	return `#/pair/${base}-${quote}`;
+export function pairHref(base, quote, period) {
+	return `#/pair/${base}-${quote}${LINK_PERIODS.has(period) ? `/${period}` : ""}`;
 }
 
 /**
@@ -82,10 +115,10 @@ export function pairHref(base, quote) {
  * so typing through the currency picker doesn't fill the back button with every
  * pair the visitor glanced at. Does nothing off the Today page.
  */
-export function replacePairInUrl(base, quote) {
+export function replacePairInUrl(base, quote, period) {
 	if (typeof window === "undefined" || !base || !quote || base === quote) return;
 	if (parseHash(window.location.hash).route !== ROUTES.home) return;
-	const next = pairHref(base, quote);
+	const next = pairHref(base, quote, period);
 	if (window.location.hash === next) return;
 	window.history?.replaceState?.(null, "", next);
 }

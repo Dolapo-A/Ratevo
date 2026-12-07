@@ -1,5 +1,6 @@
-import { ArrowsRightLeftIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
+import { ArrowsRightLeftIcon } from "@heroicons/react/24/outline";
 import CurrencyFlag from "../components/CurrencyFlag";
+import PickerControl from "../components/Picker";
 import { fmtChange } from "../features/rankings/rankingView";
 import { fmtRate } from "../services/rateFormat";
 import { AsOfTag } from "./fragments";
@@ -15,25 +16,26 @@ import Globe from "./globe/Globe";
 
 function Picker({ names, selection, dispatch }) {
 	const codes = Object.keys(names).sort();
-	const select =
-		"focus-ring w-full appearance-none rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-8 text-[15px] font-semibold text-slate-900 hover:border-slate-400";
+	const options = codes.map((c) => ({ value: c, label: c, sub: names[c], flag: c }));
 	const field = (label, value, type) => (
-		<label className="block min-w-0">
-			<span className="mb-1 block text-[13px] font-semibold text-slate-700">{label}</span>
-			<span className="relative block">
-				<span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2">
+		<PickerControl
+			label={label}
+			showLabel
+			labelClassName="mb-0.5 block text-[13px] font-semibold text-slate-700"
+			value={value}
+			onChange={(code) => dispatch({ type, code })}
+			options={options}
+			searchPlaceholder="Search currency…"
+			minWidth={300}
+			buttonClassName="pressable-soft focus-ring flex w-full items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-left text-[15px] font-semibold text-slate-900 transition-colors hover:border-slate-400"
+			renderValue={(o) => (
+				<>
 					<CurrencyFlag code={value} className="h-[14px] w-[19px] rounded-[2px]" />
-				</span>
-				<select className={select} value={value} onChange={(e) => dispatch({ type, code: e.target.value })}>
-					{codes.map((c) => (
-						<option key={c} value={c}>
-							{c} · {names[c]}
-						</option>
-					))}
-				</select>
-				<ChevronDownIcon aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-			</span>
-		</label>
+					<span>{value}</span>
+					<span className="truncate font-normal text-slate-500">{o?.sub}</span>
+				</>
+			)}
+		/>
 	);
 	return (
 		<div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2">

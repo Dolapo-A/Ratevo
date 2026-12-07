@@ -1,6 +1,7 @@
 import { useMemo, useReducer, useState } from "react";
 import { ArrowRightIcon, ArrowsRightLeftIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import CurrencyFlag from "../components/CurrencyFlag";
+import Picker from "../components/Picker";
 import { ScoreBreakdown } from "../features/today/PairView";
 import { RankingsTable } from "../features/rankings/CurrencyRankings";
 import { barScale, viewRows } from "../features/rankings/rankingView";
@@ -68,76 +69,6 @@ function Header() {
 	);
 }
 
-/**
- * The working action: pick two currencies and land on that pair in the app.
- * Picking also moves the dashboard and the globe to that pair. Without
- * JavaScript the form still submits to /app/.
- */
-function CheckPair({ selection, dispatch }) {
-	const { base: from, quote: to } = selection;
-	const codes = COMMON_CURRENCIES.map(([c]) => c);
-	const options = (current) =>
-		codes.includes(current) ? COMMON_CURRENCIES : [[current, current], ...COMMON_CURRENCIES];
-
-	function onSubmit(event) {
-		event.preventDefault();
-		window.location.assign(`${SITE.appPath}#/pair/${from}-${to}`);
-	}
-
-	const select =
-		"focus-ring w-full appearance-none rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-9 text-[16px] font-semibold text-slate-900 hover:border-slate-400";
-
-	const field = (label, value, type) => (
-		<label className="block min-w-0 text-left">
-			<span className="mb-1.5 block text-[13px] font-semibold text-slate-700">{label}</span>
-			<span className="relative block">
-				<span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">
-					<CurrencyFlag code={value} className="h-[15px] w-5 rounded-[2px]" />
-				</span>
-				<select className={select} value={value} onChange={(e) => dispatch({ type, code: e.target.value })} name={type === "setBase" ? "from" : "to"}>
-					{options(value).map(([code, name]) => (
-						<option key={code} value={code}>
-							{code} · {name}
-						</option>
-					))}
-				</select>
-				<ChevronDownIcon aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-			</span>
-		</label>
-	);
-
-	return (
-		<form
-			id="check"
-			action={SITE.appPath}
-			method="get"
-			onSubmit={onSubmit}
-			aria-labelledby="check-title"
-			className="mx-auto mt-8 w-full max-w-[880px] rounded-[24px] border border-slate-200 bg-white p-4 text-left shadow-card sm:p-5"
-		>
-			<h2 id="check-title" className="text-[15px] font-semibold tracking-tight text-slate-900">
-				Check a pair
-			</h2>
-			<div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] sm:items-end">
-				{field("From", from, "setBase")}
-				<button
-					type="button"
-					onClick={() => dispatch({ type: "swap" })}
-					aria-label={`Swap ${from} and ${to}`}
-					className="pressable focus-ring mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-				>
-					<ArrowsRightLeftIcon aria-hidden="true" className="h-5 w-5" />
-				</button>
-				{field("To", to, "setQuote")}
-				<button type="submit" className={`${btnPrimary} w-full sm:w-auto`}>
-					See where it stands
-					<ArrowRightIcon aria-hidden="true" className="h-4 w-4" />
-				</button>
-			</div>
-		</form>
-	);
-}
-
 function Hero({ snapshot, selection, dispatch }) {
 	return (
 		<section id="hero" aria-labelledby="hero-title" className="relative">
@@ -160,7 +91,7 @@ function Hero({ snapshot, selection, dispatch }) {
 						See how it works
 					</a>
 				</p>
-				<CheckPair selection={selection} dispatch={dispatch} />
+				{/* <CheckPair selection={selection} dispatch={dispatch} /> */}
 			</div>
 			<div className="mx-auto w-full max-w-[1360px] px-3 pb-20 sm:px-6 lg:px-8 lg:pb-28">
 				<Dashboard snapshot={snapshot} selection={selection} dispatch={dispatch} />
@@ -332,20 +263,16 @@ function Rankings({ snapshot }) {
 								Losers first
 							</button>
 						</div>
-						<label className="flex flex-col gap-1 text-[12px] font-semibold text-slate-600">
-							Region
-							<select
-								value={region}
-								onChange={(e) => setRegion(e.target.value)}
-								className="focus-ring rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[14px] font-semibold text-slate-800"
-							>
-								{REGIONS.map((r) => (
-									<option key={r.id} value={r.id}>
-										{r.label}
-									</option>
-								))}
-							</select>
-						</label>
+						<Picker
+							label="Region"
+							showLabel
+							labelClassName="text-[12px] font-semibold text-slate-600"
+							value={region}
+							onChange={setRegion}
+							options={REGIONS.map((r) => ({ value: r.id, label: r.label }))}
+							minWidth={200}
+							className="min-w-[10rem]"
+						/>
 						<p className="ml-auto text-[13px] text-slate-600" aria-live="polite">
 							Top {Math.min(10, rows.length)} of {rows.length}
 						</p>

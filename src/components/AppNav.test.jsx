@@ -42,11 +42,30 @@ describe("the app navigation", () => {
 
 describe("reading the address", () => {
 	test("understands pages, old links and pair links", () => {
-		expect(parseHash("")).toEqual({ route: "home", pair: null });
-		expect(parseHash("#rankings")).toEqual({ route: "rankings", pair: null });
-		expect(parseHash("#/rankings")).toEqual({ route: "rankings", pair: null });
-		expect(parseHash("#/alerts")).toEqual({ route: "alerts", pair: null });
-		expect(parseHash("#/pair/usd-ngn")).toEqual({ route: "home", pair: { base: "USD", quote: "NGN" } });
+		expect(parseHash("")).toEqual({ route: "home", pair: null, period: null });
+		expect(parseHash("#rankings")).toEqual({ route: "rankings", pair: null, period: null });
+		expect(parseHash("#/rankings")).toEqual({ route: "rankings", pair: null, period: null });
+		expect(parseHash("#/alerts")).toEqual({ route: "alerts", pair: null, period: null });
+		expect(parseHash("#/compare")).toEqual({ route: "compare", pair: null, period: null });
+		expect(parseHash("#/pair/usd-ngn")).toEqual({ route: "home", pair: { base: "USD", quote: "NGN" }, period: null });
+	});
+
+	test("a pair link can carry a period, but only one the pair page offers", () => {
+		expect(parseHash("#/pair/NGN-USD/90")).toEqual({ route: "home", pair: { base: "NGN", quote: "USD" }, period: 90 });
+		expect(parseHash("#/pair/NGN-USD/45").period).toBeNull();
+		expect(parseHash("#/pair/NGN-USD/abc").period).toBeNull();
+	});
+
+	test("a compare link can carry its pairs and period", () => {
+		expect(parseHash("#/compare/usd-ngn,EUR-NGN,bad/90")).toEqual({
+			route: "compare",
+			pair: null,
+			period: 90,
+			pairs: [
+				{ base: "USD", quote: "NGN" },
+				{ base: "EUR", quote: "NGN" },
+			],
+		});
 	});
 
 	test("ignores broken pair links", () => {
