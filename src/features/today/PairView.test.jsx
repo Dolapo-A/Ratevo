@@ -31,6 +31,17 @@ const analytics = {
 };
 
 describe("the pair hero", () => {
+	test("labels the date the rate belongs to, and flags it when it is old", () => {
+		const stale = { ...analytics, provenance: { freshness: { latestObservation: "2026-12-04", ageDays: 3, stale: true } } };
+		const { rerender } = render(<PairHero analytics={analytics} base="USD" quote="NGN" />);
+		expect(document.querySelector("[data-rate-date]")).toHaveTextContent(/^rate for 6 Dec/);
+		expect(document.querySelector("[data-stale]")).toBeNull();
+
+		rerender(<PairHero analytics={stale} base="USD" quote="NGN" />);
+		expect(document.querySelector("[data-stale]")).toHaveTextContent("No newer rate yet");
+	});
+
+
 	test("leads with the rate, says what it means, and links the score to the full picture", () => {
 		render(
 			<PairHero analytics={analytics} base="USD" quote="NGN">
@@ -38,7 +49,7 @@ describe("the pair hero", () => {
 			</PairHero>
 		);
 		expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("1 USD = 1,365.57 NGN");
-		expect(screen.getByRole("link", { name: /Ratevo score\s*64\s*\/100/ })).toHaveAttribute("href", "#full-picture");
+		expect(screen.getByRole("link", { name: /Ratevo Trend Score\s*64\s*\/100/ })).toHaveAttribute("href", "#full-picture");
 		expect(screen.getByText(/Where today sits/)).toBeInTheDocument();
 		expect(screen.getByText("converter here")).toBeInTheDocument();
 	});
@@ -56,7 +67,7 @@ describe("the full picture", () => {
 
 	test("shows the score with its four weighted parts, and the method on request", () => {
 		render(<FullPicture analytics={analytics} base="USD" quote="NGN" />);
-		expect(screen.getByRole("img", { name: /Ratevo score 64 out of 100/ })).toBeInTheDocument();
+		expect(screen.getByRole("img", { name: /Ratevo Trend Score 64 out of 100/ })).toBeInTheDocument();
 		const parts = document.querySelectorAll("[data-factor]");
 		expect(parts).toHaveLength(4);
 		expect(screen.getByText("30%")).toBeInTheDocument();

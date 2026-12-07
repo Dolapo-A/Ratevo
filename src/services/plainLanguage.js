@@ -110,15 +110,18 @@ export function volatilityName(volatility) {
 /**
  * "On a typical day the rate moves about 0.6%, roughly 8 NGN per USD."
  *
- * `dailyVolPct` is the engine's own day-to-day spread; multiplying it by today's
- * rate only changes the unit from percent to the quote currency.
+ * Takes the engine's `typicalDailyMovePct`, the median size of a day's move.
+ * Not `dailyVolPct`: that is a standard deviation, which a few large days pull
+ * well above what an ordinary day looks like. Multiplying by today's rate only
+ * changes the unit from percent to the quote currency.
  */
-export function typicalDayMove(dailyVolPct, rate, base, quote) {
-	if (!isNum(dailyVolPct)) return null;
-	const pct = dailyVolPct < 0.1 ? dailyVolPct.toFixed(2) : dailyVolPct.toFixed(1);
+export function typicalDayMove(typicalDailyMovePct, rate, base, quote) {
+	if (!isNum(typicalDailyMovePct)) return null;
+	const pct =
+		typicalDailyMovePct < 0.1 ? typicalDailyMovePct.toFixed(2) : typicalDailyMovePct.toFixed(1);
 	const lead = `On a typical day the rate moves about ${pct}%`;
 	if (!isNum(rate) || !base || !quote) return `${lead}.`;
-	const abs = (dailyVolPct / 100) * rate;
+	const abs = (typicalDailyMovePct / 100) * rate;
 	// Rounded to what a person would say out loud: whole units, or two
 	// significant figures below one.
 	const amount = abs >= 1 ? Math.round(abs).toLocaleString("en-US") : String(Number(abs.toPrecision(2)));
@@ -133,7 +136,10 @@ export function moveSentence(move, pct, base, quote, days) {
 	const changePct = isNum(pct) ? pct : move?.pct;
 	if (!isNum(changePct)) return null;
 	const sign = changePct > 0 ? "+" : changePct < 0 ? "−" : "";
-	const pctText = `${sign}${Math.abs(changePct).toFixed(1)}%`;
+	const magnitude = pctMagnitude(changePct);
+	const pctText = magnitude.startsWith("less")
+		? `${changePct > 0 ? "up" : "down"} ${magnitude}`
+		: `${sign}${magnitude}`;
 	const ago = days <= 1 ? "yesterday" : `${spanPhrase(days)} ago`;
 
 	if (move && isNum(move.abs) && move.abs !== 0) {
@@ -144,11 +150,29 @@ export function moveSentence(move, pct, base, quote, days) {
 	return `1 ${base} buys ${changePct > 0 ? "more" : "less"} ${quote} than ${ago} (${pctText}).`;
 }
 
-/** "It rose on 16 of 30 days." from the engine's share of rising days. */
-export function risingDaysSentence(persistence, days) {
-	if (!isNum(persistence) || !isNum(days) || days < 2) return null;
-	const rose = Math.round(persistence * days);
-	return `It rose on ${rose} of ${days} days.`;
+/**
+ * "It rose on 14 of 25 recorded days." from the engine's own counts.
+ *
+ * It used to multiply the share of rising days by the window length, which
+ * counted days with no recorded rate as if they had been observed.
+ */
+export function risingDaysSentence(dayCounts) {
+	const recorded = dayCounts?.recorded;
+	const up = dayCounts?.up;
+	if (!isNum(recorded) || !isNum(up) || recorded < 1) return null;
+	return `It rose on ${up} of ${recorded} recorded ${recorded === 1 ? "day" : "days"}.`;
+}
+
+/**
+ * A percentage magnitude at `digits` places. A move that is not zero but would
+ * print as zero reads "less than 0.1%" instead, matching the engine's rule
+ * (docs/methodology.md, "Rounding"), so no sentence says "rose 0.0%".
+ */
+export function pctMagnitude(value, digits = 1) {
+	const abs = Math.abs(value);
+	const floor = 10 ** -digits;
+	if (abs > 0 && abs < floor / 2) return `less than ${floor.toFixed(digits)}%`;
+	return `${abs.toFixed(digits)}%`;
 }
 
 /**
@@ -193,13 +217,12 @@ export function scoreBandName(band) {
 }
 
 export function scoreDefinition(base, quote, days) {
-	return `How ${base} has done against ${quote} over the ${windowPhrase(days)}. 0 means falling fast and erratically, 100 means rising strongly and smoothly. It describes the past and doesn't predict the future.`;
+	return `How ${base} has done against ${quote} over the ${windowPhrase(days)}. 50 means no clear direction, 100 means rising strongly and steadily, and 0 means falling strongly and steadily. It describes the past and doesn't predict the future.`;
 }
 
 /** Plain names for the score's four parts, and a one-line status for each. */
 export function scoreFactor(component, analytics, base, quote) {
 	const key = component?.key;
-	const days = analytics?.range?.days ?? analytics?.period;
 	const big = isNum(component?.weight) && component.weight >= 0.3;
 
 	if (key === "performance") {
@@ -222,7 +245,7 @@ export function scoreFactor(component, analytics, base, quote) {
 		return { name: "Speeding up or slowing down", big, status, help: "Whether recent moves are getting bigger or smaller." };
 	}
 	if (key === "trend") {
-		const rising = risingDaysSentence(analytics?.persistence, days);
+		const rising = risingDaysSentence(analytics?.dayCounts);
 		const dir = {
 			strong_upward: "Rising steadily.",
 			upward: "Mostly rising.",
@@ -234,7 +257,9 @@ export function scoreFactor(component, analytics, base, quote) {
 		return { name: "Direction", big, status, help: "How consistently the rate moved one way." };
 	}
 	if (key === "stability") {
-		const v = component?.value;
+		// `steadiness` is how small the day-to-day moves were (score 1.1.0). The
+		// component's `value` is now directional, so it is only a fallback.
+		const v = isNum(component?.steadiness) ? component.steadiness : component?.value;
 		const status = !isNum(v)
 			? null
 			: v >= 67

@@ -148,7 +148,13 @@ export function PairHero({ analytics, base, quote, isLoading, children, rateHead
 	const { range, position, days } = rangeOf(analytics);
 	const rate = analytics?.currentRate;
 	const hasRate = Number.isFinite(rate);
+	// The date the rate belongs to, which is not the same as when we last
+	// checked for new rates. Labelled "rate for", and flagged when it is older
+	// than yesterday (provenance.freshness, docs/methodology.md).
 	const asOf = analytics?.coverage?.last ? formatDate(analytics.coverage.last) : null;
+	const stale = analytics?.provenance?.freshness?.stale === true;
+	const rateNote = analytics?.provenance?.rateType?.note;
+	const feed = analytics?.provenance?.feed;
 	const summary = analytics && base && quote ? summarySentence(analytics, base, quote) : null;
 	const score = analytics?.score;
 	const hasScore = Number.isFinite(score);
@@ -178,12 +184,22 @@ export function PairHero({ analytics, base, quote, isLoading, children, rateHead
 							<InfoTip label="the mid-market rate">
 								The midpoint between what banks pay for a currency and what they sell it for.
 								Banks and money transfer services usually give you less than this.
+								{rateNote ? ` ${rateNote}` : ""}
+								{feed ? ` Source: ${feed}.` : ""}
 							</InfoTip>
 						</span>
 						{asOf && (
 							<>
 								<span aria-hidden="true">·</span>
-								<span>updated {asOf}</span>
+								<span data-rate-date>rate for {asOf}</span>
+								{stale && (
+									<span
+										className="rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800"
+										data-stale
+									>
+										No newer rate yet
+									</span>
+								)}
 							</>
 						)}
 					</p>
@@ -213,7 +229,7 @@ export function PairHero({ analytics, base, quote, isLoading, children, rateHead
 							className="pressable focus-ring mt-4 inline-flex min-h-[36px] items-center gap-2 whitespace-nowrap rounded-full border border-measured-line bg-measured-soft px-3 text-[13px] text-measured-deep hover:bg-[#e1e8fb]"
 						>
 							<span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${BAND_DOT[bandKey(analytics)]}`} />
-							Ratevo score <b className="num text-[14px] tabular-nums">{score}</b>/100 · {band}
+							Ratevo Trend Score <b className="num text-[14px] tabular-nums">{score}</b>/100 · {band}
 							<span className="hidden text-slate-600 sm:inline">· see the full picture</span>
 						</a>
 					) : null}
@@ -237,7 +253,7 @@ export function PairHero({ analytics, base, quote, isLoading, children, rateHead
 									revealed={revealed}
 									reducedMotion={reducedMotion}
 								/>
-								<RangeExtremes range={range} />
+								<RangeExtremes range={range} coverageWindow={analytics?.coverage?.window} />
 							</>
 						) : (
 							<p className="mt-1.5 text-[13.5px] text-slate-600">
@@ -301,7 +317,7 @@ export function FullPicture({ analytics, base, quote }) {
 	const trendHead = trendHeadline(analytics.trend, base, quote);
 	const trendDetail = [
 		moveSentence(analytics.move, analytics.changePct, base, quote, days),
-		risingDaysSentence(analytics.persistence, analytics.coverage?.measurableDays ?? days),
+		risingDaysSentence(analytics.dayCounts),
 	]
 		.filter(Boolean)
 		.join(" ");
@@ -313,7 +329,7 @@ export function FullPicture({ analytics, base, quote }) {
 	const yearly = Number.isFinite(analytics.annualisedVolPct)
 		? ` Over a year that adds up to about ${analytics.annualisedVolPct.toFixed(0)}%.`
 		: "";
-	const swingDetail = `${typicalDayMove(analytics.dailyVolPct, rate, base, quote) || ""}${yearly}`.trim();
+	const swingDetail = `${typicalDayMove(analytics.typicalDailyMovePct, rate, base, quote) || ""}${yearly}`.trim();
 
 	const fromHigh = range?.fromHighPct;
 	const fromLow = range?.fromLowPct;
@@ -389,7 +405,7 @@ export function FullPicture({ analytics, base, quote }) {
 }
 
 /**
- * The Ratevo score, its four parts and how it is calculated. Part of the full
+ * The Ratevo Trend Score, its four parts and how it is calculated. Part of the full
  * picture in the app; the landing page shows it on its own.
  */
 export function ScoreBreakdown({ analytics, base, quote }) {
@@ -404,7 +420,7 @@ export function ScoreBreakdown({ analytics, base, quote }) {
 
 	return (
 		<div className="min-w-0 rounded-2xl border border-slate-200 p-5 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-8">
-			<FieldLabel className="lg:col-start-1">Ratevo score</FieldLabel>
+			<FieldLabel className="lg:col-start-1">Ratevo Trend Score</FieldLabel>
 			{scoreMissing ? (
 				<div className="mt-2">
 					<RegisterPill kind="possible">Not ready yet</RegisterPill>
@@ -442,7 +458,7 @@ export function ScoreBreakdown({ analytics, base, quote }) {
 												<span className="block h-2 overflow-hidden rounded-full bg-slate-100">
 													<span
 														className={`block h-full rounded-full transition-[width] duration-700 ease-out ${
-															c.key === "stability" && c.value < 50 ? "bg-possible" : "bg-measured"
+															c.key === "stability" && (c.steadiness ?? c.value) < 50 ? "bg-possible" : "bg-measured"
 														}`}
 														style={{ width: `${c.value}%` }}
 													/>
@@ -473,7 +489,7 @@ export function ScoreBreakdown({ analytics, base, quote }) {
 									<p className="mt-2">
 										Each part is scored from 0 to 100 using the figures on this page for the{" "}
 										{windowPhrase(days)}, then combined with these fixed weights. The method is version{" "}
-										{detail?.version || "1.0.0"}, so the same rates always give the same score.
+										{detail?.version || "1.0.0"}, so the same rates always give the same score. Every part reads 50 when the rate has no clear direction, and leans up or down with the way it moved.
 									</p>
 								</div>
 							)}

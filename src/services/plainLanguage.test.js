@@ -3,6 +3,8 @@ import {
 	anomaliesInView,
 	chipLabel,
 	moveSentence,
+	pctMagnitude,
+	risingDaysSentence,
 	paceVerdict,
 	rangePositionPhrase,
 	scoreBandName,
@@ -95,5 +97,23 @@ describe("plain-language wording", () => {
 		expect(chipLabel("30D")).toBe("30D");
 		expect(scoreBandName("balanced")).toBe("Steady");
 		expect(scoreBandName("weak")).toBe("Falling");
+	});
+});
+
+describe("derived figures read off the engine (backlog item 2)", () => {
+	test("rising days are counted, not estimated from a share", () => {
+		expect(risingDaysSentence({ recorded: 25, up: 14, down: 11, flat: 0 })).toBe(
+			"It rose on 14 of 25 recorded days."
+		);
+		expect(risingDaysSentence(null)).toBeNull();
+	});
+
+	test("a non-zero move never prints as 0.0%", () => {
+		expect(pctMagnitude(0.04)).toBe("less than 0.1%");
+		expect(pctMagnitude(0)).toBe("0.0%");
+		expect(pctMagnitude(-1.26)).toBe("1.3%");
+		expect(moveSentence(null, 0.03, "USD", "EUR", 7)).toBe(
+			"1 USD buys more EUR than 7 days ago (up less than 0.1%)."
+		);
 	});
 });

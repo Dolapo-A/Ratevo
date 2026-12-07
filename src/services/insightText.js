@@ -88,9 +88,13 @@ export const FIGURE_SOURCE = {
  * @param {number} [missing] days in the period with no rate. Undefined when the
  *   API predates the count, and then the reason makes no claim about gaps.
  */
-export function confidenceLabel(level, days, missing) {
+export function confidenceLabel(level, days, missing, expected = null) {
 	const known = Number.isFinite(days) && Number.isFinite(missing);
-	const recorded = known ? `${Math.max(0, days - missing)} of ${days} days recorded` : null;
+	// Counted over the window's calendar dates (N + 1, both ends included), the
+	// same "26 of 31" the range card prints. Older responses without the
+	// expected count fall back to N.
+	const total = Number.isFinite(expected) ? expected : days;
+	const recorded = known ? `${Math.max(0, total - missing)} of ${total} days recorded` : null;
 	const span = Number.isFinite(days) ? `the last ${days} days` : "this period";
 
 	switch (level) {
@@ -98,7 +102,7 @@ export function confidenceLabel(level, days, missing) {
 			return {
 				level,
 				title: "High confidence",
-				reason: !known ? `covers ${span}` : missing === 0 ? `all ${days} days recorded` : recorded,
+				reason: !known ? `covers ${span}` : missing === 0 ? `all ${total} days recorded` : recorded,
 			};
 		case "medium":
 			return {

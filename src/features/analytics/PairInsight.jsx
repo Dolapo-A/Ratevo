@@ -248,7 +248,8 @@ export default function PairInsight({ response, isLoading, error, className = ""
 
 	const days = response?.period ?? response?.measured?.selectedPeriod?.days;
 	const missing = response?.measured?.coverage?.selectedPeriodMissingDays;
-	const confidence = insight ? confidenceLabel(insight.confidence, days, missing) : null;
+	const expected = response?.measured?.coverage?.selectedPeriodExpectedDays;
+	const confidence = insight ? confidenceLabel(insight.confidence, days, missing, expected) : null;
 	const asOf = response?.provenance?.dataAsOf ? formatDate(response.provenance.dataAsOf) : null;
 	const animate = !reducedMotion;
 	const fadeIn = `transition-opacity duration-700 ${settled ? "opacity-100" : "opacity-0"}`;

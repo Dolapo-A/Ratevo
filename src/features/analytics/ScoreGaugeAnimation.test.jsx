@@ -87,12 +87,12 @@ function stepUntilClock(target, step = 16) {
 }
 
 function scoreNow() {
-	const gauge = screen.getByLabelText(/Ratevo score/);
+	const gauge = screen.getByLabelText(/Ratevo Trend Score/);
 	return Number(gauge.querySelector("text").textContent);
 }
 
 function arcFill() {
-	const gauge = screen.getByLabelText(/Ratevo score/);
+	const gauge = screen.getByLabelText(/Ratevo Trend Score/);
 	return Number(gauge.querySelectorAll("path")[1].getAttribute("stroke-dashoffset"));
 }
 
@@ -179,7 +179,7 @@ describe("the score gauge and range bar animate in", () => {
 	test("both are transitions, so the browser interpolates rather than snapping", () => {
 		render(<IntelligenceCard analytics={analytics(63, 65)} {...props} />);
 
-		const gauge = screen.getByLabelText(/Ratevo score/);
+		const gauge = screen.getByLabelText(/Ratevo Trend Score/);
 		expect(gauge.querySelectorAll("path")[1].style.transition).toContain("stroke-dashoffset");
 		expect(document.querySelector("[data-today-marker]").style.transition).toContain("left");
 	});
@@ -231,7 +231,7 @@ describe("under reduced motion", () => {
 	test("nothing is left with a transition that would still play", () => {
 		render(<IntelligenceCard analytics={analytics(63, 65)} {...props} />);
 
-		const gauge = screen.getByLabelText(/Ratevo score/);
+		const gauge = screen.getByLabelText(/Ratevo Trend Score/);
 		expect(gauge.querySelectorAll("path")[1].style.transition).toBe("");
 		expect(document.querySelector("[data-today-marker]").style.transition).toBe("");
 	});

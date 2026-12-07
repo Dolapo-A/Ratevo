@@ -125,7 +125,7 @@ Ratevo is a free web app. It needs no account, and saved pairs are kept on the v
 - Which way the rate is heading, and on how many days it rose.
 - How much the rate usually moves in a day, in money terms.
 - Unusual days: single days that moved far more than the pair normally does.
-- The Ratevo score: 0 to 100, describing past movement only. It combines how far the rate moved (30%), whether it is speeding up or slowing down (25%), its direction (25%) and how steady it has been (20%).
+- The Ratevo Trend Score: 0 to 100, describing past movement only. It combines how far the rate moved (30%), whether it is speeding up or slowing down (25%), its direction (25%) and how steady it has been (20%).
 - A short plain-language summary written by AI from the figures Ratevo measured. The AI does not add numbers of its own.
 - Currency rankings: which currencies gained and lost against a chosen currency over a chosen period.
 

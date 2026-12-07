@@ -21,7 +21,7 @@ describe("Your currencies", () => {
 	test("lists each saved pair as a link with its rate, 30-day change and score", () => {
 		render(<YourCurrencies pairs={pairs} current={pairs[0]} isCurrentSaved onSave={() => {}} onRemove={() => {}} />);
 
-		const usd = screen.getByRole("link", { name: /USD to NGN, 1 USD = 1,369.03 NGN, \+1.7% in 30 days, Ratevo score 72/ });
+		const usd = screen.getByRole("link", { name: /USD to NGN, 1 USD = 1,369.03 NGN, \+1.7% in 30 days, Ratevo Trend Score 72/ });
 		expect(usd).toHaveAttribute("href", "#/pair/USD-NGN");
 		expect(usd).toHaveAttribute("aria-current", "true");
 		expect(screen.getByRole("link", { name: /GBP to NGN.*−2.1% in 30 days/ })).not.toHaveAttribute("aria-current");
