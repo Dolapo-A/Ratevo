@@ -1,5 +1,5 @@
 import { describe, test, expect } from "vitest";
-import { barScale, barWidth, fmtChange, isExtreme, medianChange, viewRows } from "./rankingView";
+import { paginate, pageList, barScale, barWidth, fmtChange, isExtreme, medianChange, viewRows, categoryRows, nextSort, rankingEnds, rowHref, fmtVol } from "./rankingView";
 import { regionOf } from "../../config/currencyRegions";
 
 // Strongest first, as the API sends them.
@@ -87,5 +87,66 @@ describe("medianChange", () => {
 		expect(medianChange(rows)).toBe(1.2);
 		expect(medianChange(ROWS)).toBeCloseTo((1.2 + -1.24) / 2);
 		expect(medianChange([])).toBe(null);
+	});
+});
+
+describe("categories, sorting and links (Phase 4)", () => {
+	const rows = [
+		{ rank: 1, code: "UGX", name: "Ugandan Shilling", changePct: 4.96, volatilityPct: 8.2 },
+		{ rank: 2, code: "USD", isBase: true, changePct: null, volatilityPct: null },
+		{ rank: 3, code: "AED", name: "UAE Dirham", changePct: 0, volatilityPct: 0 },
+		{ rank: 4, code: "NGN", name: "Nigerian Naira", changePct: -1.24, volatilityPct: null },
+		{ rank: 5, code: "COP", name: "Colombian Peso", changePct: -11.49, volatilityPct: 14.7 },
+	];
+	const codes = (list) => list.map((r) => r.code);
+
+	test("gainers and losers only hold rises and falls, largest first", () => {
+		expect(codes(categoryRows(rows, { category: "gainers" }))).toEqual(["UGX"]);
+		expect(codes(categoryRows(rows, { category: "losers" }))).toEqual(["COP", "NGN"]);
+	});
+
+	test("stable / volatile order by volatility and leave out rows without one", () => {
+		expect(codes(categoryRows(rows, { category: "stable" }))).toEqual(["AED", "UGX", "COP"]);
+		expect(codes(categoryRows(rows, { category: "volatile" }))).toEqual(["COP", "UGX", "AED"]);
+	});
+
+	test("sorting by volatility in the full list sinks rows with no figure", () => {
+		const out = categoryRows(rows, { category: "all", sort: { key: "volatility", dir: "asc" } });
+		expect(codes(out)).toEqual(["AED", "UGX", "COP", "NGN"]);
+	});
+
+	test("nextSort starts each column in its natural direction, then flips", () => {
+		expect(nextSort({ key: "change", dir: "asc" }, "currency")).toEqual({ key: "currency", dir: "asc" });
+		expect(nextSort({ key: "change", dir: "asc" }, "change")).toEqual({ key: "change", dir: "desc" });
+		expect(nextSort(null, "volatility")).toEqual({ key: "volatility", dir: "desc" });
+	});
+
+	test("ends never list a flat or falling currency as a riser", () => {
+		const { top, bottom } = rankingEnds(rows);
+		expect(codes(top)).toEqual(["UGX"]);
+		expect(codes(bottom)).toEqual(["COP", "NGN"]);
+	});
+
+	test("rows link currency-first with the period", () => {
+		expect(rowHref("NGN", "USD", 90)).toBe("#/pair/NGN-USD/90");
+		expect(fmtVol(41.237)).toBe("41.2%");
+		expect(fmtVol(null)).toBe("—");
+	});
+});
+
+describe("pagination", () => {
+	const list = Array.from({ length: 60 }, (_, i) => i);
+	test("slices a page and reports where it is", () => {
+		const p = paginate(list, 2, 25);
+		expect(p.rows[0]).toBe(25);
+		expect([p.from, p.to, p.pages, p.total]).toEqual([26, 50, 3, 60]);
+	});
+	test("clamps a page that no longer exists", () => {
+		expect(paginate(list.slice(0, 10), 7, 25).page).toBe(1);
+		expect(paginate([], 1, 25)).toMatchObject({ from: 0, to: 0, pages: 1 });
+	});
+	test("pageList keeps the ends and neighbours", () => {
+		expect(pageList(1, 3)).toEqual([1, 2, 3]);
+		expect(pageList(5, 10)).toEqual([1, "…", 4, 5, 6, "…", 10]);
 	});
 });

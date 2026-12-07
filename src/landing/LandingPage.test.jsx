@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { pickOption, pickerButton } from "../test/pick";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import LandingPage from "./LandingPage";
 import { FAQ, PLANNED, COMMON_CURRENCIES } from "./content";
@@ -33,26 +34,30 @@ describe("LandingPage", () => {
 		);
 	});
 
-	it("opens the chosen pair in the app", () => {
+	// The hero "Check a pair" form (CheckPair) is commented out in LandingPage.jsx
+	// (Dolapo, 7 Dec 2026). Un-skip if it comes back.
+	it.skip("opens the chosen pair in the app", () => {
 		const assign = vi.fn();
 		vi.stubGlobal("location", { ...window.location, assign });
 		renderPage();
 		const form = screen.getByRole("form", { name: "Check a pair" });
-		fireEvent.change(within(form).getByLabelText("From"), { target: { value: "GBP" } });
-		fireEvent.change(within(form).getByLabelText("To"), { target: { value: "GHS" } });
+		pickOption(form, "From", "GBP");
+		pickOption(form, "To", "GHS");
 		fireEvent.submit(form);
 		expect(assign).toHaveBeenCalledWith("/app/#/pair/GBP-GHS");
 		vi.unstubAllGlobals();
 	});
 
-	it("keeps the two currencies different and moves the dashboard with the form", () => {
+	// The hero "Check a pair" form (CheckPair) is commented out in LandingPage.jsx
+	// (Dolapo, 7 Dec 2026). Un-skip if it comes back.
+	it.skip("keeps the two currencies different and moves the dashboard with the form", () => {
 		const { container } = renderPage();
 		const form = screen.getByRole("form", { name: "Check a pair" });
-		fireEvent.change(within(form).getByLabelText("From"), { target: { value: "GBP" } });
+		pickOption(form, "From", "GBP");
 		expect(container.querySelector("#pair-rate")).toHaveTextContent("1 GBP");
 		// Picking the quote as the base swaps them rather than making GBP to GBP.
-		fireEvent.change(within(form).getByLabelText("From"), { target: { value: "NGN" } });
-		expect(within(form).getByLabelText("To")).toHaveValue("GBP");
+		pickOption(form, "From", "NGN");
+		expect(pickerButton(form, "To")).toHaveTextContent("GBP");
 	});
 
 	it("has no chart, keeps the AI summary, and shows the score on its own", () => {
@@ -87,7 +92,7 @@ describe("LandingPage", () => {
 	it("says when a picked pair is not stored, and links to the app", () => {
 		renderPage();
 		const picker = screen.getByRole("region", { name: "Every currency, on one globe" });
-		fireEvent.change(within(picker).getByLabelText("To"), { target: { value: "CHF" } });
+		pickOption(picker, "To", "CHF");
 		const links = within(picker).getAllByRole("link", { name: "See it in Ratevo" });
 		links.forEach((link) => expect(link).toHaveAttribute("href", "/app/#/pair/USD-CHF"));
 	});
@@ -99,7 +104,7 @@ describe("LandingPage", () => {
 		const top = firstCode();
 		fireEvent.click(within(section).getByRole("button", { name: "Losers first" }));
 		expect(firstCode()).not.toBe(top);
-		fireEvent.change(within(section).getByLabelText("Region"), { target: { value: "africa" } });
+		pickOption(section, "Region", "Africa");
 		within(section).getAllByRole("row").slice(1).forEach((r) => expect(["ZAR","AOA","BIF","BWP","CDF","CVE","DJF","DZD","EGP","ERN","ETB","GHS","GMD","GNF","KES","KMF","LRD","LSL","LYD","MAD","MGA","MRU","MUR","MWK","MZN","NAD","NGN","RWF","SCR","SDG","SHP","SLE","SLL","SOS","SSP","STN","SZL","TND","TZS","UGX","XAF","XOF","ZMW","ZWL"]).toContain(r.getAttribute("data-code")));
 	});
 
@@ -122,7 +127,7 @@ describe("LandingPage", () => {
 	it("keeps the globe's keyboard picker and the globe in step", () => {
 		const { container } = renderPage();
 		const section = container.querySelector("#globe");
-		fireEvent.change(within(section).getByLabelText("From"), { target: { value: "GBP" } });
+		pickOption(section, "From", "GBP");
 		expect(section.querySelector('[data-code="GBP"]')?.getAttribute("r") ?? "6").toBe("6");
 		expect(container.querySelector("#pair-rate")).toHaveTextContent("1 GBP");
 	});

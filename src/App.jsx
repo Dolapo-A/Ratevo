@@ -17,6 +17,7 @@ import CurrencyRankings from "./features/rankings/CurrencyRankings";
 import AppNav from "./components/AppNav";
 import YourCurrencies from "./features/today/YourCurrencies";
 import AlertsPage from "./features/alerts/AlertsPage";
+import ComparePage from "./features/compare/ComparePage";
 import { ROUTES, replacePairInUrl, useHashLocation } from "./hooks/useHashRoute";
 import { useSavedPairs } from "./hooks/useSavedPairs";
 import { FEATURES } from "./config/features";
@@ -42,7 +43,7 @@ function App() {
 	const [amount, setAmount] = useState("100");
 	// Which pair opens: the one in the link (#/pair/GBP-NGN), else the first the
 	// visitor saved, else USD to their local currency (worked out below).
-	const { route, pair: urlPair } = useHashLocation();
+	const { route, pair: urlPair, period: urlPeriod, pairs: urlPairs, seq: urlSeq } = useHashLocation();
 	const savedPairs = useSavedPairs();
 	const [startPair] = useState(() => urlPair ?? savedPairs.pairs[0] ?? null);
 	const [fromCurrency, setFromCurrency] = useState(startPair?.base ?? "USD");
@@ -52,20 +53,35 @@ function App() {
 	const pages = [
 		{ route: ROUTES.home, label: "Today" },
 		...(FEATURES.STRENGTH ? [{ route: ROUTES.rankings, label: "Rankings" }] : []),
+		{ route: ROUTES.compare, label: "Compare" },
 		{ route: ROUTES.alerts, label: "Alerts" },
 	];
 	const onRankings = FEATURES.STRENGTH && route === ROUTES.rankings;
+	const onCompare = route === ROUTES.compare;
 	const onAlerts = route === ROUTES.alerts;
-	const activeRoute = onRankings ? ROUTES.rankings : onAlerts ? ROUTES.alerts : ROUTES.home;
+	const activeRoute = onRankings
+		? ROUTES.rankings
+		: onCompare
+			? ROUTES.compare
+			: onAlerts
+				? ROUTES.alerts
+				: ROUTES.home;
 
-	// A pair link opened from "Your currencies" (or pasted in) switches the page
-	// to that pair.
+	// One period, driving both the chart and the analytics. Selecting 3M on the
+	// chart now gives 3M analytics without a second click.
+	const [period, setPeriod] = useState(
+		() => (urlPair && urlPeriod ? getPeriod(urlPeriod).historyDays : DEFAULT_PERIOD.historyDays)
+	);
+
+	// A pair link opened from "Your currencies" or a Rankings row (or pasted in)
+	// switches the page to that pair, and to its period when the link carries one.
 	useEffect(() => {
 		if (!urlPair) return;
 		setFromCurrency(urlPair.base);
 		setToCurrency(urlPair.quote);
 		setHasSetInitialCurrency(true);
-	}, [urlPair?.base, urlPair?.quote]); // eslint-disable-line react-hooks/exhaustive-deps
+		if (urlPeriod) setPeriod(getPeriod(urlPeriod).historyDays);
+	}, [urlPair?.base, urlPair?.quote, urlPeriod, urlSeq]); // eslint-disable-line react-hooks/exhaustive-deps
 
 	// The address bar follows the pair on screen, so it can always be shared.
 	// On a first visit the pair also becomes the first of "Your currencies", so
@@ -73,13 +89,16 @@ function App() {
 	const { isFirstVisit, add: savePair } = savedPairs;
 	useEffect(() => {
 		if (!fromCurrency || !toCurrency || fromCurrency === toCurrency) return;
-		replacePairInUrl(fromCurrency, toCurrency);
+		// The period rides along only when it isn't the default, so everyday
+		// links stay short (#/pair/USD-NGN) and a 90D view can still be shared.
+		replacePairInUrl(
+			fromCurrency,
+			toCurrency,
+			period === DEFAULT_PERIOD.historyDays ? undefined : period
+		);
 		if (isFirstVisit) savePair({ base: fromCurrency, quote: toCurrency });
-	}, [fromCurrency, toCurrency, isFirstVisit, savePair]);
+	}, [fromCurrency, toCurrency, period, isFirstVisit, savePair]);
 	const currentPair = { base: fromCurrency, quote: toCurrency };
-	// One period, driving both the chart and the analytics. Selecting 3M on the
-	// chart now gives 3M analytics without a second click.
-	const [period, setPeriod] = useState(DEFAULT_PERIOD.historyDays);
 	const analyticsPeriod = getPeriod(period).analyticsDays;
 
 	// Below lg the pair view shows one section at a time (Overview, Analysis,
@@ -303,6 +322,18 @@ function App() {
 
 				{onAlerts ? (
 					<AlertsPage />
+				) : onCompare ? (
+					<main className="w-full max-w-[1600px] m-auto mt-4">
+						<ErrorBoundary label="The pair comparison could not be displayed.">
+							<ComparePage
+								// A new compare link (pasted, or from back/forward) starts afresh.
+								key={urlSeq ?? 0}
+								currencies={currencies}
+								savedPairs={savedPairs.pairs}
+								initial={{ pairs: urlPairs, period: urlPeriod }}
+							/>
+						</ErrorBoundary>
+					</main>
 				) : onRankings ? (
 					<main className="w-full max-w-[1600px] m-auto mt-4">
 						<ErrorBoundary label="The currency rankings could not be displayed.">

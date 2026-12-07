@@ -124,6 +124,19 @@
 		}
 	}
 
+	/* The dropdown popover (components/Picker.jsx): a short drop from its
+	   button, scaling from the edge it is anchored to. */
+	@keyframes pickerIn {
+		from {
+			opacity: 0;
+			transform: translateY(-4px) scale(0.98);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+	}
+
 	/**
 	 * Press feedback. Apple: "highlight on touch-down (instant), commit on
 	 * touch-up", and scale-to-0.97 over ~100ms as the house value.
@@ -274,6 +287,13 @@
 		box-shadow: none;
 	}
 }
+/* The angle the AI summary's glowing border travels round (see .insight-glow). */
+@property --insight-angle {
+	syntax: "<angle>";
+	inherits: false;
+	initial-value: 0deg;
+}
+
 /**
  * The AI pair summary's arrival (src/features/analytics/PairInsight.jsx).
  *
@@ -362,6 +382,82 @@
 	.insight-figure:focus::after {
 		opacity: 1;
 		transform: translate(-50%, 0);
+	}
+
+	/* The AI summary glows (Dolapo, Dec 2026), so it reads as the one place on
+	   the page that interprets rather than measures. Two layers:
+	     - a gradient border, light-blue to violet, that slowly travels round
+	       the card (the angle is a registered property, so it can animate);
+	     - a soft blue halo that breathes.
+	   Both are on the card itself, not on pseudo-elements, because the card
+	   clips its overflow for the arrival wash. Reduced motion keeps the glow
+	   and drops the movement. While loading or unavailable the halo is calmer. */
+	.insight-glow {
+		border: 1.5px solid transparent;
+		background:
+			linear-gradient(#fff, #fff) padding-box,
+			conic-gradient(
+					from var(--insight-angle),
+					#b3d7fb,
+					#4a9eff,
+					#8b9cf9,
+					#c7d2fe,
+					#e4f1ff,
+					#4a9eff,
+					#b3d7fb
+				)
+				border-box;
+		box-shadow:
+			0 0 0 4px rgba(74, 158, 255, 0.07),
+			0 12px 36px -12px rgba(43, 127, 212, 0.45),
+			0 0 30px -6px rgba(74, 158, 255, 0.35);
+	}
+
+	.insight-glow[data-insight="unavailable"] {
+		box-shadow:
+			0 0 0 3px rgba(74, 158, 255, 0.05),
+			0 8px 24px -12px rgba(43, 127, 212, 0.3);
+	}
+
+	@keyframes insight-orbit {
+		to {
+			--insight-angle: 360deg;
+		}
+	}
+
+	@keyframes insight-breathe {
+		0%,
+		100% {
+			box-shadow:
+				0 0 0 4px rgba(74, 158, 255, 0.07),
+				0 12px 36px -12px rgba(43, 127, 212, 0.45),
+				0 0 30px -6px rgba(74, 158, 255, 0.35);
+		}
+		50% {
+			box-shadow:
+				0 0 0 6px rgba(74, 158, 255, 0.12),
+				0 16px 48px -10px rgba(43, 127, 212, 0.55),
+				0 0 52px -2px rgba(120, 140, 250, 0.5);
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.insight-glow {
+			animation:
+				insight-orbit 7s linear infinite,
+				insight-breathe 3.6s ease-in-out infinite;
+		}
+
+		/* Loading: the border runs faster, like the spark beside the title. */
+		.insight-glow[data-insight="loading"] {
+			animation:
+				insight-orbit 2.4s linear infinite,
+				insight-breathe 1.8s ease-in-out infinite;
+		}
+
+		.insight-glow[data-insight="unavailable"] {
+			animation: none;
+		}
 	}
 
 	/* One wash of light crosses the card as the text arrives. */

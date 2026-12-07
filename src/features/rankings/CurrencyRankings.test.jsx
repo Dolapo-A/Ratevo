@@ -1,4 +1,5 @@
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+import { pickOption, pickerButton } from "../../test/pick";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -21,7 +22,31 @@ function payload(period = 30) {
 	};
 }
 
+const VOL = { UGX: 8.2, NGN: 3.1, COP: 14.7 };
+
+function withVolatility(body) {
+	return {
+		...body,
+		volatility: { from: "2026-10-30", to: "2026-11-29", datesRecorded: 31, expectedDates: 31 },
+		rows: body.rows.map((r) => ({ ...r, volatilityPct: r.isBase ? null : VOL[r.code] })),
+	};
+}
+
 let calls;
+let bigList = false;
+
+/** 60 currencies, for the pager. */
+function bigPayload(period) {
+	const rows = Array.from({ length: 60 }, (_, i) => ({
+		rank: i + 1,
+		code: `C${String(i).padStart(2, "0")}`,
+		name: `Currency ${i}`,
+		changePct: 30 - i,
+		rateThen: 1,
+		rateNow: 1,
+	}));
+	return { ...payload(period), rows };
+}
 
 beforeEach(() => {
 	calls = [];
@@ -31,11 +56,14 @@ beforeEach(() => {
 		if (period === 365) {
 			return { ok: false, status: 503, json: async () => ({ code: "insufficient_history" }) };
 		}
-		return { ok: true, status: 200, json: async () => payload(period) };
+		const vol = new URL(String(url)).searchParams.get("include") === "volatility";
+		const body = bigList ? bigPayload(period) : payload(period);
+		return { ok: true, status: 200, json: async () => (vol ? withVolatility(body) : body) };
 	});
 });
 
 afterEach(() => {
+	bigList = false;
 	vi.unstubAllGlobals();
 });
 
@@ -60,14 +88,89 @@ describe("CurrencyRankings", () => {
 		await screen.findByRole("table");
 		expect(codesInTable()).toEqual(["COP", "NGN", "UGX"]);
 		expect(screen.getByText("−11.49%")).toBeInTheDocument();
-		expect(screen.getByText(/The typical currency fell/)).toBeInTheDocument();
+		expect(screen.getByText(/the typical currency fell/)).toBeInTheDocument();
 	});
 
-	test("the order toggle flips the table", async () => {
+	test("keeps the base and period in the headline and explains the direction", async () => {
 		renderIt();
 		await screen.findByRole("table");
-		await userEvent.click(screen.getByRole("button", { name: "Strongest first" }));
+		expect(pickerButton(document.body, "Compared with")).toHaveTextContent("USD");
+		expect(document.getElementById("rankings-headline")).toHaveTextContent(/^Value against .* over the last 30 days$/);
+		const read = screen.getByText(/How to read this/).closest("details");
+		expect(read).toHaveTextContent("change in value of 1 unit of that currency, priced in USD");
+		expect(read).toHaveTextContent(/isn.t good or bad/);
+	});
+
+	test("clicking a column header sorts by it, and again reverses it", async () => {
+		renderIt();
+		await screen.findByRole("table");
+		const change = screen.getByRole("button", { name: /Change vs USD/ });
+		await userEvent.click(change);
 		expect(codesInTable()).toEqual(["UGX", "NGN", "COP"]);
+		expect(change.closest("th")).toHaveAttribute("aria-sort", "descending");
+		await userEvent.click(change);
+		expect(codesInTable()).toEqual(["COP", "NGN", "UGX"]);
+		await userEvent.click(screen.getByRole("button", { name: /Currency/ }));
+		expect(codesInTable()).toEqual(["COP", "NGN", "UGX"]);
+	});
+
+	test("the rose / fell filter and the gainers / losers views", async () => {
+		renderIt();
+		await screen.findByRole("table");
+		await userEvent.click(screen.getByRole("button", { name: "Rose" }));
+		expect(codesInTable()).toEqual(["UGX"]);
+		await userEvent.click(screen.getByRole("button", { name: "Fell" }));
+		expect(codesInTable()).toEqual(["COP", "NGN"]);
+		await userEvent.click(screen.getByRole("button", { name: "Biggest losers" }));
+		expect(codesInTable()).toEqual(["COP", "NGN"]);
+		await userEvent.click(screen.getByRole("button", { name: "Biggest gainers" }));
+		expect(codesInTable()).toEqual(["UGX"]);
+	});
+
+	test("top & bottom 10 splits rises from falls", async () => {
+		renderIt();
+		await screen.findByRole("table");
+		await userEvent.click(screen.getByRole("button", { name: "Top & bottom 10" }));
+		const rose = screen.getByRole("region", { name: "Rose most against USD" });
+		const fell = screen.getByRole("region", { name: "Fell most against USD" });
+		expect(within(rose).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["#/pair/UGX-USD/30"]);
+		expect(within(fell).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([
+			"#/pair/COP-USD/30",
+			"#/pair/NGN-USD/30",
+		]);
+	});
+
+	test("rows open the pair, currency first, with the period", async () => {
+		renderIt();
+		await screen.findByRole("table");
+		await userEvent.click(screen.getByRole("button", { name: "90D" }));
+		await screen.findByRole("table");
+		const link = within(screen.getByRole("table")).getAllByRole("link")[0];
+		expect(link).toHaveAttribute("href", "#/pair/COP-USD/90");
+	});
+
+	test("arrow keys move between rows", async () => {
+		renderIt();
+		await screen.findByRole("table");
+		const links = within(screen.getByRole("table")).getAllByRole("link");
+		links[0].focus();
+		await userEvent.keyboard("{ArrowDown}");
+		expect(document.activeElement).toBe(links[1]);
+		await userEvent.keyboard("{End}");
+		expect(document.activeElement).toBe(links[links.length - 1]);
+		await userEvent.keyboard("{Home}");
+		expect(document.activeElement).toBe(links[0]);
+	});
+
+	test("most stable asks for volatility and orders by it", async () => {
+		renderIt();
+		await screen.findByRole("table");
+		await userEvent.click(screen.getByRole("button", { name: "Most stable" }));
+		await screen.findByRole("columnheader", { name: /Volatility/ });
+		expect(calls.some((u) => u.includes("include=volatility"))).toBe(true);
+		expect(codesInTable()).toEqual(["NGN", "UGX", "COP"]);
+		await userEvent.click(screen.getByRole("button", { name: "Most volatile" }));
+		expect(codesInTable()).toEqual(["COP", "UGX", "NGN"]);
 	});
 
 	test("search narrows the table and offers a way back when nothing matches", async () => {
@@ -86,7 +189,7 @@ describe("CurrencyRankings", () => {
 	test("the region filter keeps only that region", async () => {
 		renderIt();
 		await screen.findByRole("table");
-		await userEvent.selectOptions(screen.getByLabelText("Region"), "africa");
+		pickOption(document.body, "Region", "Africa");
 		expect(codesInTable()).toEqual(["NGN", "UGX"]);
 	});
 
@@ -94,7 +197,7 @@ describe("CurrencyRankings", () => {
 		renderIt();
 		await screen.findByRole("table");
 		await userEvent.click(screen.getByRole("button", { name: "90D" }));
-		await userEvent.selectOptions(screen.getByLabelText("Compared with"), "EUR");
+		pickOption(document.body, "Compared with", "EUR");
 		await screen.findByRole("table");
 		expect(calls.some((u) => u.includes("period=90"))).toBe(true);
 		expect(calls.some((u) => u.includes("base=EUR"))).toBe(true);
@@ -105,5 +208,30 @@ describe("CurrencyRankings", () => {
 		await screen.findByRole("table");
 		await userEvent.click(screen.getByRole("button", { name: "1Y" }));
 		expect(await screen.findByText(/isn.t enough saved history/)).toBeInTheDocument();
+	});
+
+	test("pages through a long list, 25 at a time, and back to page 1 on a new filter", async () => {
+		bigList = true;
+		renderIt();
+		await screen.findByRole("table");
+		const pager = screen.getByRole("navigation", { name: "Rankings pages" });
+		expect(codesInTable()).toHaveLength(25);
+		expect(pager).toHaveTextContent("1–25 of 60");
+		expect(within(pager).getByRole("button", { name: "Previous page" })).toBeDisabled();
+		await userEvent.click(within(pager).getByRole("button", { name: "Page 3" }));
+		expect(codesInTable()).toHaveLength(10);
+		expect(pager).toHaveTextContent("51–60 of 60");
+		expect(within(pager).getByRole("button", { name: "Next page" })).toBeDisabled();
+		await userEvent.click(screen.getByRole("button", { name: "Fell" }));
+		expect(pager).toHaveTextContent(/^1–25 of 29/);
+	});
+
+	test("rows per page", async () => {
+		bigList = true;
+		renderIt();
+		await screen.findByRole("table");
+		pickOption(document.body, "Rows per page", "50");
+		expect(codesInTable()).toHaveLength(50);
+		expect(screen.getByRole("navigation", { name: "Rankings pages" })).toHaveTextContent("1–50 of 60");
 	});
 });

@@ -1,4 +1,4 @@
-import { BellIcon, ChartBarIcon, HomeIcon } from "@heroicons/react/24/outline";
+import { BellIcon, ChartBarIcon, HomeIcon, PresentationChartLineIcon } from "@heroicons/react/24/outline";
 import { ROUTES, hrefFor } from "../hooks/useHashRoute";
 
 /**
@@ -11,6 +11,7 @@ import { ROUTES, hrefFor } from "../hooks/useHashRoute";
 const ICONS = {
 	[ROUTES.home]: HomeIcon,
 	[ROUTES.rankings]: ChartBarIcon,
+	[ROUTES.compare]: PresentationChartLineIcon,
 	[ROUTES.alerts]: BellIcon,
 };
 

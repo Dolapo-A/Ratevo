@@ -53,7 +53,10 @@ export function fmtRate(value) {
 	// print "0" immediately before the significant digits and make the number
 	// harder to read, not easier.
 	if (magnitude === 0) return "0";
-	return String(value);
+	// Four significant figures: 1 NGN = 0.0007333 USD, not the float's
+	// 0.0007333302549107, which ran off a phone screen once Rankings rows began
+	// opening pairs currency-first. Same precision as methodology.md §5.
+	return String(Number(value.toPrecision(4)));
 }
 
 /**

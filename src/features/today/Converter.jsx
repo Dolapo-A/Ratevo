@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
-import { ArrowsUpDownIcon, ChevronDownIcon, InformationCircleIcon } from "@heroicons/react/24/outline";
+import { useMemo } from "react";
+import { ArrowsUpDownIcon, InformationCircleIcon } from "@heroicons/react/24/outline";
 import CurrencyFlag from "../../components/CurrencyFlag";
-import CurrencyModal from "../../components/CurrencyModal";
+import Picker, { currencyOptions } from "../../components/Picker";
 import formatRate from "../../services/rateFormatter";
 import { formatDate } from "../../services/dateFormat";
 import { groupDigits, sanitizeAmountInput, formatConverted, figureSizeClass } from "../../services/amountFormat";
@@ -33,12 +33,16 @@ export default function Converter({
 	onSwap,
 	className = "",
 }) {
-	const [isFromModalOpen, setIsFromModalOpen] = useState(false);
-	const [isToModalOpen, setIsToModalOpen] = useState(false);
-	// The dialogs hand focus back to these on close. Capturing whatever happened
-	// to be focused instead would record <body> for every mouse user.
-	const fromTriggerRef = useRef(null);
-	const toTriggerRef = useRef(null);
+	// One option list for both pickers: flag, code and name.
+	const options = useMemo(() => currencyOptions(currencies), [currencies]);
+	const chip = (tone) =>
+		`pressable-soft focus-ring flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-3 ${tone}`;
+	const chipValue = (o) => (
+		<>
+			<CurrencyFlag code={o?.value} className="h-5 w-7" />
+			<span className="font-semibold text-slate-900">{o?.value ?? "—"}</span>
+		</>
+	);
 
 	const convertedFigure = formatConverted(convertedAmount);
 	const samePair = fromCurrency === toCurrency;
@@ -61,17 +65,17 @@ export default function Converter({
 					You convert
 				</label>
 				<div className="converter-field figure-fit mt-1.5 flex items-center justify-between gap-3 rounded-[14px] border border-slate-300 bg-white px-2.5 py-2 transition-colors focus-within:border-measured hover:border-slate-400">
-					<button
-						type="button"
-						ref={fromTriggerRef}
-						aria-label={`Select base currency, currently ${fromCurrency}`}
-						className="pressable-soft focus-ring flex min-h-[44px] shrink-0 items-center gap-2 rounded-full bg-slate-100 px-3 hover:bg-slate-200/70"
-						onClick={() => setIsFromModalOpen(true)}
-					>
-						<CurrencyFlag code={fromCurrency} className="h-5 w-7" />
-						<span className="font-semibold text-slate-900">{fromCurrency}</span>
-						<ChevronDownIcon aria-hidden="true" className="h-4 w-4 text-slate-500" />
-					</button>
+					<Picker
+						label="Currency you convert"
+						value={fromCurrency}
+						onChange={onSelect("from")}
+						options={options}
+						searchPlaceholder="Search currency…"
+						minWidth={300}
+						className="shrink-0"
+						buttonClassName={chip("bg-slate-100 hover:bg-slate-200/70")}
+						renderValue={chipValue}
+					/>
 					<input
 						id="convert-amount"
 						type="text"
@@ -104,17 +108,17 @@ export default function Converter({
 					{isPickingTarget ? (
 						<CurrencyChipSkeleton />
 					) : (
-						<button
-							type="button"
-							ref={toTriggerRef}
-							aria-label={`Select target currency, currently ${toCurrency}`}
-							className="pressable-soft focus-ring flex min-h-[44px] shrink-0 items-center gap-2 rounded-full bg-white px-3 hover:bg-slate-50"
-							onClick={() => setIsToModalOpen(true)}
-						>
-							<CurrencyFlag code={toCurrency} className="h-5 w-7" />
-							<span className="font-semibold text-slate-900">{toCurrency}</span>
-							<ChevronDownIcon aria-hidden="true" className="h-4 w-4 text-slate-500" />
-						</button>
+						<Picker
+							label="Currency you get"
+							value={toCurrency}
+							onChange={onSelect("to")}
+							options={options}
+							searchPlaceholder="Search currency…"
+							minWidth={300}
+							className="shrink-0"
+							buttonClassName={chip("bg-white hover:bg-slate-50")}
+							renderValue={chipValue}
+						/>
 					)}
 					<output
 						aria-labelledby="convert-result-label"
@@ -170,22 +174,6 @@ export default function Converter({
 					) : null}
 				</dl>
 
-				<CurrencyModal
-					isOpen={isFromModalOpen}
-					onClose={() => setIsFromModalOpen(false)}
-					onSelect={onSelect("from")}
-					currencies={currencies}
-					selectedCurrency={fromCurrency}
-					returnFocusTo={fromTriggerRef}
-				/>
-				<CurrencyModal
-					isOpen={isToModalOpen}
-					onClose={() => setIsToModalOpen(false)}
-					onSelect={onSelect("to")}
-					currencies={currencies}
-					selectedCurrency={toCurrency}
-					returnFocusTo={toTriggerRef}
-				/>
 			</LoadingRegion>
 		</section>
 	);
