@@ -1,6 +1,6 @@
 import { useMemo, useReducer, useState } from "react";
-import { ArrowRightIcon, ArrowsRightLeftIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
-import CurrencyFlag from "../components/CurrencyFlag";
+import { ArrowRightIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
+// import CurrencyFlag from "../components/CurrencyFlag";
 import Picker from "../components/Picker";
 import { ScoreBreakdown } from "../features/today/PairView";
 import { RankingsTable } from "../features/rankings/CurrencyRankings";
@@ -8,7 +8,7 @@ import { barScale, viewRows } from "../features/rankings/rankingView";
 import { REGIONS } from "../config/currencyRegions";
 import { fmtRate } from "../services/rateFormat";
 import { rangePositionPhrase } from "../services/plainLanguage";
-import { COMMON_CURRENCIES, FAQ, PLANNED } from "./content";
+import { FAQ, PLANNED } from "./content";
 import { SITE } from "./site";
 import { SNAPSHOT, asOfDate, pairKey, sliceHistory } from "./snapshot";
 import { initialSelection, selectionReducer } from "./selection";
