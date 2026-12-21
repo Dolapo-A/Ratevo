@@ -194,6 +194,9 @@ export function PairHero({
 	children,
 	rateHeading: RateHeading = "h1",
 	onOpenDetail,
+	// false hides the "rate for <date>" label and the range's dates, for stored
+	// figures (the landing page) where a date would only show how old they are.
+	showDates = true,
 }) {
 	const { range, position, days } = rangeOf(analytics);
 	const rate = analytics?.currentRate;
@@ -272,7 +275,7 @@ export function PairHero({
 				<>
 					<p className="mt-1.5 text-[14px] font-semibold text-slate-900">{rangePositionPhrase(position, days)}</p>
 					<RangeTrack positionPct={position * 100} rate={rate} revealed={revealed} reducedMotion={reducedMotion} />
-					<RangeExtremes range={range} coverageWindow={analytics?.coverage?.window} />
+					<RangeExtremes range={range} coverageWindow={analytics?.coverage?.window} showDates={showDates} />
 				</>
 			) : (
 				<p className="mt-1.5 text-[13.5px] text-slate-600">
@@ -309,7 +312,7 @@ export function PairHero({
 								{feed ? ` Source: ${feed}.` : ""}
 							</InfoTip>
 						</span>
-						{asOf && (
+						{showDates && asOf && (
 							<>
 								<span aria-hidden="true">·</span>
 								<span data-rate-date>rate for {asOf}</span>

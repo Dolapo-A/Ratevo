@@ -3,7 +3,8 @@ import CurrencyFlag from "../components/CurrencyFlag";
 import { PairHero } from "../features/today/PairView";
 import PairInsight from "../features/analytics/PairInsight";
 import { fmtChange } from "../features/rankings/rankingView";
-import { asOfDate, findPair, pairKey } from "./snapshot";
+import { findPair, pairKey } from "./snapshot";
+import { datelessInsight } from "./dateless";
 
 /**
  * The hero's "app snapshot": the real app components (pair card, rankings
@@ -117,13 +118,14 @@ export default function Dashboard({ snapshot, selection, dispatch }) {
 	const shown = snapshot.pairs.find((p) => pairKey(p) === selection.shown) ?? snapshot.pairs[0];
 	const key = pairKey(shown);
 	const panelRef = useRef(null);
-	const { analytics, insight, base, quote } = shown;
+	const { analytics, base, quote } = shown;
+	const insight = datelessInsight(shown.insight);
 	const missing = !findPair(snapshot, selection.base, selection.quote);
 
 	return (
 		<section aria-labelledby="dashboard-title" className="relative">
 			<h2 id="dashboard-title" className="sr-only">
-				The Ratevo app, with stored rates as of {asOfDate(snapshot.asOf)}
+				The Ratevo app, with stored daily rates
 			</h2>
 			<div className="overflow-hidden rounded-[28px] border border-slate-200 bg-slate-50 shadow-[0_2px_6px_rgba(18,24,40,.05),0_30px_60px_-30px_rgba(18,24,40,.35)]">
 				{/* App chrome: it reads as a window onto the app, not a picture of it. */}
@@ -141,7 +143,7 @@ export default function Dashboard({ snapshot, selection, dispatch }) {
 					</a>
 					<span className="hidden shrink-0 items-center gap-1.5 text-[12.5px] text-slate-600 sm:inline-flex">
 						<span aria-hidden="true" className="h-2 w-2 rounded-full bg-direction-up" />
-						Rates as of <time dateTime={snapshot.asOf}>{asOfDate(snapshot.asOf)}</time>
+						Daily mid-market rates
 					</span>
 				</div>
 
@@ -167,10 +169,10 @@ export default function Dashboard({ snapshot, selection, dispatch }) {
 						key={key}
 						className="lp-swap mt-3 grid gap-4"
 					>
-						<PairHero analytics={analytics} base={base} quote={quote} rateHeading="h3">
+						<PairHero analytics={analytics} base={base} quote={quote} rateHeading="h3" showDates={false}>
 							<RankingsStrip rankings={snapshot.rankings} base={base} quote={quote} />
 						</PairHero>
-						{insight?.insight ? <PairInsight response={insight} /> : null}
+						{insight?.insight?.summary ? <PairInsight response={insight} /> : null}
 					</div>
 				</div>
 			</div>

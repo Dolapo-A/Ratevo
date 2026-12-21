@@ -1,0 +1,371 @@
+import { describe, test, expect, vi, beforeEach } from "vitest";
+import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { AuthProvider } from "../../auth/AuthProvider";
+import AccountPage from "./AccountPage";
+import AlertsPage from "../alerts/AlertsPage";
+import { useSavedPairs } from "../../hooks/useSavedPairs";
+import { STORAGE_KEY } from "../../services/savedPairs";
+import { pairsToImport } from "../../services/accountPairs";
+import { firstNameOf } from "../../auth/authMessages";
+import { readPendingAction, setPendingAction } from "../../services/pendingAction";
+
+/**
+ * A stand-in for Supabase: the auth calls Ratevo uses, and a `saved_pairs`
+ * table that behaves like the real one for one signed-in person.
+ */
+function fakeClient({ session = null, rows = [], sendError = null, registered = [] } = {}) {
+	let listener = null;
+	const table = { rows: [...rows] };
+	const client = {
+		table,
+		rpc: vi.fn(async (name, { check_email }) =>
+			name === "account_exists" ? { data: registered.includes(check_email), error: null } : { data: null, error: { code: "PGRST202" } }
+		),
+		auth: {
+			getSession: vi.fn(async () => ({ data: { session } })),
+			onAuthStateChange: vi.fn((cb) => {
+				listener = cb;
+				return { data: { subscription: { unsubscribe: vi.fn() } } };
+			}),
+			signInWithOtp: vi.fn(async () => ({ error: sendError })),
+			verifyOtp: vi.fn(async ({ email }) => {
+				const user = { id: "u1", email, user_metadata: {} };
+				listener?.("SIGNED_IN", { user });
+				return { data: { user }, error: null };
+			}),
+			updateUser: vi.fn(async () => ({ error: null })),
+			signInWithOAuth: vi.fn(async () => ({ data: {}, error: null })),
+			exchangeCodeForSession: vi.fn(async () => {
+				session = { user: { id: "g1", email: "ada@gmail.com", user_metadata: { full_name: "Ada Lovelace" } } };
+				return { data: { session }, error: null };
+			}),
+			signOut: vi.fn(async () => ({ error: null })),
+		},
+		from: () => ({
+			select: () => {
+				const q = {
+					order: () => q,
+					then: (resolve) => Promise.resolve({ data: [...table.rows], error: null }).then(resolve),
+				};
+				return q;
+			},
+			upsert: async (input) => {
+				for (const r of [].concat(input)) {
+					if (!table.rows.some((x) => x.base === r.base && x.quote === r.quote)) table.rows.push(r);
+				}
+				return { error: null };
+			},
+			delete: () => {
+				const where = {};
+				const q = {
+					eq: (k, v) => {
+						where[k] = v;
+						return q;
+					},
+					then: (resolve) => {
+						table.rows = table.rows.filter((r) => !(r.base === where.base && r.quote === where.quote));
+						return Promise.resolve({ error: null }).then(resolve);
+					},
+				};
+				return q;
+			},
+		}),
+	};
+	return client;
+}
+
+const signedIn = { user: { id: "u1", email: "ada@example.com", user_metadata: { first_name: "Ada" } } };
+
+beforeEach(() => {
+	window.history.replaceState(null, "", "/");
+	window.localStorage.clear();
+	window.sessionStorage.clear();
+	window.location.hash = "";
+});
+
+describe("create account", () => {
+	test("asks for a first name and email, then creates the account with the name on it", async () => {
+		const user = userEvent.setup();
+		const client = fakeClient();
+		render(
+			<AuthProvider client={client}>
+				<AccountPage view="create" />
+			</AuthProvider>
+		);
+
+		expect(await screen.findByRole("heading", { name: "Create your Ratevo account" })).toBeInTheDocument();
+		await user.type(screen.getByLabelText("First name"), "  Ada ");
+		await user.type(screen.getByLabelText("Email"), "ada@example.com");
+		await user.click(screen.getByRole("button", { name: "Email me a code" }));
+		expect(client.auth.signInWithOtp).toHaveBeenCalledWith({
+			email: "ada@example.com",
+			options: { shouldCreateUser: true, data: { first_name: "Ada" } },
+		});
+
+		await user.type(await screen.findByLabelText("Code"), "123456");
+		await waitFor(() => expect(client.auth.updateUser).toHaveBeenCalledWith({ data: { first_name: "Ada" } }));
+	});
+
+	test("an email that already has an account is sent to sign in, and no code is sent", async () => {
+		const user = userEvent.setup();
+		const client = fakeClient({ registered: ["ada@example.com"] });
+		render(
+			<AuthProvider client={client}>
+				<AccountPage view="create" />
+			</AuthProvider>
+		);
+		await user.type(await screen.findByLabelText("First name"), "Ada");
+		await user.type(screen.getByLabelText("Email"), "ada@example.com");
+		await user.click(screen.getByRole("button", { name: "Email me a code" }));
+		expect(await screen.findByRole("alert")).toHaveTextContent("There’s already a Ratevo account for ada@example.com");
+		expect(screen.getByRole("link", { name: "Sign in instead" })).toHaveAttribute("href", "#/account");
+		expect(client.rpc).toHaveBeenCalledWith("account_exists", { check_email: "ada@example.com" });
+		expect(client.auth.signInWithOtp).not.toHaveBeenCalled();
+	});
+
+	test("if the check can't run, creating an account still works", async () => {
+		const user = userEvent.setup();
+		const client = fakeClient();
+		client.rpc.mockResolvedValue({ data: null, error: { code: "PGRST202", message: "function not found" } });
+		render(
+			<AuthProvider client={client}>
+				<AccountPage view="create" />
+			</AuthProvider>
+		);
+		await user.type(await screen.findByLabelText("First name"), "Ada");
+		await user.type(screen.getByLabelText("Email"), "ada@example.com");
+		await user.click(screen.getByRole("button", { name: "Email me a code" }));
+		expect(client.auth.signInWithOtp).toHaveBeenCalled();
+	});
+
+	test("needs a first name", async () => {
+		const user = userEvent.setup();
+		const client = fakeClient();
+		render(
+			<AuthProvider client={client}>
+				<AccountPage view="create" />
+			</AuthProvider>
+		);
+		await user.type(await screen.findByLabelText("Email"), "ada@example.com");
+		await user.click(screen.getByRole("button", { name: "Email me a code" }));
+		expect(screen.getByRole("alert")).toHaveTextContent("Enter your first name.");
+		expect(client.auth.signInWithOtp).not.toHaveBeenCalled();
+	});
+
+	test("links to and from sign in", async () => {
+		const { rerender } = render(
+			<AuthProvider client={fakeClient()}>
+				<AccountPage view="signin" />
+			</AuthProvider>
+		);
+		expect(await screen.findByRole("link", { name: "Create an account" })).toHaveAttribute("href", "#/account/create");
+		rerender(
+			<AuthProvider client={fakeClient()}>
+				<AccountPage view="create" />
+			</AuthProvider>
+		);
+		expect(await screen.findByRole("link", { name: "Sign in" })).toHaveAttribute("href", "#/account");
+	});
+});
+
+describe("sign in with an email that has no account", () => {
+	test("says so and offers to create one", async () => {
+		const user = userEvent.setup();
+		const client = fakeClient({
+			sendError: { code: "otp_disabled", status: 422, message: "Signups not allowed for otp" },
+		});
+		render(
+			<AuthProvider client={client}>
+				<AccountPage />
+			</AuthProvider>
+		);
+		await user.type(await screen.findByLabelText("Email"), "new@example.com");
+		await user.click(screen.getByRole("button", { name: "Email me a code" }));
+		const note = await screen.findByRole("alert");
+		expect(note).toHaveTextContent("We couldn’t find an account for new@example.com");
+		expect(screen.getAllByRole("link", { name: "Create an account" })[0]).toHaveAttribute("href", "#/account/create");
+	});
+});
+
+function Pairs({ client }) {
+	const saved = useSavedPairs({ client });
+	return (
+		<div>
+			<p data-testid="mode">{saved.mode}</p>
+			<p data-testid="pairs">{saved.loading ? "loading" : saved.pairs.map((p) => `${p.base}-${p.quote}`).join(",")}</p>
+			<p data-testid="local">{saved.localCount}</p>
+			<button type="button" onClick={() => saved.add({ base: "USD", quote: "NGN" })}>
+				save
+			</button>
+			<button type="button" onClick={() => saved.remove({ base: "GBP", quote: "NGN" })}>
+				remove
+			</button>
+		</div>
+	);
+}
+
+describe("saving pairs", () => {
+	test("a guest has no list, and Save sends them to sign in with the pair remembered", async () => {
+		const user = userEvent.setup();
+		window.localStorage.setItem(STORAGE_KEY, JSON.stringify([{ base: "GBP", quote: "NGN" }]));
+		const client = fakeClient();
+		render(
+			<AuthProvider client={client}>
+				<Pairs client={client} />
+			</AuthProvider>
+		);
+		await waitFor(() => expect(screen.getByTestId("mode")).toHaveTextContent("guest"));
+		expect(screen.getByTestId("pairs")).toHaveTextContent("");
+		expect(screen.getByTestId("local")).toHaveTextContent("1");
+
+		await user.click(screen.getByRole("button", { name: "save" }));
+		expect(window.location.hash).toBe("#/account");
+		expect(readPendingAction()).toEqual({ pair: { base: "USD", quote: "NGN" }, returnTo: "#/pair/USD-NGN" });
+	});
+
+	test("on sign-in, brings this browser's pairs into the account and saves the pending pair", async () => {
+		window.localStorage.setItem(STORAGE_KEY, JSON.stringify([{ base: "GBP", quote: "NGN" }, { base: "EUR", quote: "USD" }]));
+		setPendingAction({ pair: { base: "USD", quote: "NGN" }, returnTo: "#/pair/USD-NGN" });
+		const client = fakeClient({ session: signedIn, rows: [{ base: "EUR", quote: "USD", position: 0 }] });
+		render(
+			<AuthProvider client={client}>
+				<Pairs client={client} />
+			</AuthProvider>
+		);
+		await waitFor(() => expect(screen.getByTestId("pairs")).toHaveTextContent("EUR-USD,GBP-NGN,USD-NGN"));
+		expect(client.table.rows.map((r) => `${r.base}-${r.quote}`)).toEqual(["EUR-USD", "GBP-NGN", "USD-NGN"]);
+		expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+		// The pair is used once; the page to go back to is still waiting.
+		expect(readPendingAction()).toEqual({ pair: null, returnTo: "#/pair/USD-NGN" });
+	});
+
+	test("signed in, saving and removing change the account", async () => {
+		const user = userEvent.setup();
+		const client = fakeClient({ session: signedIn, rows: [{ base: "GBP", quote: "NGN", position: 0 }] });
+		render(
+			<AuthProvider client={client}>
+				<Pairs client={client} />
+			</AuthProvider>
+		);
+		await waitFor(() => expect(screen.getByTestId("pairs")).toHaveTextContent("GBP-NGN"));
+		await user.click(screen.getByRole("button", { name: "save" }));
+		await waitFor(() => expect(client.table.rows).toHaveLength(2));
+		await user.click(screen.getByRole("button", { name: "remove" }));
+		await waitFor(() => expect(client.table.rows.map((r) => r.base)).toEqual(["USD"]));
+		expect(screen.getByTestId("pairs")).toHaveTextContent("USD-NGN");
+	});
+
+	test("never imports past the limit or twice", () => {
+		const account = Array.from({ length: 11 }, (_, i) => ({ base: "USD", quote: ["NGN", "EUR", "GBP", "JPY", "CAD", "AUD", "CHF", "CNY", "INR", "ZAR", "KES"][i] }));
+		expect(pairsToImport(account, [{ base: "USD", quote: "NGN" }, { base: "EUR", quote: "GBP" }, { base: "GBP", quote: "EUR" }])).toEqual([
+			{ base: "EUR", quote: "GBP", position: 11 },
+		]);
+	});
+});
+
+describe("after signing in", () => {
+	test("goes back to the page that sent them", async () => {
+		setPendingAction({ returnTo: "#/pair/USD-NGN" });
+		render(
+			<AuthProvider client={fakeClient({ session: signedIn })}>
+				<AccountPage />
+			</AuthProvider>
+		);
+		await waitFor(() => expect(window.location.hash).toBe("#/pair/USD-NGN"));
+		expect(readPendingAction()).toBeNull();
+	});
+
+	test("greets them by first name", async () => {
+		render(
+			<AuthProvider client={fakeClient({ session: signedIn })}>
+				<AccountPage />
+			</AuthProvider>
+		);
+		expect(await screen.findByRole("heading", { name: "Hi, Ada" })).toBeInTheDocument();
+	});
+});
+
+describe("alerts", () => {
+	test("guests can read the page and are asked to create an account", async () => {
+		const user = userEvent.setup();
+		render(
+			<AuthProvider client={fakeClient()}>
+				<AlertsPage />
+			</AuthProvider>
+		);
+		const create = await screen.findByRole("link", { name: "Create a free account" });
+		expect(create).toHaveAttribute("href", "#/account/create");
+		expect(screen.getByText(/Tell me when a rate reaches my number/)).toBeInTheDocument();
+		await user.click(create);
+		expect(readPendingAction()).toEqual({ pair: null, returnTo: "#/alerts" });
+	});
+
+	test("signed in, it names the account alerts will use", async () => {
+		render(
+			<AuthProvider client={fakeClient({ session: signedIn })}>
+				<AlertsPage />
+			</AuthProvider>
+		);
+		expect(await screen.findByText("ada@example.com")).toBeInTheDocument();
+		expect(screen.queryByRole("link", { name: "Create a free account" })).not.toBeInTheDocument();
+	});
+
+	test("without accounts configured, nothing changes", () => {
+		render(<AlertsPage />);
+		expect(screen.queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument();
+		act(() => {});
+	});
+});
+
+describe("Google sign-in", () => {
+	test("both pages offer Continue with Google, which goes to Google and back to the sign-in page", async () => {
+		const user = userEvent.setup();
+		window.history.replaceState(null, "", "/app/#/account/create");
+		const client = fakeClient();
+		render(
+			<AuthProvider client={client}>
+				<AccountPage view="create" />
+			</AuthProvider>
+		);
+		await user.click(await screen.findByRole("button", { name: "Continue with Google" }));
+		expect(client.auth.signInWithOAuth).toHaveBeenCalledWith({
+			provider: "google",
+			options: { redirectTo: `${window.location.origin}/app/#/account`, queryParams: { prompt: "select_account" } },
+		});
+	});
+
+	test("coming back with a code signs in and tidies the address bar", async () => {
+		window.history.replaceState(null, "", "/app/?code=abc123#/account");
+		const client = fakeClient();
+		render(
+			<AuthProvider client={client}>
+				<AccountPage />
+			</AuthProvider>
+		);
+		expect(await screen.findByRole("heading", { name: "Hi, Ada" })).toBeInTheDocument();
+		expect(client.auth.exchangeCodeForSession).toHaveBeenCalledWith("abc123");
+		expect(window.location.search).toBe("");
+		expect(window.location.hash).toBe("#/account");
+	});
+
+	test("coming back cancelled says so in plain words", async () => {
+		window.history.replaceState(null, "", "/app/?error=access_denied&error_description=The+user+denied#/account");
+		const client = fakeClient();
+		render(
+			<AuthProvider client={client}>
+				<AccountPage />
+			</AuthProvider>
+		);
+		expect(await screen.findByRole("alert")).toHaveTextContent("Google sign-in was cancelled");
+		expect(client.auth.exchangeCodeForSession).not.toHaveBeenCalled();
+		expect(window.location.search).toBe("");
+	});
+
+	test("greets Google users by the first name on their profile", () => {
+		expect(firstNameOf({ user_metadata: { full_name: "Ada Lovelace" } })).toBe("Ada");
+		expect(firstNameOf({ user_metadata: { given_name: "Grace", full_name: "Grace Hopper" } })).toBe("Grace");
+		expect(firstNameOf({ user_metadata: { first_name: "Dolapo", full_name: "Someone Else" } })).toBe("Dolapo");
+		expect(firstNameOf({ user_metadata: {} })).toBe("");
+	});
+});

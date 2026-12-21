@@ -1,6 +1,5 @@
 import CurrencyFlag from "../components/CurrencyFlag";
 import { PairRowView } from "../features/today/YourCurrencies";
-import { asOfDate } from "./snapshot";
 
 /**
  * Small pieces the landing page wraps around the app's real components. The
@@ -8,16 +7,18 @@ import { asOfDate } from "./snapshot";
  * never from a live request, so the page prerenders in full and never waits.
  */
 
-/** The honest label over every block of stored figures. */
-export function AsOfTag({ asOf, children }) {
+/**
+ * The label over every block of stored figures. It names what the figures are
+ * (daily mid-market rates) but no date: Dolapo wants no dates on the landing
+ * page, because the stored snapshot's date only shows how old it is.
+ */
+export function RatesTag({ children }) {
 	return (
 		<p className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-[12.5px] text-slate-600">
 			<span aria-hidden="true" className="h-2 w-2 rounded-full bg-measured" />
 			{children ? <span className="font-semibold text-slate-800">{children}</span> : null}
 			{children ? <span aria-hidden="true">·</span> : null}
-			<span>
-				Rates as of <time dateTime={asOf}>{asOfDate(asOf)}</time>
-			</span>
+			<span>Daily mid-market rates</span>
 		</p>
 	);
 }

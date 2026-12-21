@@ -36,7 +36,6 @@ export const PLANNED = [
 	{ title: "Rate alerts", body: "Tell me when a rate reaches the number I am waiting for." },
 	{ title: "Unusual-day alerts", body: "Tell me when one of my pairs moves far more in a day than it normally does." },
 	{ title: "Morning brief", body: "One short note when my currencies have moved since yesterday." },
-	{ title: "Compare two pairs", body: "See two pairs side by side, measured the same way." },
 	{ title: "What a past conversion is worth", body: "See what an amount I changed in the past would come to today." },
 ];
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { pickOption, pickerButton } from "../test/pick";
+import { pickOption } from "../test/pick";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import LandingPage from "./LandingPage";
 import { FAQ, PLANNED, COMMON_CURRENCIES } from "./content";
@@ -32,32 +32,6 @@ describe("LandingPage", () => {
 		screen.getAllByRole("link", { name: /Open the (full )?rankings/ }).forEach((link) =>
 			expect(link).toHaveAttribute("href", "/app/#/rankings"),
 		);
-	});
-
-	// The hero "Check a pair" form (CheckPair) is commented out in LandingPage.jsx
-	// (Dolapo, 7 Dec 2026). Un-skip if it comes back.
-	it.skip("opens the chosen pair in the app", () => {
-		const assign = vi.fn();
-		vi.stubGlobal("location", { ...window.location, assign });
-		renderPage();
-		const form = screen.getByRole("form", { name: "Check a pair" });
-		pickOption(form, "From", "GBP");
-		pickOption(form, "To", "GHS");
-		fireEvent.submit(form);
-		expect(assign).toHaveBeenCalledWith("/app/#/pair/GBP-GHS");
-		vi.unstubAllGlobals();
-	});
-
-	// The hero "Check a pair" form (CheckPair) is commented out in LandingPage.jsx
-	// (Dolapo, 7 Dec 2026). Un-skip if it comes back.
-	it.skip("keeps the two currencies different and moves the dashboard with the form", () => {
-		const { container } = renderPage();
-		const form = screen.getByRole("form", { name: "Check a pair" });
-		pickOption(form, "From", "GBP");
-		expect(container.querySelector("#pair-rate")).toHaveTextContent("1 GBP");
-		// Picking the quote as the base swaps them rather than making GBP to GBP.
-		pickOption(form, "From", "NGN");
-		expect(pickerButton(form, "To")).toHaveTextContent("GBP");
 	});
 
 	it("has no chart, keeps the AI summary, and shows the score on its own", () => {
@@ -132,11 +106,15 @@ describe("LandingPage", () => {
 		expect(container.querySelector("#pair-rate")).toHaveTextContent("1 GBP");
 	});
 
-	it("labels the stored figures with their real date, not as live", () => {
-		renderPage();
-		const tags = screen.getAllByText(/Rates as of/);
-		expect(tags.length).toBeGreaterThanOrEqual(3);
-		tags.forEach((t) => expect(t).toHaveTextContent("Rates as of 6 Dec 2026"));
+	it("labels the stored figures as daily rates, with no dates anywhere and not as live", () => {
+		const { container } = renderPage();
+		expect(screen.getAllByText("Daily mid-market rates").length).toBeGreaterThanOrEqual(3);
+		// Dolapo, 20 Dec 2026: the stored snapshot's date goes out of date, so the
+		// page shows its figures without any date, including in the AI text.
+		const text = container.textContent;
+		expect(text).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+		expect(text).not.toMatch(/\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/);
+		expect(container.querySelector("time")).toBeNull();
 		expect(screen.queryByText(/sample figures/i)).not.toBeInTheDocument();
 		expect(screen.queryByText(/\blive rates?\b/i)).not.toBeInTheDocument();
 	});
@@ -175,7 +153,7 @@ describe("LandingPage", () => {
 	it("marks every coming-next item as planned, with no dates", () => {
 		renderPage();
 		const section = screen.getByRole("region", { name: "Coming next" });
-		expect(within(section).getAllByText("Planned")).toHaveLength(5);
+		expect(within(section).getAllByText("Planned")).toHaveLength(PLANNED.length);
 		expect(section.textContent).not.toMatch(/20\d\d|Q[1-4]\b|January|February|March|April|May|June|July|August|September|October|November|December/);
 	});
 

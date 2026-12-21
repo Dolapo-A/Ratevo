@@ -1,5 +1,4 @@
 import stored from "./data/snapshot.json";
-import { formatDate } from "../services/dateFormat";
 
 /**
  * The real numbers the landing page shows, stored in data/snapshot.json.
@@ -7,15 +6,10 @@ import { formatDate } from "../services/dateFormat";
  * They are refreshed from the live API by `npm run landing:snapshot`, and at the
  * start of every `npm run build` (scripts/landing-snapshot.mjs, where the list
  * of pairs lives). If a refresh fails, the last good file stays, so the page
- * always has real figures with their own "as of" date. The file can also be
+ * always has real figures. The page shows them without a date (src/landing/dateless.js). The file can also be
  * edited by hand.
  */
 export const SNAPSHOT = stored;
-
-/** "6 Dec 2026", always with the year so the prerendered HTML and the browser agree. */
-export function asOfDate(iso) {
-	return formatDate(iso, { long: true });
-}
 
 export const pairKey = (p) => `${p.base}-${p.quote}`;
 

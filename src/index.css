@@ -762,3 +762,36 @@
 		padding: 0 4px 2px;
 	}
 }
+
+/* One-time code boxes (features/account/CodeBoxes.jsx): the caret in the
+   empty box the next digit goes into. Steady for reduced motion. */
+@keyframes code-caret-blink {
+	0%, 45% { opacity: 1; }
+	55%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+	.code-caret {
+		animation: code-caret-blink 1.1s step-end infinite;
+	}
+}
+
+/* The globe beside the sign-in forms (features/account/AuthGlobe.jsx): each
+   new pair's arc draws in and its labels fade up. Under reduced motion the
+   globe holds one pair and these simply appear. */
+@media (prefers-reduced-motion: no-preference) {
+	.auth-globe-arc {
+		stroke-dasharray: 1;
+		stroke-dashoffset: 1;
+		animation: auth-globe-draw 1.1s cubic-bezier(0.22, 1, 0.36, 1) 1.2s forwards;
+	}
+	.auth-globe-label {
+		animation: auth-globe-fade 0.5s ease-out 1.4s both;
+	}
+}
+@keyframes auth-globe-draw {
+	to { stroke-dashoffset: 0; }
+}
+@keyframes auth-globe-fade {
+	from { opacity: 0; transform: translateY(4px); }
+	to { opacity: 1; transform: none; }
+}

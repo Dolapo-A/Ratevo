@@ -22,7 +22,7 @@ describe("prerendered landing page and crawler files", () => {
 			expect(html).toContain(`${p.base} to ${p.quote}`);
 			expect(html).toContain(fmtRate(p.analytics.currentRate));
 		});
-		expect(html).toContain("Rates as of");
+		expect(html).not.toMatch(/\d{4}-\d{2}-\d{2}|Rates as of|\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/);
 	});
 
 	it("puts the visible FAQ into FAQPage JSON-LD, word for word", () => {

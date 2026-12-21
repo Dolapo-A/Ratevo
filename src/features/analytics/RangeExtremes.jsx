@@ -17,14 +17,21 @@ function Extreme({ label, value, date, align }) {
 				<span className="font-semibold text-slate-700">{label}</span>{" "}
 				<span className="num tabular-nums">{fmtRate(value)}</span>
 			</span>
-			<span className="block whitespace-nowrap text-[11px] leading-tight text-slate-400">
-				{formatDate(date)}
-			</span>
+			{date ? (
+				<span className="block whitespace-nowrap text-[11px] leading-tight text-slate-400">
+					{formatDate(date)}
+				</span>
+			) : null}
 		</div>
 	);
 }
 
-export default function RangeExtremes({ range, coverageWindow = null }) {
+/**
+ * `showDates={false}` keeps the low and high figures but drops every date,
+ * for places such as the landing page whose stored figures would otherwise
+ * carry a date that goes out of date.
+ */
+export default function RangeExtremes({ range, coverageWindow = null, showDates = true }) {
 	const lowDate = range?.lowDate ?? null;
 	const highDate = range?.highDate ?? null;
 
@@ -38,11 +45,11 @@ export default function RangeExtremes({ range, coverageWindow = null }) {
 	return (
 		<>
 			<div className="mt-2 flex items-start justify-between gap-3" data-range-extremes>
-				<Extreme label="Low" value={range.low} date={lowDate} align="left" />
-				<Extreme label="High" value={range.high} date={highDate} align="right" />
-				{boundary && <span className="sr-only">This range spans more than one calendar year.</span>}
+				<Extreme label="Low" value={range.low} date={showDates ? lowDate : null} align="left" />
+				<Extreme label="High" value={range.high} date={showDates ? highDate : null} align="right" />
+				{showDates && boundary && <span className="sr-only">This range spans more than one calendar year.</span>}
 			</div>
-			<WindowDates coverageWindow={coverageWindow} />
+			{showDates && <WindowDates coverageWindow={coverageWindow} />}
 		</>
 	);
 }

@@ -17,6 +17,7 @@ import CurrencyRankings from "./features/rankings/CurrencyRankings";
 import AppNav from "./components/AppNav";
 import YourCurrencies from "./features/today/YourCurrencies";
 import AlertsPage from "./features/alerts/AlertsPage";
+import AccountPage from "./features/account/AccountPage";
 import ComparePage from "./features/compare/ComparePage";
 import { ROUTES, replacePairInUrl, useHashLocation } from "./hooks/useHashRoute";
 import { useSavedPairs } from "./hooks/useSavedPairs";
@@ -43,7 +44,7 @@ function App() {
 	const [amount, setAmount] = useState("100");
 	// Which pair opens: the one in the link (#/pair/GBP-NGN), else the first the
 	// visitor saved, else USD to their local currency (worked out below).
-	const { route, pair: urlPair, period: urlPeriod, pairs: urlPairs, seq: urlSeq } = useHashLocation();
+	const { route, pair: urlPair, period: urlPeriod, pairs: urlPairs, seq: urlSeq, view: urlView } = useHashLocation();
 	const savedPairs = useSavedPairs();
 	const [startPair] = useState(() => urlPair ?? savedPairs.pairs[0] ?? null);
 	const [fromCurrency, setFromCurrency] = useState(startPair?.base ?? "USD");
@@ -59,7 +60,10 @@ function App() {
 	const onRankings = FEATURES.STRENGTH && route === ROUTES.rankings;
 	const onCompare = route === ROUTES.compare;
 	const onAlerts = route === ROUTES.alerts;
-	const activeRoute = onRankings
+	const onAccount = route === ROUTES.account;
+	const activeRoute = onAccount
+		? ROUTES.account
+		: onRankings
 		? ROUTES.rankings
 		: onCompare
 			? ROUTES.compare
@@ -184,8 +188,19 @@ function App() {
 	}, [amount, amountNumber, fromCurrency, toCurrency, quote]);
 
 	useEffect(() => {
+		if (hasSetInitialCurrency || savedPairs.loading) return;
+
+		// A signed-in visitor's pairs arrive after the page has started, so the
+		// first of them is applied here rather than in startPair above.
+		const firstSaved = savedPairs.pairs[0];
+		if (firstSaved) {
+			setFromCurrency(firstSaved.base);
+			setToCurrency(firstSaved.quote);
+			setHasSetInitialCurrency(true);
+			return;
+		}
+
 		if (
-			hasSetInitialCurrency ||
 			isLoadingLocation ||
 			isLoadingCurrencies ||
 			!currencies
@@ -219,6 +234,8 @@ function App() {
 		isLoadingCurrencies,
 		hasSetInitialCurrency,
 		fromCurrency,
+		savedPairs.loading,
+		savedPairs.pairs,
 	]);
 
 	const conversionRate = quote?.rate ?? null;
@@ -320,7 +337,9 @@ function App() {
 					asOf={quoteAsOf ? formatDate(String(quoteAsOf).slice(0, 10)) : null}
 				/>
 
-				{onAlerts ? (
+				{onAccount ? (
+					<AccountPage view={urlView} />
+				) : onAlerts ? (
 					<AlertsPage />
 				) : onCompare ? (
 					<main className="w-full max-w-[1600px] m-auto mt-4">
@@ -353,6 +372,9 @@ function App() {
 						<aside aria-label="Your saved currency pairs" className="today-pairs min-w-0">
 							<YourCurrencies
 								pairs={savedPairs.pairs}
+								mode={savedPairs.mode}
+								isLoading={savedPairs.loading}
+								localCount={savedPairs.localCount}
 								current={currentPair}
 								isCurrentSaved={savedPairs.has(currentPair)}
 								onSave={savedPairs.add}

@@ -3,7 +3,7 @@ import CurrencyFlag from "../components/CurrencyFlag";
 import PickerControl from "../components/Picker";
 import { fmtChange } from "../features/rankings/rankingView";
 import { fmtRate } from "../services/rateFormat";
-import { AsOfTag } from "./fragments";
+import { RatesTag } from "./fragments";
 import { Reveal } from "./motion";
 import { currencyNames, findPair, pairKey } from "./snapshot";
 import Globe from "./globe/Globe";
@@ -115,7 +115,7 @@ export default function GlobeSection({ snapshot, selection, dispatch }) {
 
 					<h3 className="mt-8 text-[15px] font-semibold text-slate-900">Stored pairs</h3>
 					<div className="mt-1">
-						<AsOfTag asOf={snapshot.asOf} />
+						<RatesTag />
 					</div>
 					<ul className="mt-3 grid gap-1 sm:grid-cols-2">
 						{snapshot.pairs.map((p) => {

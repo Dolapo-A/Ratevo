@@ -377,11 +377,13 @@ export default function PairInsight({ response, isLoading, error, className = ""
 									</ul>
 								</Section>
 							)}
-							<Section title="How much history this is based on">
-								<p className="text-[13.5px] leading-[1.65] text-slate-600">
-									<InsightText text={insight.historicalContext} />
-								</p>
-							</Section>
+							{insight.historicalContext ? (
+								<Section title="How much history this is based on">
+									<p className="text-[13.5px] leading-[1.65] text-slate-600">
+										<InsightText text={insight.historicalContext} />
+									</p>
+								</Section>
+							) : null}
 						</div>
 					</div>
 				</div>

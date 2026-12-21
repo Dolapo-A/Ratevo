@@ -1,4 +1,7 @@
 import { BellAlertIcon, BoltIcon, EnvelopeIcon, SunIcon } from "@heroicons/react/24/outline";
+import { useAuth } from "../../auth/useAuth";
+import { ROUTES, accountHref, hrefFor } from "../../hooks/useHashRoute";
+import { setPendingAction } from "../../services/pendingAction";
 
 /**
  * Alerts, before the backend that sends them exists.
@@ -30,6 +33,39 @@ const PLANNED = [
 	},
 ];
 
+/**
+ * Alerts will belong to an account, so the page is open to read but signing
+ * in is where it leads. Someone sent to sign in from here comes back here.
+ */
+function AccountNote() {
+	const { status, user } = useAuth();
+	if (status === "signedIn") {
+		return (
+			<p className="mt-5 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-[15px] leading-relaxed text-slate-700 shadow-card">
+				You’re signed in as <strong className="font-semibold text-slate-900 [overflow-wrap:anywhere]">{user?.email}</strong>.
+				Alerts will use this account when they launch.
+			</p>
+		);
+	}
+	if (status !== "signedOut") return null;
+	const remember = () => setPendingAction({ returnTo: hrefFor(ROUTES.alerts) });
+	return (
+		<div className="mt-5 flex flex-wrap items-center gap-3">
+			<a
+				href={accountHref("create")}
+				onClick={remember}
+				className="pressable focus-ring rounded-xl bg-slate-900 px-4 py-2.5 text-[15px] font-semibold text-white hover:bg-slate-800"
+			>
+				Create a free account
+			</a>
+			<a href={accountHref("signin")} onClick={remember} className="focus-ring rounded text-[15px] font-semibold text-measured underline-offset-2 hover:underline">
+				Sign in
+			</a>
+			<p className="w-full text-[14px] text-slate-500">Alerts need an account, so we know where to send them.</p>
+		</div>
+	);
+}
+
 export default function AlertsPage() {
 	return (
 		<main className="mx-auto w-full max-w-screen-md pb-10 pt-6">
@@ -38,6 +74,7 @@ export default function AlertsPage() {
 				Alerts aren’t switched on yet. When they are, Ratevo will tell you when something you care about
 				happens, so you don’t have to keep checking.
 			</p>
+			<AccountNote />
 			<ul className="mt-6 grid gap-3 sm:grid-cols-2">
 				{PLANNED.map(({ icon: Icon, title, body }) => (
 					<li key={title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">

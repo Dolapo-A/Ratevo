@@ -13,11 +13,13 @@ import { useEffect, useState } from "react";
  *   #/compare           Pair comparison
  *   #/rankings          Currency rankings
  *   #/alerts            Alerts
+ *   #/account           Sign in, or the signed-in account
+ *   #/account/create    Create an account
  *
  * `#rankings` (no slash) still works, so links shared before this change keep
  * landing where they used to.
  */
-export const ROUTES = { home: "home", rankings: "rankings", compare: "compare", alerts: "alerts" };
+export const ROUTES = { home: "home", rankings: "rankings", compare: "compare", alerts: "alerts", account: "account" };
 
 const CODE = /^[A-Z]{3}$/;
 /** Periods a link may carry; the same list as config/periods.js. */
@@ -49,6 +51,9 @@ export function parseHash(hash) {
 		};
 	}
 	if (head === ROUTES.alerts) return { route: ROUTES.alerts, pair: null, period: null };
+	if (head === ROUTES.account) {
+		return { route: ROUTES.account, pair: null, period: null, view: rest === "create" ? "create" : "signin" };
+	}
 
 	if (head === "pair" && rest) {
 		const [base, quote] = rest.toUpperCase().split("-");
@@ -103,7 +108,13 @@ export function hrefFor(route) {
 	if (route === ROUTES.rankings) return "#/rankings";
 	if (route === ROUTES.compare) return "#/compare";
 	if (route === ROUTES.alerts) return "#/alerts";
+	if (route === ROUTES.account) return "#/account";
 	return "#/";
+}
+
+/** The sign-in page, or with "create" the create-account page. */
+export function accountHref(view) {
+	return view === "create" ? "#/account/create" : "#/account";
 }
 
 export function pairHref(base, quote, period) {
