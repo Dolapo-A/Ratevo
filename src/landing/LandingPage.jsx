@@ -1,6 +1,5 @@
 import { useMemo, useReducer, useState } from "react";
-import { ArrowRightIcon, ArrowsRightLeftIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
-import CurrencyFlag from "../components/CurrencyFlag";
+import { ArrowRightIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import Picker from "../components/Picker";
 import { ScoreBreakdown } from "../features/today/PairView";
 import { RankingsTable } from "../features/rankings/CurrencyRankings";
@@ -8,11 +7,12 @@ import { barScale, viewRows } from "../features/rankings/rankingView";
 import { REGIONS } from "../config/currencyRegions";
 import { fmtRate } from "../services/rateFormat";
 import { rangePositionPhrase } from "../services/plainLanguage";
-import { COMMON_CURRENCIES, FAQ, PLANNED } from "./content";
+import { FAQ, PLANNED } from "./content";
 import { SITE } from "./site";
-import { SNAPSHOT, asOfDate, pairKey, sliceHistory } from "./snapshot";
+import { SNAPSHOT, pairKey, sliceHistory } from "./snapshot";
+import { datelessInsight } from "./dateless";
 import { initialSelection, selectionReducer } from "./selection";
-import { AsOfTag, PairName, SavedPairsPreview } from "./fragments";
+import { PairName, RatesTag, SavedPairsPreview } from "./fragments";
 import { Reveal } from "./motion";
 import Dashboard from "./Dashboard";
 import GlobeSection from "./GlobeSection";
@@ -24,7 +24,7 @@ import GlobeSection from "./GlobeSection";
  *
  * The page is organised around the questions a person has about a rate, each
  * answered by the app's own components, fed by a stored snapshot of real
- * figures (snapshot.js) rather than live requests, and labelled with its date.
+ * figures (snapshot.js) rather than live requests, and shown without a date.
  * One shared selection (selection.js) drives the hero form, the dashboard and
  * the globe. Section ids come from LANDING_ANCHORS
  * in legacyRedirect.js: an id missing from that list would be redirected to
@@ -100,7 +100,7 @@ function Hero({ snapshot, selection, dispatch }) {
 	);
 }
 
-function ScoreSection({ snapshot, pair }) {
+function ScoreSection({ pair }) {
 	const { analytics, base, quote } = pair;
 	return (
 		<section id="questions" aria-labelledby="questions-title" className="border-t border-slate-200 bg-white py-20 lg:py-28">
@@ -116,9 +116,9 @@ function ScoreSection({ snapshot, pair }) {
 					</p>
 				</Reveal>
 				<div className="mt-10">
-					<AsOfTag asOf={snapshot.asOf}>
+					<RatesTag>
 						<PairName base={base} quote={quote} />
-					</AsOfTag>
+					</RatesTag>
 				</div>
 				{/* id="full-picture": the pair card's score pill links here, as it does in the app. */}
 				<div
@@ -139,17 +139,17 @@ function firstSentence(text) {
 	return (match ? match[0] : String(text || "")).trim();
 }
 
-function HowItWorks({ snapshot, pair }) {
+function HowItWorks({ pair }) {
 	const { analytics, insight, base, quote } = pair;
 	const r = analytics.range;
 	const days = r?.days ?? analytics.period;
 	const position = Number.isFinite(r?.position) ? r.position : null;
-	const summary = insight?.insight?.summary;
+	const summary = datelessInsight(insight)?.insight?.summary;
 	const steps = [
 		{
 			title: "Once a day, Ratevo records the rate",
 			body: "It stores the mid-market rate for every currency, building a history of daily rates to compare against.",
-			carry: `1 ${base} = ${fmtRate(analytics.currentRate)} ${quote}, recorded ${asOfDate(snapshot.asOf)}`,
+			carry: `1 ${base} = ${fmtRate(analytics.currentRate)} ${quote}`,
 			tone: "rate",
 		},
 		{
@@ -222,7 +222,7 @@ function HowItWorks({ snapshot, pair }) {
 }
 
 function Rankings({ snapshot }) {
-	const { rankings, asOf } = snapshot;
+	const { rankings } = snapshot;
 	const [order, setOrder] = useState("strongest");
 	const [region, setRegion] = useState("all");
 	const scale = barScale(rankings.rows);
@@ -244,9 +244,9 @@ function Rankings({ snapshot }) {
 						over the period you choose, so you can see where yours stands among the rest.
 					</p>
 					<div className="mt-6">
-						<AsOfTag asOf={asOf}>
+						<RatesTag>
 							Against {rankings.base}, over {rankings.spanDays} days
-						</AsOfTag>
+						</RatesTag>
 					</div>
 					<a href={SITE.rankingsPath} className={`${btnQuiet} mt-8`}>
 						Open the full rankings
@@ -301,7 +301,7 @@ function YourCurrencies({ snapshot }) {
 						They are kept on your device. No account, no sign-up.
 					</p>
 					<div className="mt-6">
-						<AsOfTag asOf={snapshot.asOf} />
+						<RatesTag />
 					</div>
 				</Reveal>
 				<Reveal className="mx-auto w-full max-w-[460px] lg:order-1">
@@ -459,8 +459,8 @@ export default function LandingPage({ snapshot = SNAPSHOT }) {
 			<main id="main">
 				<Hero snapshot={snapshot} selection={selection} dispatch={dispatch} />
 				<GlobeSection snapshot={snapshot} selection={selection} dispatch={dispatch} />
-				<ScoreSection snapshot={snapshot} pair={pair} />
-				<HowItWorks snapshot={snapshot} pair={pair} />
+				<ScoreSection pair={pair} />
+				<HowItWorks pair={pair} />
 				<Rankings snapshot={snapshot} />
 				<YourCurrencies snapshot={snapshot} />
 				<ComingNext />

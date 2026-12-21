@@ -3,7 +3,7 @@ import { PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import CurrencyFlag from "../../components/CurrencyFlag";
 import { useAnalytics } from "../../hooks/useAnalytics";
 import { useConversionHistory } from "../../hooks/useConversionHistory";
-import { pairHref } from "../../hooks/useHashRoute";
+import { accountHref, pairHref } from "../../hooks/useHashRoute";
 import formatRate from "../../services/rateFormatter";
 import { pairKey } from "../../services/savedPairs";
 
@@ -161,7 +161,27 @@ export function PairRowView({ pair, analytics, history, isLoading = false, selec
 	);
 }
 
-export default function YourCurrencies({ pairs, current, isCurrentSaved, onSave, onRemove }) {
+/** The line under the list: where the pairs are kept. */
+const KEPT = {
+	device: "Saved on this device only. No account needed.",
+	account: "Saved to your account, on every device you sign in on.",
+	guest: null,
+};
+
+/**
+ * `mode` comes from useSavedPairs: "account" (signed in), "guest" (accounts
+ * on, signed out: saving asks them to sign in) or "device" (no accounts).
+ */
+export default function YourCurrencies({
+	pairs,
+	current,
+	isCurrentSaved,
+	onSave,
+	onRemove,
+	mode = "device",
+	isLoading = false,
+	localCount = 0,
+}) {
 	const currentKey = current ? pairKey(current) : null;
 	const canSave = current && current.base && current.quote && current.base !== current.quote && !isCurrentSaved;
 
@@ -183,13 +203,23 @@ export default function YourCurrencies({ pairs, current, isCurrentSaved, onSave,
 						<PairRow key={pairKey(pair)} pair={pair} selected={pairKey(pair) === currentKey} onRemove={onRemove} />
 					))}
 				</ul>
+			) : isLoading ? (
+				<p className="px-1 text-[14px] text-slate-500 lg:px-2" aria-busy="true">
+					Loading your pairs…
+				</p>
+			) : mode === "guest" ? (
+				<p className="px-1 text-[14px] leading-relaxed text-slate-600 lg:px-2">
+					{localCount > 0
+						? `You have ${localCount} ${localCount === 1 ? "pair" : "pairs"} saved on this device. Sign in to keep ${localCount === 1 ? "it" : "them"} in your account.`
+						: "Sign in to save the pairs you check often. They’ll be here every time you come back, on any device."}
+				</p>
 			) : (
 				<p className="px-1 text-[14px] leading-relaxed text-slate-600 lg:px-2">
 					Save the pairs you check often and they’ll be here every time you come back, with what changed.
 				</p>
 			)}
 
-			{canSave ? (
+			{canSave && !isLoading ? (
 				<button
 					type="button"
 					onClick={() => onSave(current)}
@@ -199,9 +229,17 @@ export default function YourCurrencies({ pairs, current, isCurrentSaved, onSave,
 					Save {current.base} → {current.quote}
 				</button>
 			) : null}
-			<p className="mt-2 hidden px-2 text-[12.5px] leading-snug text-slate-500 lg:block">
-				Saved on this device only. No account needed.
-			</p>
+			{mode === "guest" ? (
+				<p className="mt-2 px-1 text-[12.5px] leading-snug text-slate-500 lg:px-2">
+					Saving asks you to{" "}
+					<a href={accountHref("signin")} className="focus-ring rounded font-medium text-measured underline-offset-2 hover:underline">
+						sign in
+					</a>{" "}
+					or create a free account.
+				</p>
+			) : KEPT[mode] ? (
+				<p className="mt-2 hidden px-2 text-[12.5px] leading-snug text-slate-500 lg:block">{KEPT[mode]}</p>
+			) : null}
 		</section>
 	);
 }

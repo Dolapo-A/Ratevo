@@ -85,3 +85,13 @@ function safeStorage() {
 		return null;
 	}
 }
+
+/** Forgets this device's list, once it has been copied into an account. */
+export function clearPairs(storage = safeStorage()) {
+	if (!storage) return;
+	try {
+		storage.removeItem(STORAGE_KEY);
+	} catch {
+		// Nothing to do: the list is simply left behind.
+	}
+}

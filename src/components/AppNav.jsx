@@ -1,5 +1,6 @@
 import { BellIcon, ChartBarIcon, HomeIcon, PresentationChartLineIcon } from "@heroicons/react/24/outline";
 import { ROUTES, hrefFor } from "../hooks/useHashRoute";
+import { useAuth } from "../auth/useAuth";
 
 /**
  * The app's navigation: a top bar on wider screens and a tab bar along the
@@ -23,6 +24,46 @@ function DataDate({ asOf }) {
 			Rates for {asOf}
 			<span className="hidden text-slate-500 lg:inline">· updated once a day</span>
 		</span>
+	);
+}
+
+/**
+ * Sign in, or the signed-in account. Shown in the top bar on every screen size
+ * (the phone tab bar keeps to the four pages). Hidden while the saved session is
+ * still being read, so it never flashes "Sign in" at someone who is signed in,
+ * and hidden entirely when accounts aren't configured.
+ */
+function AccountLink({ route }) {
+	const { status, user } = useAuth();
+	if (status !== "signedIn" && status !== "signedOut") return null;
+	const active = route === ROUTES.account;
+
+	if (status === "signedOut") {
+		return (
+			<a
+				href={hrefFor(ROUTES.account)}
+				aria-current={active ? "page" : undefined}
+				className="pressable focus-ring rounded-full border border-slate-300 bg-white px-4 py-1.5 text-[14px] font-semibold text-slate-800 hover:bg-slate-100"
+			>
+				Sign in
+			</a>
+		);
+	}
+
+	const initial = (user?.email || "?").trim().charAt(0).toUpperCase();
+	return (
+		<a
+			href={hrefFor(ROUTES.account)}
+			aria-current={active ? "page" : undefined}
+			aria-label={`Your account, signed in as ${user?.email ?? "you"}`}
+			title={user?.email}
+			className="pressable focus-ring flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pl-1 pr-3 text-[14px] font-medium text-slate-700 hover:bg-slate-100"
+		>
+			<span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-[13px] font-semibold text-white">
+				{initial}
+			</span>
+			Account
+		</a>
 	);
 }
 
@@ -59,7 +100,10 @@ export default function AppNav({ pages, route, asOf }) {
 						})}
 					</nav>
 				</div>
-				<DataDate asOf={asOf} />
+				<div className="flex items-center gap-2">
+					<DataDate asOf={asOf} />
+					<AccountLink route={route} />
+				</div>
 			</header>
 
 			<nav
