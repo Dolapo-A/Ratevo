@@ -11,6 +11,7 @@ import { compactPct } from "../../services/compactPct";
 import {
 	moveSentence,
 	notReadyYet,
+	pastYearSentence,
 	rangePositionPhrase,
 	risingDaysSentence,
 	SCORE_NOT_READY,
@@ -24,6 +25,7 @@ import {
 	volatilityName,
 	windowPhrase,
 } from "../../services/plainLanguage";
+import { HIGH_INFLATION_RULE, pastYearMove } from "../../services/highInflation";
 
 /**
  * The pair view: one place for each fact.
@@ -137,8 +139,8 @@ function EveryWindow({ change, base, quote }) {
 			</ul>
 			{items.some(([days]) => Math.abs(change[days]) >= EXTREME_MOVE_PCT) && (
 				<p className="mt-2 text-[12.5px] leading-snug text-possible">
-					Moves this large usually come from very high inflation or a currency being redenominated, not
-					ordinary trading.
+					Ordinary trading rarely moves a rate this much. It&apos;s usually very high inflation, or a currency
+					being redenominated (reissued with fewer zeros).
 				</p>
 			)}
 		</div>
@@ -173,6 +175,33 @@ function MoveLine({ analytics, base, quote, days }) {
 	);
 }
 
+/** From this window up, a high-inflation pair also states its past year. */
+const LONG_WINDOW_DAYS = 90;
+
+/**
+ * "NGN has lost 18.0% against USD over the past year.", for pairs with a
+ * high-inflation currency on 90D, 6M and 1Y. Always the measured year, so it
+ * reads the same on all three.
+ */
+function PastYearLine({ analytics, base, quote }) {
+	// The window asked for: the measured span can be a day short when a rate is missing.
+	if (!(analytics?.period >= LONG_WINDOW_DAYS)) return null;
+	const move = pastYearMove(base, quote, analytics?.change?.[365]);
+	const sentence = pastYearSentence(move);
+	if (!sentence) return null;
+	return (
+		<p data-past-year className="num mt-2 text-[14.5px] leading-snug tabular-nums text-slate-700">
+			{sentence}
+			<InfoTip label="the past-year change">
+				{move.code} is a high-inflation currency. {HIGH_INFLATION_RULE}
+				{move.code === quote
+					? ` This is the change in what 1 ${quote} buys, so it isn't the same as the change in 1 ${base}: if ${base} rises 25%, ${quote} loses 20%.`
+					: ""}
+			</InfoTip>
+		</p>
+	);
+}
+
 /**
  * The executive summary at the top of the pair view (backlog items 8 and 16).
  *
@@ -185,6 +214,7 @@ function MoveLine({ analytics, base, quote, days }) {
  * `children` is an optional side panel (the landing page puts its rankings
  * strip there). `onOpenDetail` lets the app switch to the section that holds
  * the full picture before following the link, which a plain anchor can't.
+ * `onTurn` adds a button that quotes the pair the other way round.
  */
 export function PairHero({
 	analytics,
@@ -194,6 +224,7 @@ export function PairHero({
 	children,
 	rateHeading: RateHeading = "h1",
 	onOpenDetail,
+	onTurn,
 	// false hides the "rate for <date>" label and the range's dates, for stored
 	// figures (the landing page) where a date would only show how old they are.
 	showDates = true,
@@ -241,6 +272,7 @@ export function PairHero({
 			</RateHeading>
 
 			<MoveLine analytics={analytics} base={base} quote={quote} days={days} />
+			<PastYearLine analytics={analytics} base={base} quote={quote} />
 
 			{interpretation && (
 				<p className="mt-2 max-w-[60ch] text-[14.5px] leading-relaxed text-slate-700" data-interpretation>
@@ -325,6 +357,15 @@ export function PairHero({
 									</span>
 								)}
 							</>
+						)}
+						{onTurn && (
+							<button
+								type="button"
+								onClick={onTurn}
+								className="pressable focus-ring rounded font-semibold text-measured underline underline-offset-2"
+							>
+								Show 1 {quote} in {base}
+							</button>
 						)}
 					</p>
 
@@ -446,7 +487,7 @@ export function FullPicture({ analytics, base, quote }) {
 					/>
 					<Tile
 						label="Momentum"
-						info="Whether the most recent moves are bigger or smaller than earlier in the period."
+						info="Whether the latest moves are bigger or smaller than the earlier ones."
 						value={momentum}
 						detail={momentumDetail}
 						missing={notEnough}
@@ -554,16 +595,18 @@ export function ScoreBreakdown({ analytics, base, quote }) {
 										0.20·steadiness
 									</div>
 									<p className="mt-2">
-										Each part is scored from 0 to 100 using the figures on this page for the{" "}
-										{windowPhrase(days)}, then combined with these fixed weights. The method is version{" "}
-										{detail?.version || "1.0.0"}, so the same rates always give the same score. Every part reads 50 when the rate has no clear direction, and leans up or down with the way it moved.
+										We score each part from 0 to 100 using the figures on this page for the{" "}
+										{windowPhrase(days)}, then combine them using these fixed weights, so the same rates always give
+										the same score. A part scores 50 when the rate has no clear direction, and goes above or below
+										that depending on which way it moved. This is method version {detail?.version || "1.0.0"}.
 									</p>
 								</div>
 							)}
 						</div>
 					)}
 					<p className="mt-3 text-[12.5px] text-slate-500 lg:col-start-1 lg:row-start-3">
-						Describes past movement only. Not a buy, sell or hold rating, and not a forecast.
+						The score only describes past movement. It isn&apos;t a buy, sell or hold rating, and it isn&apos;t a
+						forecast.
 					</p>
 				</>
 			)}

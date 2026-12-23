@@ -33,43 +33,43 @@ export const COMMON_CURRENCIES = [
 ];
 
 export const PLANNED = [
-	{ title: "Rate alerts", body: "Tell me when a rate reaches the number I am waiting for." },
+	{ title: "Rate alerts", body: "Tell me when a rate reaches the number I'm waiting for." },
 	{ title: "Unusual-day alerts", body: "Tell me when one of my pairs moves far more in a day than it normally does." },
 	{ title: "Morning brief", body: "One short note when my currencies have moved since yesterday." },
-	{ title: "What a past conversion is worth", body: "See what an amount I changed in the past would come to today." },
+	{ title: "What a past conversion is worth now", body: "See what money I changed in the past would get me today." },
 ];
 
 export const FAQ = [
 	{
 		q: "Are the rates live?",
-		a: "No. Ratevo records rates once a day, and every pair shows the date its rate is from. It is built for checking where a rate stands, not for trading by the minute.",
+		a: "No. Ratevo saves rates once a day, and every pair shows the date its rate is from. That's enough to check where a rate stands, but too slow for trading by the minute.",
 	},
 	{
 		q: "Where do the rates come from?",
-		a: "Ratevo uses mid-market rates from ExchangeRate-API. The mid-market rate is the midpoint between what banks pay for a currency and what they sell it for.",
+		a: "They're mid-market rates from ExchangeRate-API. The mid-market rate is the midpoint between what banks pay for a currency and what they sell it for.",
 	},
 	{
 		q: "Will I get this rate at my bank or money transfer service?",
-		a: "Usually not exactly. Banks and money transfer services normally give you less than the mid-market rate, and some add fees. Ratevo shows the mid-market rate so you have a fair reference to compare their offer against.",
+		a: "Probably not exactly. Banks and money transfer services normally give you less than the mid-market rate, and some add fees. Ratevo shows the mid-market rate so you have something fair to compare their offer with.",
 	},
 	{
 		q: "Is Ratevo financial advice?",
-		a: "No. Ratevo is for information only. It never moves money and never tells you to buy, sell or wait. It shows where a rate stands so you can decide for yourself.",
+		a: "No. Ratevo is for information only. It never moves money and never tells you to buy, sell or wait. It shows you where a rate stands, and the decision is yours.",
 	},
 	{
 		q: "How is the Ratevo Trend Score worked out?",
-		a: "The score is a number from 0 to 100 that describes how a pair has moved over a period. It combines four parts with fixed weights: how far the rate moved (30%), whether it is speeding up or slowing down (25%), its direction (25%) and how steady it has been (20%). 50 means no clear direction, 100 means rising strongly and steadily, and 0 means falling strongly and steadily. It describes the past and does not predict the future.",
+		a: "It's a number from 0 to 100 that describes how a pair has moved over a period. Four things go into it, each with a fixed weight: how far the rate moved (30%), whether it's speeding up or slowing down (25%), its direction (25%) and how steady it's been (20%). A score of 50 means no clear direction, 100 means rising strongly and steadily, and 0 means falling strongly and steadily. It describes the past and doesn't predict the future.",
 	},
 	{
 		q: "What does the AI do?",
-		a: "Ratevo works out every figure itself first. The AI then turns those measured figures into a few plain sentences. It does not add numbers of its own and it does not give advice.",
+		a: "Ratevo works out every figure first. The AI then turns those figures into a few plain sentences. It doesn't add numbers of its own, and it doesn't give advice.",
 	},
 	{
 		q: "What happens when a day of data is missing?",
-		a: "Ratevo says so. A missing day is shown as missing rather than filled in, and a figure that needs more history than Ratevo has tells you so instead of guessing.",
+		a: "Ratevo tells you. The day shows as missing and is never filled in. If a figure needs more history than Ratevo has, you'll see a note saying so instead of a guess.",
 	},
 	{
 		q: "Is Ratevo free?",
-		a: "Yes. Ratevo is free to use and you do not need an account. The pairs you save are kept on your own device.",
+		a: "Yes. Checking rates is free without an account. If you want to save your pairs, you can sign in with a free account.",
 	},
 ];

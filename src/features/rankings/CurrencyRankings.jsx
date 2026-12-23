@@ -14,6 +14,7 @@ import { REGIONS } from "../../config/currencyRegions";
 import { formatDate } from "../../services/dateFormat";
 import formatRate from "../../services/rateFormatter";
 import { SkeletonBlock } from "../../components/Skeleton";
+import { HIGH_INFLATION_RULE, isHighInflation, peakInflation, quoteOrder } from "../../services/highInflation";
 import {
 	CATEGORIES,
 	PAGE_SIZES,
@@ -42,11 +43,23 @@ import {
  * a percentage needs no explanation. Categories describe movement only; nothing
  * here calls a currency better or worse.
  *
- * Every row opens that currency's pair page, quoted currency-first (1 NGN in
+ * Every row opens that currency's pair page, quoted currency-first (1 EUR in
  * USD) with the period carried in the link, so the chart there moves the same
- * way as the figure here.
+ * way as the figure here. High-inflation currencies are the exception: they are
+ * always quoted second (1 USD in NGN).
  */
 
+/** "EUR to USD", or "USD to NGN" for a high-inflation currency. */
+function rowPairWords(code, base) {
+	const pair = quoteOrder(code, base);
+	return `${pair.base} to ${pair.quote}`;
+}
+
+/** "Prices rose 23% in 2025", under the name in the high-inflation view. */
+function inflationNote(row) {
+	const peak = peakInflation(row.code);
+	return peak ? `Prices rose ${peak.pct.toFixed(peak.pct < 100 ? 1 : 0)}% in ${peak.year}` : null;
+}
 
 /** A small segmented control, matching the chart's period filter. */
 function Segmented({ label, options, value, onChange, size = "sm" }) {
@@ -240,6 +253,7 @@ const bodyCell = "border-b border-slate-100 py-2.5 group-last:border-0";
  * @param {boolean}  [props.showVol]    show the volatility column
  * @param {number}   [props.period]     days, carried into row links
  * @param {string}   [props.context]    the sticky line above the headers
+ * @param {Function} [props.rowNote]    (row) => a short line under the name
  */
 export function RankingsTable({
 	rows,
@@ -252,6 +266,7 @@ export function RankingsTable({
 	showVol = false,
 	period,
 	context,
+	rowNote,
 }) {
 	const onKeyDown = useRowKeys();
 	const linked = Boolean(period);
@@ -325,7 +340,7 @@ export function RankingsTable({
 							sort={sort}
 							onSort={onSort}
 							align="right"
-							hint="Annualised volatility of daily changes against the base"
+							hint="How much the daily rate moves around, scaled up to a year"
 							className={`hidden w-28 pl-3 text-right sm:table-cell ${headCell}`}
 						/>
 					)}
@@ -374,7 +389,7 @@ export function RankingsTable({
 										<a
 											href={href}
 											data-row-link
-											aria-label={`${row.code}, ${row.name}: ${fmtChange(row.changePct)} against ${base}. Open ${row.code} to ${base}`}
+											aria-label={`${row.code}, ${row.name}: ${fmtChange(row.changePct)} against ${base}. Open ${rowPairWords(row.code, base)}`}
 											className="focus-ring rounded text-[13.5px] font-bold text-slate-900 underline-offset-2 group-hover:underline"
 										>
 											{row.code}
@@ -389,10 +404,14 @@ export function RankingsTable({
 								<p className="mt-0.5 truncate pl-7 text-[11.5px] text-slate-500 sm:hidden">
 									{row.name}
 								</p>
+								{rowNote && (
+									<p className="num mt-0.5 pl-7 text-[11.5px] leading-snug tabular-nums text-slate-500">
+										{rowNote(row)}
+									</p>
+								)}
 								{isExtreme(row.changePct) && (
 									<p className="mt-0.5 pl-7 text-[11px] leading-snug text-possible sm:pl-0">
-										Unusually large move, often from very high inflation or a currency
-										being redenominated.
+										This is an unusually large move. It often comes from very high inflation or a currency being redenominated.
 									</p>
 								)}
 							</td>
@@ -455,7 +474,7 @@ function EndList({ title, rows, base, period, empty, tone }) {
 							<a
 								href={rowHref(row.code, base, period)}
 								data-row-link
-								aria-label={`${row.code}, ${row.name}: ${fmtChange(row.changePct)} against ${base}. Open ${row.code} to ${base}`}
+								aria-label={`${row.code}, ${row.name}: ${fmtChange(row.changePct)} against ${base}. Open ${rowPairWords(row.code, base)}`}
 								className="focus-ring group flex min-h-[48px] items-center gap-2.5 px-3.5 py-2 transition-colors hover:bg-slate-50 focus-visible:bg-measured-soft/60"
 							>
 								<span className="num w-5 shrink-0 text-right text-[12px] font-semibold tabular-nums text-slate-400">
@@ -468,7 +487,7 @@ function EndList({ title, rows, base, period, empty, tone }) {
 								</span>
 								{isExtreme(row.changePct) && (
 									<span
-										title="Unusually large move, often from very high inflation or a currency being redenominated."
+										title="This is an unusually large move. It often comes from very high inflation or a currency being redenominated."
 										className="shrink-0 rounded-full bg-possible-soft px-1.5 py-0.5 text-[10.5px] font-semibold text-possible"
 									>
 										Unusual
@@ -569,6 +588,7 @@ export default function CurrencyRankings({ currencies }) {
 	const [search, setSearch] = useState("");
 	const [category, setCategory] = useState("all");
 	const [sign, setSign] = useState("all");
+	const [includeHigh, setIncludeHigh] = useState(false);
 	// null = the category's own order. A header click replaces it.
 	const [sort, setSort] = useState(null);
 	const [page, setPage] = useState(1);
@@ -591,10 +611,13 @@ export default function CurrencyRankings({ currencies }) {
 	const periodInfo = RANKING_PERIODS.find((p) => p.days === period) || RANKING_PERIODS[2];
 
 	const rows = useMemo(
-		() => categoryRows(strength?.rows, { category, region, search, sign, sort: effectiveSort }),
-		[strength, category, region, search, sign, effectiveSort]
+		() => categoryRows(strength?.rows, { category, region, search, sign, sort: effectiveSort, includeHigh }),
+		[strength, category, region, search, sign, effectiveSort, includeHigh]
 	);
-	const ends = useMemo(() => rankingEnds(strength?.rows, { region, search }), [strength, region, search]);
+	const ends = useMemo(
+		() => rankingEnds(strength?.rows, { region, search, includeHigh }),
+		[strength, region, search, includeHigh]
+	);
 	const scale = useMemo(() => barScale(strength?.rows), [strength]);
 	const pageInfo = paginate(rows, page, pageSize);
 	// Typing a search or picking a region starts again from page 1.
@@ -605,6 +628,7 @@ export default function CurrencyRankings({ currencies }) {
 		panelRef.current?.scrollTo?.({ top: 0 });
 	};
 	const total = strength?.rows?.filter((r) => !r.isBase).length ?? 0;
+	const highCount = strength?.rows?.filter((r) => !r.isBase && isHighInflation(r.code)).length ?? 0;
 	const filtered = region !== "all" || search.trim() !== "" || (category === "all" && sign !== "all");
 
 	const baseOptionList = useMemo(
@@ -707,8 +731,8 @@ export default function CurrencyRankings({ currencies }) {
 			<details className="group/read mb-4 rounded-xl border border-measured-line/70 bg-measured-soft/40 px-3.5 py-2 text-[12.5px] leading-relaxed text-slate-600">
 				<summary className="focus-ring flex cursor-pointer list-none items-baseline gap-2 rounded [&::-webkit-details-marker]:hidden">
 					<span className="min-w-0">
-						<b className="font-semibold text-slate-800">How to read this.</b> Each figure is the change in
-						value of 1 unit of that currency, priced in {base}.
+						<b className="font-semibold text-slate-800">How to read this.</b> Each figure shows how much 1 unit of
+						that currency has gained or lost in value, priced in {base}.
 					</span>
 					<span className="ml-auto shrink-0 text-[12px] font-semibold text-measured">
 						<span className="group-open/read:hidden">More</span>
@@ -723,8 +747,10 @@ export default function CurrencyRankings({ currencies }) {
 							{example.changePct > 0 ? "more" : "less"} {base} than on {fromDate}.{" "}
 						</>
 					) : null}
-					A rise or fall isn&apos;t good or bad in itself: a weaker currency helps exporters and costs
-					importers. Rows open that pair, quoted the same way round, over the same period.
+					A rise or fall isn&apos;t good or bad in itself: a weaker currency helps exporters but costs
+					importers. Open a row to see that pair the same way round, over the same period. High-inflation
+					currencies are the exception. They open with the other currency first, so a fall here shows up there
+					as a rise.
 				</p>
 			</details>
 
@@ -776,6 +802,42 @@ export default function CurrencyRankings({ currencies }) {
 						/>
 					)}
 				</div>
+
+				{cat.apart && highCount > 0 && (
+					<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-slate-600">
+						<label className="flex min-h-[32px] cursor-pointer items-center gap-2 font-semibold text-slate-700">
+							<input
+								type="checkbox"
+								checked={includeHigh}
+								onChange={(e) => {
+									setIncludeHigh(e.target.checked);
+									setPage(1);
+								}}
+								className="focus-ring h-4 w-4 accent-measured"
+							/>
+							Include high-inflation currencies
+						</label>
+						{!includeHigh && (
+							<span>
+								{highCount} left out.{" "}
+								<button
+									type="button"
+									onClick={() => chooseCategory("inflation")}
+									className="focus-ring rounded font-semibold text-measured underline underline-offset-2"
+								>
+									See them on their own
+								</button>
+							</span>
+						)}
+					</div>
+				)}
+				{cat.id === "inflation" && (
+					<p className="text-[12.5px] leading-relaxed text-slate-600" data-inflation-rule>
+						{HIGH_INFLATION_RULE}{" "}
+						High inflation doesn&apos;t always mean a falling exchange rate, so some of these may have
+						risen.
+					</p>
+				)}
 			</div>
 
 			{/* ---- body: fills the rest of the card on a laptop, so only the rows
@@ -789,13 +851,13 @@ export default function CurrencyRankings({ currencies }) {
 					Try a shorter period.
 				</Notice>
 			) : error || !strength ? (
-				<Notice>Rankings couldn&apos;t load right now. Please try again shortly.</Notice>
+				<Notice>We couldn&apos;t load the rankings. Please try again in a few minutes.</Notice>
 			) : cat.needs === "volatility" && isLoadingVolatility ? (
 				<TableSkeleton
 					label={`Measuring every day's move against ${base} over the last ${periodInfo.words}…`}
 				/>
 			) : cat.needs === "volatility" && volatilityError ? (
-				<Notice>Volatility couldn&apos;t be measured right now. Please try again shortly.</Notice>
+				<Notice>We couldn&apos;t measure volatility just now. Please try again in a few minutes.</Notice>
 			) : category === "ends" ? (
 				<div className="min-h-0 flex-1 overflow-y-auto">
 					<div className="grid gap-3 md:grid-cols-2">
@@ -832,13 +894,13 @@ export default function CurrencyRankings({ currencies }) {
 				<>
 					{(cat.id === "stable" || cat.id === "volatile") && strength.volatility && (
 						<p className="mb-2 text-[12px] leading-relaxed text-slate-500">
-							Volatility is how much the daily rate against {base} moves, annualised: the same
-							measure as the pair page.{" "}
+							Volatility is how much a currency&apos;s daily rate against {base} moves around, scaled up to a
+							year. The pair page uses the same measure.{" "}
 							{cat.id === "stable" && (
-								<>0% means no recorded change at all, usually a currency pegged to {base}. </>
+								<>0% means we recorded no change at all, usually because the currency is pegged to {base}.  </>
 							)}
-							{strength.volatility.datesRecorded} of {strength.volatility.expectedDates} days
-							recorded; missing days are skipped, never filled in.
+							We have rates for {strength.volatility.datesRecorded} of {strength.volatility.expectedDates} days.
+							Missing days are left out and never filled in.
 						</p>
 					)}
 					{rows.length === 0 ? (
@@ -869,6 +931,7 @@ export default function CurrencyRankings({ currencies }) {
 							showVol={wantsVolatility || hasVolatility}
 							period={period}
 							context={context}
+							rowNote={category === "inflation" ? inflationNote : undefined}
 						/>
 						</div>
 					)}
@@ -900,8 +963,7 @@ export default function CurrencyRankings({ currencies }) {
 					{category !== "ends" && (filtered || cat.id !== "all")
 						? `${rows.length} of ${total} currencies shown. `
 						: ""}
-					Mid-market rates, for information only. The rate a bank or money app gives you will
-					differ.
+					These are mid-market rates, for information only. Your bank or money app will give you a different rate.
 				</p>
 			)}
 		</section>

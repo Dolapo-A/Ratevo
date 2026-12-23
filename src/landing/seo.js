@@ -116,22 +116,22 @@ export function llmsTxt() {
 
 > ${SITE.description}
 
-Ratevo is a free web app. It needs no account, and saved pairs are kept on the visitor's own device.
+Ratevo is a free web app. Checking rates is free without an account. Sign in to save your pairs.
 
 ## What Ratevo shows for each currency pair
 
 - The conversion at today's mid-market rate, for 161 currencies.
 - Where today's rate sits between the lowest and highest rate of recent weeks.
-- Which way the rate is heading, and on how many days it rose.
+- Which way the rate is heading, and how many days it went up.
 - How much the rate usually moves in a day, in money terms.
-- Unusual days: single days that moved far more than the pair normally does.
-- The Ratevo Trend Score: 0 to 100, describing past movement only. It combines how far the rate moved (30%), whether it is speeding up or slowing down (25%), its direction (25%) and how steady it has been (20%).
-- A short plain-language summary written by AI from the figures Ratevo measured. The AI does not add numbers of its own.
+- Unusual days, when the pair moved far more than it normally does.
+- The Ratevo Trend Score: a number from 0 to 100 that describes past movement only. It combines how far the rate moved (30%), whether it's speeding up or slowing down (25%), its direction (25%) and how steady it's been (20%).
+- A short plain-language summary written by AI from the figures Ratevo measured. The AI doesn't add numbers of its own.
 - Currency rankings: which currencies gained and lost against a chosen currency over a chosen period.
 
 ## How it works
 
-Ratevo records mid-market rates once a day, so rates are daily, not live. It calculates every figure itself and says when data is missing instead of filling gaps. AI then puts those measured figures into plain words.
+Ratevo saves mid-market rates once a day, so they're daily rates, not live ones. It works out every figure itself, and when a day is missing it says so and leaves the gap. AI then puts those figures into plain words.
 
 ## Data source
 

@@ -675,7 +675,7 @@
 		grid-template-columns: 300px minmax(0, 1fr) 340px;
 		grid-template-areas:
 			"pairs hero conv"
-			"pairs chart chart"
+			"pairs chart conv"
 			"pairs insight insight"
 			"pairs full full"
 			"pairs more more"
@@ -685,15 +685,16 @@
 		position: sticky;
 		top: 16px;
 	}
-	/* Rate and converter share the top row; match their heights. */
-	.today-hero,
-	.today-conv {
-		position: static;
-		align-self: stretch;
+	/* The converter runs beside the rate and the chart. With what the amount got
+	   before under it, it is taller than the rate card, so sharing one row with
+	   it left the rate card half empty. */
+	.today-hero {
+		align-self: start;
 	}
-	.today-hero > section,
-	.today-conv > section {
-		height: 100%;
+	.today-conv {
+		align-self: start;
+		position: sticky;
+		top: 16px;
 	}
 }
 
@@ -707,14 +708,6 @@
 			"pairs full conv"
 			"pairs more conv"
 			"pairs data conv";
-	}
-	.today-conv {
-		align-self: start;
-		position: sticky;
-		top: 16px;
-	}
-	.today-conv > section {
-		height: auto;
 	}
 }
 

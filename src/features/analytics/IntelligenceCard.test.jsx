@@ -139,7 +139,7 @@ describe("the three measures speak in days and money", () => {
 		expect(dir.getByText("USD rising against NGN")).toBeInTheDocument();
 		expect(
 			dir.getByText(
-				"1 USD now buys 16.88 more NGN than 30 days ago (+1.3%). It rose on 16 of 30 recorded days."
+				"+1.3%: 1 USD now buys 16.88 more NGN than 30 days ago. It went up on 16 of the 30 days we could compare."
 			)
 		).toBeInTheDocument();
 	});
@@ -156,7 +156,7 @@ describe("the three measures speak in days and money", () => {
 		);
 		const dir = within(measure("Direction"));
 		expect(dir.getByText("USD falling sharply against NGN")).toBeInTheDocument();
-		expect(dir.getByText(/1 USD now buys 58\.80 fewer NGN than 30 days ago \(−4\.2%\)/)).toBeInTheDocument();
+		expect(dir.getByText(/−4\.2%: 1 USD now buys 58\.80 fewer NGN than 30 days ago/)).toBeInTheDocument();
 	});
 
 	test("volatility is a typical day's move, in the quote currency", () => {
@@ -165,7 +165,7 @@ describe("the three measures speak in days and money", () => {
 
 		expect(vol.getByText("Moderate swings")).toBeInTheDocument();
 		expect(
-			vol.getByText("On a typical day the rate moves about 0.6%, roughly 8 NGN per USD.")
+			vol.getByText("On a typical day the rate moves about 0.6%, or roughly 8 NGN per USD.")
 		).toBeInTheDocument();
 	});
 
@@ -183,7 +183,7 @@ describe("the three measures speak in days and money", () => {
 		for (const label of ["Last 90 days", "Direction", "How much it moves"]) {
 			const m = within(measure(label));
 			expect(m.getByText("—")).toBeInTheDocument();
-			expect(m.getByText("Available once we have 90 days of rates. We have 12 so far.")).toBeInTheDocument();
+			expect(m.getByText("We need 90 days of rates to show this. We have 12 so far.")).toBeInTheDocument();
 		}
 		expect(screen.queryByText("0")).not.toBeInTheDocument();
 	});
@@ -209,8 +209,8 @@ describe("the score says what it means", () => {
 		expect(screen.getByText("Speeding up or slowing down")).toBeInTheDocument();
 		expect(screen.getByText("Steadiness")).toBeInTheDocument();
 		expect(screen.getByText("USD gained 1.3% against NGN.")).toBeInTheDocument();
-		expect(screen.getByText("Recent moves are smaller than earlier in the period.")).toBeInTheDocument();
-		expect(screen.getByText("Mostly rising. It rose on 16 of 30 recorded days.")).toBeInTheDocument();
+		expect(screen.getByText("Recent moves have been smaller than the earlier ones.")).toBeInTheDocument();
+		expect(screen.getByText("Mostly rising. It went up on 16 of the 30 days we could compare.")).toBeInTheDocument();
 		// Only the heaviest part is called out; exact weights live in the method.
 		expect(screen.getAllByText("big factor")).toHaveLength(1);
 		expect(screen.queryByText(/score =/)).not.toBeInTheDocument();

@@ -208,7 +208,7 @@ function CurrencyModal({
 							id="currency-modal-title"
 							className="text-lg font-semibold tracking-tight"
 						>
-							Select Currency
+							Choose a currency
 						</h2>
 						<button
 							type="button"

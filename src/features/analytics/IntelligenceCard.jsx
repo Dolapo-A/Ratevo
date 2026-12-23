@@ -452,9 +452,10 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 										0.25·direction + 0.20·steadiness
 									</div>
 									<p className="mt-2">
-										Each part is scored from 0 to 100 using the figures above for the {windowPhrase(days)},
-										then combined with these fixed weights. The method is version{" "}
-										{detail?.version || "1.0.0"}, so the same rates always give the same score. Every part reads 50 when the rate has no clear direction, and leans up or down with the way it moved.
+										We score each part from 0 to 100 using the figures above for the {windowPhrase(days)}, then
+										combine them using these fixed weights, so the same rates always give the same score. A part
+										scores 50 when the rate has no clear direction, and goes above or below that depending on
+										which way it moved. This is method version {detail?.version || "1.0.0"}.
 									</p>
 								</div>
 							)}

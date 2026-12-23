@@ -20,6 +20,7 @@ import { formatDate } from "../../services/dateFormat";
 import { fmtRate } from "../../services/rateFormat";
 import { pairHref } from "../../hooks/useHashRoute";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { quoteOrder } from "../../services/highInflation";
 import { buildComparison, compareHref, fmtValue, seriesKey, startingPairs } from "./comparison";
 
 /**
@@ -106,7 +107,9 @@ function AddPair({ currencies, existing, onAdd, disabled }) {
 	const options = useMemo(() => currencyOptions(currencies), [currencies]);
 	const [base, setBase] = useState("USD");
 	const [quote, setQuote] = useState("EUR");
-	const key = `${base}-${quote}`;
+	// A high-inflation currency goes second, as everywhere; Flip turns it round.
+	const pair = quoteOrder(base, quote);
+	const key = `${pair.base}-${pair.quote}`;
 	const invalid = base === quote || existing.includes(key);
 	const field = (label, value, set) => (
 		<Picker
@@ -131,7 +134,7 @@ function AddPair({ currencies, existing, onAdd, disabled }) {
 			className="flex flex-wrap items-end gap-2"
 			onSubmit={(e) => {
 				e.preventDefault();
-				if (!invalid && !disabled) onAdd({ base, quote });
+				if (!invalid && !disabled) onAdd({ base: pair.base, quote: pair.quote });
 			}}
 		>
 			{field("From", base, setBase)}
@@ -156,7 +159,17 @@ function AddPair({ currencies, existing, onAdd, disabled }) {
 	);
 }
 
-export default function ComparePage({ currencies, savedPairs = [], initial }) {
+/** Saved pairs the way the app quotes them, without the doubles that can create. */
+function quotedPairs(saved) {
+	const seen = new Set();
+	return saved
+		.map((p) => quoteOrder(p.base, p.quote))
+		.map(({ base, quote }) => ({ base, quote }))
+		.filter((p) => !seen.has(seriesKey(p)) && seen.add(seriesKey(p)));
+}
+
+export default function ComparePage({ currencies, savedPairs: saved = [], initial }) {
+	const savedPairs = useMemo(() => quotedPairs(saved), [saved]);
 	const [pairs, setPairs] = useState(() =>
 		(initial?.pairs?.length ? initial.pairs : startingPairs(savedPairs)).slice(0, MAX_COMPARE)
 	);
@@ -233,8 +246,8 @@ export default function ComparePage({ currencies, savedPairs = [], initial }) {
 					{baselineWords && (
 						<p className="mt-1.5 text-[12.5px] text-slate-500" data-baseline>
 							Every line starts at <b className="font-semibold text-slate-700">{mode === "index" ? "100" : "0%"}</b> on{" "}
-							<b className="font-semibold text-slate-700">{baselineWords}</b>, the first day all of them have a rate,
-							through {formatDate(comparison.end, { long: true })}.
+							<b className="font-semibold text-slate-700">{baselineWords}</b>, the first day they all have a rate,
+							and runs to {formatDate(comparison.end, { long: true })}.
 						</p>
 					)}
 				</div>
@@ -259,7 +272,7 @@ export default function ComparePage({ currencies, savedPairs = [], initial }) {
 
 			<p className="mb-4 rounded-xl border border-measured-line/70 bg-measured-soft/40 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-slate-600">
 				<b className="font-semibold text-slate-800">How to read this.</b>{" "}Rates this different in size can&apos;t share
-				an axis, so each line shows its {mode === "index" ? "rate as an index, where the start is 100" : "% change since the start"}.
+				an axis, so each line shows its {mode === "index" ? "rate as an index that starts at 100" : "% change since the start"}.
 				A line going up means 1 unit of the first currency buys more of the second. Use{" "}
 				<ArrowsRightLeftIcon aria-label="flip" className="inline h-3.5 w-3.5 align-[-2px]" /> to turn a pair round so
 				every line reads the same way.
@@ -275,8 +288,8 @@ export default function ComparePage({ currencies, savedPairs = [], initial }) {
 					</div>
 				) : !comparison.baseline ? (
 					<div className="grid h-[200px] place-items-center rounded-xl border border-dashed border-slate-200 px-6 text-center text-[13px] text-slate-500">
-						These pairs don&apos;t share a day with a rate in this period yet, so there is no fair starting point. Try a
-						longer period.
+						There&apos;s no day in this period when all of these pairs have a rate, so there&apos;s no fair place to start.
+						Try a longer period.
 					</div>
 				) : (
 					<figure aria-label={`Line chart comparing ${keys.map((k) => k.replace("-", " to ")).join(", ")}`}>
@@ -441,8 +454,8 @@ export default function ComparePage({ currencies, savedPairs = [], initial }) {
 			</div>
 
 			<p className="mt-4 text-[11px] leading-relaxed text-slate-400">
-				Ratevo daily mid-market rates. Shaded days have no rate for at least one pair: the line joins the days either
-				side, but nothing is filled in. For information only.
+				These are Ratevo&apos;s daily mid-market rates, for information only. On shaded days at least one pair has no
+				rate. The line joins the days on either side, but we don&apos;t fill anything in.
 			</p>
 		</section>
 	);

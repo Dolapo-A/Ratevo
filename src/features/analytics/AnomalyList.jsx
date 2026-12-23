@@ -31,7 +31,7 @@ export default function AnomalyList({ analytics }) {
 					Unusual days
 				</span>
 				<span className="text-[12.5px] font-bold text-slate-900">
-					{n} {n === 1 ? "day" : "days"} in the {windowPhrase(days)} moved much more than normal
+					The rate moved much more than normal on {n} {n === 1 ? "day" : "days"} in the {windowPhrase(days)}
 				</span>
 			</div>
 

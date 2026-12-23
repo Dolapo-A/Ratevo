@@ -54,7 +54,7 @@ export function SavedPairsPreview({ saved }) {
 					/>
 				))}
 			</ul>
-			<p className="px-2 pb-1 pt-2 text-[12.5px] text-slate-600">Saved on this device only. No account needed.</p>
+			<p className="px-2 pb-1 pt-2 text-[12.5px] text-slate-600">Saved to your account, on every device you sign in on.</p>
 		</div>
 	);
 }

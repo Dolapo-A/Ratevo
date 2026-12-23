@@ -24,13 +24,13 @@ export default function CoverageNote({ analytics }) {
 			<p>
 				{`We've recorded rates for this pair once a day since ${since}, ${coverage.available} ${
 					coverage.available === 1 ? "day" : "days"
-				} so far, and we add a new day's rate every day.`}
+				} so far, and we add a new one every day.`}
 			</p>
 			{missing.length > 0 && (
 				<p>
 					The {missing.join(", ")} {missing.length === 1 ? "view needs" : "views need"} more history
-					than that, so {missing.length === 1 ? "it's" : "they're"} hidden until then rather than
-					estimated.
+					than that, so {missing.length === 1 ? "it's" : "they're"} hidden until then. We
+					don’t estimate the missing part.
 				</p>
 			)}
 		</div>

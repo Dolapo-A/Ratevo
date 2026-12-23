@@ -4,6 +4,7 @@ import CurrencyFlag from "../../components/CurrencyFlag";
 import Picker, { currencyOptions } from "../../components/Picker";
 import formatRate from "../../services/rateFormatter";
 import { formatDate } from "../../services/dateFormat";
+import { isHighInflation } from "../../services/highInflation";
 import { groupDigits, sanitizeAmountInput, formatConverted, figureSizeClass } from "../../services/amountFormat";
 import { AmountSkeleton, CurrencyChipSkeleton, InlineValueSkeleton, LoadingRegion } from "../../components/Skeleton";
 
@@ -18,6 +19,22 @@ import { AmountSkeleton, CurrencyChipSkeleton, InlineValueSkeleton, LoadingRegio
  * The "indicative" note sits right under the result rather than at the foot of
  * the card, because that is the moment a reader decides what the figure means.
  */
+
+/** "30 days ago", in the words the list under the converter uses. */
+const AGO = { 30: "30 days ago", 90: "90 days ago", 180: "6 months ago", 365: "1 year ago" };
+
+/**
+ * How many units to quote the reverse rate for. One naira is a fraction of a
+ * US cent, so for a high-inflation currency the line says what 1,000 (or
+ * 1,000,000) buys, enough to be worth at least 0.01.
+ */
+function reverseUnits(code, rate) {
+	if (!isHighInflation(code) || !(rate > 0)) return 1;
+	let units = 1;
+	while (units / rate < 0.01 && units < 1e9) units *= 1000;
+	return units;
+}
+
 export default function Converter({
 	amount,
 	onAmountChange,
@@ -28,7 +45,7 @@ export default function Converter({
 	convertedAmount,
 	isConverting,
 	isPickingTarget,
-	monthAgo,
+	past = null,
 	onSelect,
 	onSwap,
 	className = "",
@@ -46,6 +63,7 @@ export default function Converter({
 
 	const convertedFigure = formatConverted(convertedAmount);
 	const samePair = fromCurrency === toCurrency;
+	const units = reverseUnits(toCurrency, conversionRate);
 
 	return (
 		<section
@@ -144,8 +162,8 @@ export default function Converter({
 				<p className="mt-2.5 flex items-start gap-1.5 text-[12.5px] leading-snug text-slate-600" data-indicative>
 					<InformationCircleIcon aria-hidden="true" className="mt-px h-4 w-4 shrink-0 text-slate-500" />
 					<span>
-						Indicative, at the mid-market rate. Your bank or transfer provider may offer a different rate
-						after fees or margins.
+						This is a guide, worked out at the mid-market rate. Your bank or transfer service may give you a
+						different rate once it adds its margin or fees.
 					</span>
 				</p>
 
@@ -157,23 +175,49 @@ export default function Converter({
 								<InlineValueSkeleton widthClass="w-28" />
 							) : (
 								<>
-									1 {toCurrency} = {conversionRate && !samePair ? formatRate(1 / conversionRate) : "—"} {fromCurrency}
+									{groupDigits(units)} {toCurrency} ={" "}
+									{conversionRate && !samePair ? formatRate(units / conversionRate) : "—"} {fromCurrency}
 								</>
 							)}
 						</dd>
 					</div>
-					{monthAgo ? (
-						<div data-month-ago className="num text-[13px] leading-snug tabular-nums text-slate-700">
-							On {formatDate(monthAgo.date)}, {groupDigits(amount)} {fromCurrency} got{" "}
-							{formatConverted(monthAgo.then, toCurrency)}, so you get{" "}
-							<b className={monthAgo.diff >= 0 ? "text-direction-up" : "text-direction-down"}>
-								{formatConverted(Math.abs(monthAgo.diff), toCurrency)} {monthAgo.diff >= 0 ? "more" : "less"}
-							</b>{" "}
-							today.
-						</div>
-					) : null}
 				</dl>
 
+				{past?.rows.length > 0 && (
+					<div className="mt-3 border-t border-slate-200 pt-3" data-past-amounts>
+						<h3 className="text-[13px] font-semibold text-slate-600">
+							What {groupDigits(past.amount)} {fromCurrency} got you before
+						</h3>
+						<ul className="mt-1.5 space-y-2">
+							{past.rows.map((p) => {
+								const same = Math.abs(p.diff) < 0.005;
+								return (
+									<li
+										key={p.days}
+										data-ago={p.days}
+										className="flex flex-wrap items-baseline justify-between gap-x-3 text-[13px] leading-snug"
+									>
+										<span className="text-slate-700">
+											{AGO[p.days]} <span className="text-[12px] text-slate-500">{formatDate(p.date)}</span>
+										</span>
+										<span className="num ml-auto text-right tabular-nums text-slate-900">
+											{formatConverted(p.then, toCurrency)}
+										</span>
+										<span
+											className={`num w-full text-right text-[12.5px] tabular-nums ${
+												same ? "text-slate-600" : p.diff > 0 ? "text-direction-up" : "text-direction-down"
+											}`}
+										>
+											{same
+												? "The same today"
+												: `You get ${formatConverted(Math.abs(p.diff))} ${p.diff > 0 ? "more" : "less"} today`}
+										</span>
+									</li>
+								);
+							})}
+						</ul>
+					</div>
+				)}
 			</LoadingRegion>
 		</section>
 	);

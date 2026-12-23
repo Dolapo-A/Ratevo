@@ -83,9 +83,16 @@ describe("the chart tooltip", () => {
 		expect(screen.getByText(/Very unusual day/)).toBeInTheDocument();
 	});
 
+	test("does not call a move across a missing day a one-day move", () => {
+		show({ day: "2026-11-22", value: 1, dayChangePct: 1.76, afterGap: true, anomaly: { severity: "high", spanDays: 2 } });
+		const tip = document.querySelector("[data-chart-tooltip]");
+		expect(tip).toHaveTextContent("Very unusual move. It covers 2 days");
+		expect(tip).not.toHaveTextContent("one-day");
+	});
+
 	test("says a missing day has no rate instead of showing one", () => {
 		show({ day: "2026-11-03", value: null, missing: true });
-		expect(document.querySelector("[data-chart-tooltip]")).toHaveTextContent("No rate recorded for this day");
+		expect(document.querySelector("[data-chart-tooltip]")).toHaveTextContent("We have no rate for this day");
 		expect(screen.queryByText(/1 USD =/)).not.toBeInTheDocument();
 	});
 

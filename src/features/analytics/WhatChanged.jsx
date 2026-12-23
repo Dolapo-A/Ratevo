@@ -169,7 +169,7 @@ export default function WhatChanged({ analytics }) {
 					<p className="text-[12px] font-bold text-possible">Not enough history to compare yet</p>
 					<p className="mt-0.5 text-[11.5px] leading-relaxed text-possible/90">
 						To compare the {windowPhrase(days)} with the {spanPhrase(days)} before, we need more days
-						of rates. This will appear automatically once we have them.
+						of rates. You’ll see it here once we have them.
 					</p>
 				</div>
 			</div>

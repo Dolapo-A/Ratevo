@@ -57,7 +57,7 @@ describe("the pair hero", () => {
 	test("is an executive summary: the move, one line of interpretation, and range position said once", () => {
 		render(<PairHero analytics={analytics} base="USD" quote="NGN" />);
 		expect(document.querySelector("[data-move-line]")).toHaveTextContent(
-			"1 USD now buys 17.54 more NGN than 30 days ago (+1.3%)."
+			"+1.3%: 1 USD now buys 17.54 more NGN than 30 days ago."
 		);
 		// The interpretation leaves range position to the track beside it.
 		const interpretation = document.querySelector("[data-interpretation]");
@@ -75,6 +75,32 @@ describe("the pair hero", () => {
 	});
 });
 
+describe("a pair with a high-inflation currency", () => {
+	const long = { ...analytics, period: 90, range: { ...analytics.range, days: 90 }, change: { 90: 5, 365: 25 } };
+	const line = () => document.querySelector("[data-past-year]");
+
+	test("states its measured past year on long windows, from the high-inflation side", () => {
+		render(<PairHero analytics={long} base="USD" quote="NGN" />);
+		expect(line()).toHaveTextContent("NGN has lost 20.0% against USD over the past year.");
+	});
+
+	test("leaves it out on short windows, ordinary pairs, and without a year of rates", () => {
+		const { rerender } = render(<PairHero analytics={analytics} base="USD" quote="NGN" />);
+		expect(line()).toBeNull();
+		rerender(<PairHero analytics={long} base="USD" quote="EUR" />);
+		expect(line()).toBeNull();
+		rerender(<PairHero analytics={{ ...long, change: { 90: 5, 365: null } }} base="USD" quote="NGN" />);
+		expect(line()).toBeNull();
+	});
+
+	test("can be turned round when the page allows it", () => {
+		const turned = [];
+		render(<PairHero analytics={analytics} base="USD" quote="NGN" onTurn={() => turned.push(1)} />);
+		fireEvent.click(screen.getByRole("button", { name: "Show 1 NGN in USD" }));
+		expect(turned).toHaveLength(1);
+	});
+});
+
 describe("the full picture", () => {
 	test("shows direction, momentum and swings, without repeating the rate card", () => {
 		render(
@@ -86,7 +112,7 @@ describe("the full picture", () => {
 		);
 		const section = screen.getByRole("region", { name: "The full picture" });
 		expect(within(section).getByText(/USD rising against NGN/)).toBeInTheDocument();
-		expect(within(section).getByText("It rose on 16 of 28 recorded days.")).toBeInTheDocument();
+		expect(within(section).getByText("It went up on 16 of the 28 days we could compare.")).toBeInTheDocument();
 		expect(within(section).getByText("Steady pace")).toBeInTheDocument();
 		expect(within(section).getByText(/Over a year that adds up to about 9%/)).toBeInTheDocument();
 		// The move and range position are the rate card's; not said again here.

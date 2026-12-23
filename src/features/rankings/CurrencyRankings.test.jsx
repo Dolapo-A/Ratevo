@@ -97,7 +97,7 @@ describe("CurrencyRankings", () => {
 		expect(pickerButton(document.body, "Compared with")).toHaveTextContent("USD");
 		expect(document.getElementById("rankings-headline")).toHaveTextContent(/^Value against .* over the last 30 days$/);
 		const read = screen.getByText(/How to read this/).closest("details");
-		expect(read).toHaveTextContent("change in value of 1 unit of that currency, priced in USD");
+		expect(read).toHaveTextContent("how much 1 unit of that currency has gained or lost in value, priced in USD");
 		expect(read).toHaveTextContent(/isn.t good or bad/);
 	});
 
@@ -122,6 +122,8 @@ describe("CurrencyRankings", () => {
 		await userEvent.click(screen.getByRole("button", { name: "Fell" }));
 		expect(codesInTable()).toEqual(["COP", "NGN"]);
 		await userEvent.click(screen.getByRole("button", { name: "Biggest losers" }));
+		expect(codesInTable()).toEqual(["COP"]);
+		await userEvent.click(screen.getByRole("checkbox", { name: "Include high-inflation currencies" }));
 		expect(codesInTable()).toEqual(["COP", "NGN"]);
 		await userEvent.click(screen.getByRole("button", { name: "Biggest gainers" }));
 		expect(codesInTable()).toEqual(["UGX"]);
@@ -131,13 +133,25 @@ describe("CurrencyRankings", () => {
 		renderIt();
 		await screen.findByRole("table");
 		await userEvent.click(screen.getByRole("button", { name: "Top & bottom 10" }));
+		await userEvent.click(screen.getByRole("checkbox", { name: "Include high-inflation currencies" }));
 		const rose = screen.getByRole("region", { name: "Rose most against USD" });
 		const fell = screen.getByRole("region", { name: "Fell most against USD" });
 		expect(within(rose).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["#/pair/UGX-USD/30"]);
 		expect(within(fell).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([
 			"#/pair/COP-USD/30",
-			"#/pair/NGN-USD/30",
+			"#/pair/USD-NGN/30",
 		]);
+	});
+
+	test("the high-inflation view lists them with the figure that put them there", async () => {
+		renderIt();
+		await screen.findByRole("table");
+		await userEvent.click(screen.getByRole("button", { name: "Biggest losers" }));
+		expect(screen.getByText(/1 left out/)).toBeInTheDocument();
+		await userEvent.click(screen.getByRole("button", { name: "See them on their own" }));
+		expect(codesInTable()).toEqual(["NGN"]);
+		expect(screen.getByRole("table")).toHaveTextContent(/Prices rose [\d.]+% in \d{4}/);
+		expect(document.querySelector("[data-inflation-rule]")).toHaveTextContent(/10% or more .* IMF/);
 	});
 
 	test("rows open the pair, currency first, with the period", async () => {

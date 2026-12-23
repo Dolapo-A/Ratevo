@@ -27,6 +27,8 @@ import { DEFAULT_PERIOD, getPeriod } from "./config/periods";
 import { useAnalytics } from "./hooks/useAnalytics";
 import { useInsight } from "./hooks/useInsight";
 import { pickTargetCurrency, selectCurrency } from "./services/currencyPair";
+import { pastAmounts } from "./services/pastAmounts";
+import { quoteOrder, weakSide } from "./services/highInflation";
 import { anomaliesInView } from "./services/plainLanguage";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { IntelligenceCardSkeleton, NoteSkeleton } from "./components/Skeleton";
@@ -105,6 +107,18 @@ function App() {
 	const currentPair = { base: fromCurrency, quote: toCurrency };
 	const analyticsPeriod = getPeriod(period).analyticsDays;
 
+	// The way round the rate, chart and analysis are quoted. A pair with a
+	// high-inflation currency puts the other currency first (1 USD = 1,384 NGN)
+	// even when the converter goes from NGN to USD. The visitor can turn it
+	// round; `turnedPair` remembers which pair they did that for, so the choice
+	// doesn't carry over to the next one.
+	const [turnedPair, setTurnedPair] = useState(null);
+	const pairId = `${fromCurrency}-${toCurrency}`;
+	const defaultView = quoteOrder(fromCurrency, toCurrency);
+	const isTurned = turnedPair === pairId;
+	const view = isTurned ? { base: defaultView.quote, quote: defaultView.base } : defaultView;
+	const canTurn = fromCurrency !== toCurrency && weakSide(fromCurrency, toCurrency) !== null;
+
 	// Below lg the pair view shows one section at a time (Overview, Analysis,
 	// Data & methodology); from lg up it is a workspace that shows them all.
 	const isWorkspace = useMediaQuery("(min-width: 1024px)");
@@ -143,16 +157,16 @@ function App() {
 	// card both read from it, and the panel below receives it rather than asking
 	// again — so there is one source for the figures on screen.
 	const { analytics, isLoadingAnalytics } = useAnalytics(
-		fromCurrency,
-		toCurrency,
+		view.base,
+		view.quote,
 		analyticsPeriod
 	);
 
 	// The AI pair summary, for the same pair and window as the analytics above,
 	// so the words always describe the figures on screen. Behind its own flag.
 	const insight = useInsight(
-		fromCurrency,
-		toCurrency,
+		view.base,
+		view.quote,
 		analyticsPeriod,
 		FEATURES.INSIGHT_PANEL
 	);
@@ -161,7 +175,7 @@ function App() {
 		history,
 		queryError: historyError,
 		isLoading: isLoadingHistory,
-	} = useConversionHistory(fromCurrency, toCurrency, period);
+	} = useConversionHistory(view.base, view.quote, period);
 
 	const {
 		quote,
@@ -240,30 +254,20 @@ function App() {
 
 	const conversionRate = quote?.rate ?? null;
 
-	// What the same amount got 30 days ago. Answers "am I getting more or less
-	// than last month?" in money.
-	//
-	// "Then" is the rate the engine actually recorded at the start of its 30D
-	// window, with its date, not a level back-solved from today's rate and a
-	// percentage. It is shown only when the converter's rate is from the same
-	// day the engine's window ends on (both legs of the quote included), so the
-	// difference is between two recorded rates exactly one window apart. On any
-	// other day the line is left out rather than mixing two sources.
-	const move30 = analytics?.moves?.["30"] ?? null;
+	// What the same amount got at the start of each longer window. Only when both
+	// legs of the quote are from the same day; services/pastAmounts.js has the rest
+	// of the rules.
 	const quoteDay = quote?.base?.asOf && quote.base.asOf === quote?.quote?.asOf ? String(quote.base.asOf).slice(0, 10) : null;
-	const monthAgo =
-		conversionRate &&
-		amountNumber > 0 &&
-		fromCurrency !== toCurrency &&
-		Number.isFinite(move30?.from) &&
-		quoteDay !== null &&
-		quoteDay === move30.toDate
-			? {
-					then: amountNumber * move30.from,
-					diff: amountNumber * conversionRate - amountNumber * move30.from,
-					date: move30.fromDate,
-				}
-			: null;
+	const past =
+		fromCurrency === toCurrency
+			? null
+			: pastAmounts({
+					amount: amountNumber,
+					rate: conversionRate,
+					rateDate: quoteDay,
+					moves: analytics?.moves,
+					inverted: view.base !== fromCurrency,
+				});
 
 	// What the converter is still waiting on. Kept separate from the analytics and
 	// history states because those have their own regions — a slow chart must not
@@ -343,7 +347,7 @@ function App() {
 					<AlertsPage />
 				) : onCompare ? (
 					<main className="w-full max-w-[1600px] m-auto mt-4">
-						<ErrorBoundary label="The pair comparison could not be displayed.">
+						<ErrorBoundary label="We couldn't show the pair comparison.">
 							<ComparePage
 								// A new compare link (pasted, or from back/forward) starts afresh.
 								key={urlSeq ?? 0}
@@ -355,7 +359,7 @@ function App() {
 					</main>
 				) : onRankings ? (
 					<main className="w-full max-w-[1600px] m-auto mt-4">
-						<ErrorBoundary label="The currency rankings could not be displayed.">
+						<ErrorBoundary label="We couldn't show the currency rankings.">
 							<CurrencyRankings currencies={currencies} />
 						</ErrorBoundary>
 					</main>
@@ -385,10 +389,11 @@ function App() {
 						<div className="today-hero min-w-0">
 							<PairHero
 								analytics={analytics}
-								base={fromCurrency}
-								quote={toCurrency}
+								base={view.base}
+								quote={view.quote}
 								isLoading={isLoadingAnalytics}
 								onOpenDetail={openDetail}
+								onTurn={canTurn ? () => setTurnedPair(isTurned ? null : pairId) : undefined}
 							/>
 						</div>
 
@@ -403,21 +408,21 @@ function App() {
 								convertedAmount={convertedAmount}
 								isConverting={isConvertingRate}
 								isPickingTarget={isLoadingLocation || isLoadingCurrencies || isLoadingQuote}
-								monthAgo={monthAgo}
+								past={past}
 								onSelect={handleSelectCurrency}
 								onSwap={handleSwapCurrencies}
 							/>
 						</div>
 
 						<div className="today-chart min-w-0 overflow-hidden rounded-[20px] border border-slate-200 bg-white shadow-card">
-							<ErrorBoundary label="The chart could not be displayed.">
+							<ErrorBoundary label="We couldn't show the chart.">
 								<ConversionChart
 									data={history.data}
 									/* The selected pair, not `history.base` / `history.quote`: the
 									   history payload only echoes them once it resolves, and a window
 									   change drops `data` to undefined for a frame. */
-									base={fromCurrency}
-									quote={toCurrency}
+									base={view.base}
+									quote={view.quote}
 									isLoading={isLoadingHistory}
 									error={historyError}
 									period={period}
@@ -433,7 +438,7 @@ function App() {
 					<div id="section-analysis" className="today-group" data-active={section === "analysis"}>
 						{FEATURES.INSIGHT_PANEL && (
 							<div className="today-insight min-w-0">
-								<ErrorBoundary label="The AI summary could not be displayed.">
+								<ErrorBoundary label="We couldn't show the AI summary.">
 									<PairInsight response={insight.response} isLoading={insight.isLoading} error={insight.error} />
 								</ErrorBoundary>
 							</div>
@@ -441,9 +446,9 @@ function App() {
 
 						{FEATURES.INTELLIGENCE && (
 							<div className="today-full min-w-0">
-								<ErrorBoundary label="The full picture could not be displayed.">
+								<ErrorBoundary label="We couldn't show the full picture.">
 									{analytics ? (
-										<FullPicture analytics={analytics} base={fromCurrency} quote={toCurrency} />
+										<FullPicture analytics={analytics} base={view.base} quote={view.quote} />
 									) : isLoadingAnalytics ? (
 										<IntelligenceCardSkeleton />
 									) : null}
@@ -452,7 +457,7 @@ function App() {
 						)}
 
 						<div className="today-more min-w-0">
-							<ErrorBoundary label="The analytics panel could not be displayed.">
+							<ErrorBoundary label="We couldn't show the comparison and unusual days.">
 								<AnalyticsPanel analytics={analytics} isLoading={isLoadingAnalytics} />
 							</ErrorBoundary>
 						</div>
@@ -510,8 +515,8 @@ function App() {
 						{quoteAsOf ? `, updated ${formatDate(String(quoteAsOf).slice(0, 10), { long: true })}` : ""}.
 					</p>
 					<p className="text-xs text-gray-500">
-						Mid-market rates, the midpoint between buying and selling prices. For
-						information only, not financial advice.
+						These are mid-market rates, the midpoint between buying and selling prices. They&apos;re for
+						information only and aren&apos;t financial advice.
 					</p>
 					{/* <p className="text-xs text-gray-400 mt-1">Developed by Dolapo Araoye</p> */}
 				</footer>

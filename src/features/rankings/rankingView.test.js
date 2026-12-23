@@ -102,7 +102,14 @@ describe("categories, sorting and links (Phase 4)", () => {
 
 	test("gainers and losers only hold rises and falls, largest first", () => {
 		expect(codes(categoryRows(rows, { category: "gainers" }))).toEqual(["UGX"]);
-		expect(codes(categoryRows(rows, { category: "losers" }))).toEqual(["COP", "NGN"]);
+		expect(codes(categoryRows(rows, { category: "losers", includeHigh: true }))).toEqual(["COP", "NGN"]);
+	});
+
+	test("high-inflation currencies have their own view and stay out of gainers, losers and the ends", () => {
+		expect(codes(categoryRows(rows, { category: "inflation" }))).toEqual(["NGN"]);
+		expect(codes(categoryRows(rows, { category: "losers" }))).toEqual(["COP"]);
+		expect(codes(rankingEnds(rows).bottom)).toEqual(["COP"]);
+		expect(codes(categoryRows(rows, { category: "all" }))).toContain("NGN");
 	});
 
 	test("stable / volatile order by volatility and leave out rows without one", () => {
@@ -122,13 +129,14 @@ describe("categories, sorting and links (Phase 4)", () => {
 	});
 
 	test("ends never list a flat or falling currency as a riser", () => {
-		const { top, bottom } = rankingEnds(rows);
+		const { top, bottom } = rankingEnds(rows, { includeHigh: true });
 		expect(codes(top)).toEqual(["UGX"]);
 		expect(codes(bottom)).toEqual(["COP", "NGN"]);
 	});
 
-	test("rows link currency-first with the period", () => {
-		expect(rowHref("NGN", "USD", 90)).toBe("#/pair/NGN-USD/90");
+	test("rows link currency-first with the period, except high-inflation currencies", () => {
+		expect(rowHref("EUR", "USD", 90)).toBe("#/pair/EUR-USD/90");
+		expect(rowHref("NGN", "USD", 90)).toBe("#/pair/USD-NGN/90");
 		expect(fmtVol(41.237)).toBe("41.2%");
 		expect(fmtVol(null)).toBe("—");
 	});
