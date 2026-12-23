@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { renderToString } from "react-dom/server";
 import { createElement } from "react";
 import LandingPage from "./LandingPage";
 import { FAQ } from "./content";
-import { CRAWLERS, headTags, jsonLd, llmsTxt, robotsTxt, sitemapXml } from "./seo";
-import { SITE_URL } from "./site";
+import { CRAWLERS, appHeadTags, headTags, jsonLd, llmsTxt, robotsTxt, sitemapXml } from "./seo";
+import { SITE, SITE_URL } from "./site";
 import { SNAPSHOT } from "./snapshot";
 import { fmtRate } from "../services/rateFormat";
 
@@ -39,12 +40,29 @@ describe("prerendered landing page and crawler files", () => {
 		const head = headTags();
 		expect(head).toContain(`<link rel="canonical" href="${SITE_URL}/" />`);
 		expect(head).toContain(`<meta property="og:url" content="${SITE_URL}/" />`);
-		expect(head).toContain(`<meta property="og:image" content="${SITE_URL}/favicon-512.png" />`);
+		expect(head).toContain(`<meta property="og:image" content="${SITE_URL}/share-image.png" />`);
 		expect(head).not.toContain("</script><");
 		expect(sitemapXml()).toContain(`<loc>${SITE_URL}/</loc>`);
 		expect(sitemapXml()).toContain(`<loc>${SITE_URL}/app/</loc>`);
 		expect(robotsTxt()).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
 		expect(llmsTxt()).toContain(`${SITE_URL}/app/`);
+	});
+
+	it("shares a 1200 x 630 picture that exists, on both pages", () => {
+		const png = readFileSync(`public${SITE.shareImage}`);
+		expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+		[headTags(), appHeadTags()].forEach((head) => {
+			expect(head).toContain(`<meta property="og:image" content="${SITE_URL}${SITE.shareImage}" />`);
+			expect(head).toContain('<meta name="twitter:card" content="summary_large_image" />');
+		});
+		expect(appHeadTags()).toContain(`<meta property="og:url" content="${SITE_URL}/app/" />`);
+	});
+
+	it("shares the app page under its own title and description", () => {
+		const html = readFileSync("app/index.html", "utf8");
+		expect(html).toContain(`<title>${SITE.appTitle}</title>`);
+		expect(html).toContain(`content="${SITE.appDescription}"`);
+		expect(html).toContain("<!--app-head-->");
 	});
 
 	it("allows search engines and AI crawlers", () => {

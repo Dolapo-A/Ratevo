@@ -52,27 +52,42 @@ export function jsonLd() {
 	};
 }
 
+/** What a chat app or social site reads to draw a link preview. */
+function shareTags({ title, description, url }) {
+	const image = abs(SITE.shareImage);
+	return [
+		`<meta property="og:type" content="website" />`,
+		`<meta property="og:site_name" content="${esc(SITE.name)}" />`,
+		`<meta property="og:title" content="${esc(title)}" />`,
+		`<meta property="og:description" content="${esc(description)}" />`,
+		`<meta property="og:url" content="${esc(url)}" />`,
+		`<meta property="og:image" content="${esc(image)}" />`,
+		`<meta property="og:image:width" content="1200" />`,
+		`<meta property="og:image:height" content="630" />`,
+		`<meta property="og:image:alt" content="${esc(SITE.shareImageAlt)}" />`,
+		`<meta name="twitter:card" content="summary_large_image" />`,
+		`<meta name="twitter:title" content="${esc(title)}" />`,
+		`<meta name="twitter:description" content="${esc(description)}" />`,
+		`<meta name="twitter:image" content="${esc(image)}" />`,
+		`<meta name="twitter:image:alt" content="${esc(SITE.shareImageAlt)}" />`,
+	];
+}
+
 /** Tags injected into <head> of the built landing page. */
 export function headTags() {
 	const url = abs("/");
-	const image = abs(SITE.shareImage);
 	// "<" inside JSON-LD is escaped so no answer text can close the script tag.
 	const ld = JSON.stringify(jsonLd()).replace(/</g, "\\u003c");
 	return [
 		`<link rel="canonical" href="${esc(url)}" />`,
-		`<meta property="og:type" content="website" />`,
-		`<meta property="og:site_name" content="${esc(SITE.name)}" />`,
-		`<meta property="og:title" content="${esc(SITE.title)}" />`,
-		`<meta property="og:description" content="${esc(SITE.description)}" />`,
-		`<meta property="og:url" content="${esc(url)}" />`,
-		`<meta property="og:image" content="${esc(image)}" />`,
-		`<meta property="og:image:alt" content="The Ratevo logo" />`,
-		`<meta name="twitter:card" content="summary" />`,
-		`<meta name="twitter:title" content="${esc(SITE.title)}" />`,
-		`<meta name="twitter:description" content="${esc(SITE.description)}" />`,
-		`<meta name="twitter:image" content="${esc(image)}" />`,
+		...shareTags({ title: SITE.title, description: SITE.description, url }),
 		`<script type="application/ld+json">${ld}</script>`,
 	].join("\n\t\t");
+}
+
+/** Tags injected into <head> of the built app page, so /app/ links get a preview too. */
+export function appHeadTags() {
+	return shareTags({ title: SITE.appTitle, description: SITE.appDescription, url: abs(SITE.appPath) }).join("\n\t\t");
 }
 
 /** Search and AI crawlers are all welcome; this page exists to be read. */

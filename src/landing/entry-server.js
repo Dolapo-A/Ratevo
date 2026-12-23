@@ -12,5 +12,5 @@ export function render() {
 	return renderToString(createElement(LandingPage));
 }
 
-export { headTags, robotsTxt, sitemapXml, llmsTxt } from "./seo";
+export { appHeadTags, headTags, robotsTxt, sitemapXml, llmsTxt } from "./seo";
 export { SITE_URL, SITE_URL_IS_VALID } from "./site";
