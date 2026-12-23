@@ -51,7 +51,7 @@ export function DataAndMethodology({ analytics, defaultOpen = false }) {
 					className="pressable-soft focus-ring flex min-h-[52px] w-full items-center gap-3 rounded-[20px] px-4 text-left sm:px-6"
 				>
 					<span className="text-[15px] font-bold tracking-tight text-slate-900">Data & methodology</span>
-					<span className="hidden text-[12.5px] text-slate-500 sm:inline">Source, coverage and how we calculate</span>
+					<span className="hidden text-[12.5px] text-slate-500 sm:inline">Where the rates come from and how we do the maths</span>
 					<ChevronDownIcon
 						aria-hidden="true"
 						className={`ml-auto h-4 w-4 text-slate-500 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
@@ -63,19 +63,20 @@ export function DataAndMethodology({ analytics, defaultOpen = false }) {
 					<div className="space-y-2">
 						<h3 className="text-[13px] font-semibold text-slate-900">Source</h3>
 						<p>
-							Mid-market rates from ExchangeRate-API: the midpoint between buying and selling prices,
-							recorded once a day. Banks and money transfer services usually give you less than this.
+							We use mid-market rates from ExchangeRate-API, recorded once a day. The mid-market rate is the
+							midpoint between buying and selling prices, and banks and money transfer services usually give
+							you less than that.
 						</p>
 						<h3 className="pt-1 text-[13px] font-semibold text-slate-900">How periods are counted</h3>
 						<p>
-							Every period counts calendar days back from the latest recorded rate
+							We count calendar days back from the latest rate we have
 							{Number.isFinite(days) && days > 1 ? `, so the ${days}-day view covers ${days + 1} dates` : ""}. The
 							chart, the figures and the AI summary all use the same dates.
 						</p>
 						{version && (
 							<p className="text-slate-500">
-								Figures and the Ratevo Trend Score come from Ratevo&apos;s analytics, method version {version}. The
-								same rates always give the same figures.
+								Ratevo works out these figures and the Ratevo Trend Score itself, using method version {version}.
+								The same rates always give the same figures.
 							</p>
 						)}
 					</div>

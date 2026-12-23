@@ -27,7 +27,7 @@ function PairTabs({ pairs, shownKey, onSelect }) {
 	return (
 		<div
 			role="tablist"
-			aria-label="Stored currency pairs"
+			aria-label="Currency pairs on this page"
 			className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 		>
 			{pairs.map((p, i) => {
@@ -108,7 +108,7 @@ function RankingsStrip({ rankings, base, quote }) {
 			<p className="mt-2 px-2 text-[12px] font-semibold text-slate-500">Lost the most</p>
 			<ul>{bottom.map((r) => <Row key={r.code} r={r} />)}</ul>
 			<a href="/app/#/rankings" className="focus-ring mt-3 inline-block rounded px-2 text-[13px] font-semibold text-measured underline-offset-4 hover:underline">
-				All 161 in the rankings
+				See all 161 in the rankings
 			</a>
 		</div>
 	);
@@ -125,7 +125,7 @@ export default function Dashboard({ snapshot, selection, dispatch }) {
 	return (
 		<section aria-labelledby="dashboard-title" className="relative">
 			<h2 id="dashboard-title" className="sr-only">
-				The Ratevo app, with stored daily rates
+				The Ratevo app, showing saved daily rates
 			</h2>
 			<div className="overflow-hidden rounded-[28px] border border-slate-200 bg-slate-50 shadow-[0_2px_6px_rgba(18,24,40,.05),0_30px_60px_-30px_rgba(18,24,40,.35)]">
 				{/* App chrome: it reads as a window onto the app, not a picture of it. */}
@@ -151,7 +151,7 @@ export default function Dashboard({ snapshot, selection, dispatch }) {
 					<PairTabs pairs={snapshot.pairs} shownKey={key} onSelect={(p) => dispatch({ type: "select", base: p.base, quote: p.quote })} />
 					{missing && (
 						<p className="mt-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700" role="status">
-							{selection.base} to {selection.quote} isn&apos;t in today&apos;s stored pairs.{" "}
+							{selection.base} to {selection.quote} isn’t one of the pairs on this page.{" "}
 							<a
 								href={`/app/#/pair/${selection.base}-${selection.quote}`}
 								className="focus-ring rounded font-semibold text-measured underline underline-offset-4"

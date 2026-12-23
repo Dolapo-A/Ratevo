@@ -36,20 +36,20 @@ describe("plain-language wording", () => {
 	test("volatility becomes a typical day's move in money", () => {
 		expect(volatilityName("very_high")).toBe("Very large swings");
 		expect(typicalDayMove(0.578, 1363.1, "USD", "NGN")).toBe(
-			"On a typical day the rate moves about 0.6%, roughly 8 NGN per USD."
+			"On a typical day the rate moves about 0.6%, or roughly 8 NGN per USD."
 		);
 		// A small rate keeps its decimals instead of rounding to zero.
 		expect(typicalDayMove(0.3, 0.92, "USD", "EUR")).toBe(
-			"On a typical day the rate moves about 0.3%, roughly 0.0028 EUR per USD."
+			"On a typical day the rate moves about 0.3%, or roughly 0.0028 EUR per USD."
 		);
 		expect(typicalDayMove(null, 1363.1, "USD", "NGN")).toBeNull();
 	});
 
 	test("a move is said as how much more or less one unit buys", () => {
 		expect(moveSentence({ abs: 16.88 }, 1.25, "USD", "NGN", 30)).toBe(
-			"1 USD now buys 16.88 more NGN than 30 days ago (+1.3%)."
+			"+1.3%: 1 USD now buys 16.88 more NGN than 30 days ago."
 		);
-		expect(moveSentence(null, -0.4, "USD", "EUR", 1)).toBe("1 USD buys less EUR than yesterday (−0.4%).");
+		expect(moveSentence(null, -0.4, "USD", "EUR", 1)).toBe("−0.4%: 1 USD buys less EUR than yesterday.");
 		expect(moveSentence(null, null, "USD", "EUR", 30)).toBeNull();
 	});
 
@@ -61,7 +61,7 @@ describe("plain-language wording", () => {
 				"JPY"
 			)
 		).toBe(
-			"Today's rate is close to its highest point of the last 7 days. GBP has been losing ground fast to JPY, with large day-to-day swings."
+			"Today's rate is close to the highest it's been in the last 7 days. GBP has been losing ground fast to JPY, with large day-to-day swings."
 		);
 		expect(summarySentence({ range: null, trend: null, volatility: null }, "A", "B")).toBeNull();
 	});
@@ -79,6 +79,9 @@ describe("plain-language wording", () => {
 			/^20 Nov.*: USD rose 1\.76% against NGN in a single day, about 5 times a normal day's move\.$/
 		);
 		expect(unusualDaySentence({ date: "2026-11-20", pct: -2.1, z: -3.2 }, "USD", "NGN")).toMatch(/USD fell 2\.10%/);
+		expect(unusualDaySentence({ date: "2026-11-22", pct: 1.76, z: 3.7, spanDays: 2 }, "USD", "NGN")).toMatch(
+			/USD rose 1\.76% against NGN over 2 days \(no rate was recorded in between\), about 4 times a normal 2-day move\.$/
+		);
 
 		const analytics = {
 			measured: { fromDate: "2026-10-30" },
@@ -103,7 +106,7 @@ describe("plain-language wording", () => {
 describe("derived figures read off the engine (backlog item 2)", () => {
 	test("rising days are counted, not estimated from a share", () => {
 		expect(risingDaysSentence({ recorded: 25, up: 14, down: 11, flat: 0 })).toBe(
-			"It rose on 14 of 25 recorded days."
+			"It went up on 14 of the 25 days we could compare."
 		);
 		expect(risingDaysSentence(null)).toBeNull();
 	});
@@ -113,7 +116,7 @@ describe("derived figures read off the engine (backlog item 2)", () => {
 		expect(pctMagnitude(0)).toBe("0.0%");
 		expect(pctMagnitude(-1.26)).toBe("1.3%");
 		expect(moveSentence(null, 0.03, "USD", "EUR", 7)).toBe(
-			"1 USD buys more EUR than 7 days ago (up less than 0.1%)."
+			"Up less than 0.1%: 1 USD buys more EUR than 7 days ago."
 		);
 	});
 });

@@ -166,7 +166,7 @@ function Unavailable() {
 					The plain-words summary isn&apos;t available right now
 				</p>
 				<p className="mt-0.5 text-[12px] leading-relaxed text-possible/90">
-					Every measured figure on this page is still up to date. Check back later for the written
+					The figures on this page are still up to date. Check back later for the written
 					summary.
 				</p>
 			</div>
@@ -352,7 +352,7 @@ export default function PairInsight({ response, isLoading, error, className = ""
 									<InsightText text={insight.trendExplanation} />
 								</p>
 							</Section>
-							<Section title="Across time">
+							<Section title="Over different periods">
 								<p className="text-[13.5px] leading-[1.65] text-slate-600">
 									<InsightText text={insight.performanceSummary} />
 								</p>

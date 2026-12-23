@@ -112,7 +112,7 @@ export function ChartTooltip({ active, payload, base, quote }) {
 			<p className="font-semibold text-slate-900">{formatDate(point.day, { long: true })}</p>
 			{point.missing ? (
 				<p className="mt-1 leading-snug text-slate-600">
-					No rate recorded for this day. The line breaks here instead of guessing a value.
+					We have no rate for this day, so the line has a gap here.
 				</p>
 			) : (
 				<>
@@ -136,8 +136,18 @@ export function ChartTooltip({ active, payload, base, quote }) {
 					)}
 					{point.anomaly && (
 						<p className="mt-1.5 rounded-lg bg-possible-soft px-2 py-1.5 leading-snug text-possible">
-							<b>{severityName(point.anomaly.severity)} day.</b> A one-day move much bigger than this pair
-							usually makes.
+							{point.anomaly.spanDays > 1 ? (
+								<>
+									<b>{severityName(point.anomaly.severity)} move.</b> It covers {point.anomaly.spanDays} days,
+									because we have no rate in between, and it’s much bigger than this pair’s usual move over
+									that time.
+								</>
+							) : (
+								<>
+									<b>{severityName(point.anomaly.severity)} day.</b> This pair moved much more than it
+									usually does in a day.
+								</>
+							)}
 						</p>
 					)}
 				</>
@@ -160,8 +170,8 @@ function ChartKey({ markers, gaps }) {
 						<circle cx="6" cy="6" r="4.5" fill={POSSIBLE_SOFT} stroke={POSSIBLE} strokeWidth="2" />
 					</svg>
 					<span>
-						<b className="font-semibold text-slate-800">Unusual day</b>: moved several times more than this pair
-						normally does in a day. Point at or tap the dot for details.
+						<b className="font-semibold text-slate-800">Unusual day</b>: the rate moved several times more than it
+						normally does in a day. Hover over or tap the dot for details.
 					</span>
 				</li>
 			)}
@@ -173,7 +183,7 @@ function ChartKey({ markers, gaps }) {
 					/>
 					<span>
 						<b className="font-semibold text-slate-800">No rate recorded</b> on {gaps === 1 ? "one day" : `${gaps} days`}.
-						The line breaks rather than guess.
+						The line has a gap there.
 					</span>
 				</li>
 			)}

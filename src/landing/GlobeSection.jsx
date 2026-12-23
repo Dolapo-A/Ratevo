@@ -79,7 +79,7 @@ function SelectedPair({ snapshot, selection, names }) {
 				</p>
 			) : (
 				<p className="mt-2 text-[14px] text-slate-600">
-					Not in today&apos;s stored pairs.{" "}
+					This pair isn&apos;t on this page.{" "}
 					<a
 						href={`/app/#/pair/${selection.base}-${selection.quote}`}
 						className="focus-ring rounded font-semibold text-measured underline underline-offset-4"
@@ -105,15 +105,14 @@ export default function GlobeSection({ snapshot, selection, dispatch }) {
 						Every currency, on one globe
 					</h2>
 					<p className="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-slate-600">
-						Pick any two of the {Object.keys(names).length} currencies, here or on the globe, and the dashboard
-						above follows.
+						Pick any two of the {Object.keys(names).length} currencies, here or on the globe, and the dashboard above changes to match.
 					</p>
 					<div className="mt-6 grid gap-4">
 						<Picker names={names} selection={selection} dispatch={dispatch} />
 						<SelectedPair snapshot={snapshot} selection={selection} names={names} />
 					</div>
 
-					<h3 className="mt-8 text-[15px] font-semibold text-slate-900">Stored pairs</h3>
+					<h3 className="mt-8 text-[15px] font-semibold text-slate-900">Pairs on this page</h3>
 					<div className="mt-1">
 						<RatesTag />
 					</div>

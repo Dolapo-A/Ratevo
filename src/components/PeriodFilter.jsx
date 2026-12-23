@@ -57,7 +57,7 @@ function PeriodFilter({ value, onchange, change, base, quote }) {
 				const span = spanPhrase(days);
 				const unavailable = hasPct
 					? undefined
-					: `Available once we have ${span === "year" ? "a year" : span} of rates`;
+					: `We need ${span === "year" || span === "day" ? `a ${span}` : span} of rates to show this`;
 				const described =
 					hasPct && base && quote
 						? pct === 0

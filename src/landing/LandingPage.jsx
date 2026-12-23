@@ -80,7 +80,7 @@ function Hero({ snapshot, selection, dispatch }) {
 					Understand the world&apos;s currencies.
 				</h1>
 				<p className="mx-auto mt-5 max-w-[52ch] text-pretty text-[18px] leading-relaxed text-slate-600 sm:text-[20px]">
-					Ratevo converts between 161 currencies and tells you, in plain words, where today&apos;s rate stands.
+					Convert between 161 currencies and find out, in plain words, how today&apos;s rate compares with recent weeks.
 				</p>
 				<p className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-[15px]">
 					<a href={SITE.appPath} className={btnPrimary}>
@@ -110,9 +110,9 @@ function ScoreSection({ pair }) {
 						One number for how a pair has moved
 					</h2>
 					<p className="max-w-[56ch] text-pretty text-[17px] leading-relaxed text-slate-600">
-						The Ratevo Trend Score sums up a pair&apos;s last 30 days from 0 to 100: how far it moved, whether it is
-						speeding up or slowing down, which way it is heading and how steady it has been. Every part is
-						shown, so you can see what drives it. Here is {base} to {quote}, exactly as the app shows it.
+						The Ratevo Trend Score turns a pair&apos;s last 30 days into a number from 0 to 100. It looks at how far
+						the rate moved, whether it&apos;s speeding up or slowing down, which way it&apos;s heading and how steady
+						it&apos;s been. You can see what each part adds. This is {base} to {quote}, exactly as the app shows it.
 					</p>
 				</Reveal>
 				<div className="mt-10">
@@ -147,22 +147,22 @@ function HowItWorks({ pair }) {
 	const summary = datelessInsight(insight)?.insight?.summary;
 	const steps = [
 		{
-			title: "Once a day, Ratevo records the rate",
-			body: "It stores the mid-market rate for every currency, building a history of daily rates to compare against.",
+			title: "Ratevo saves the rate once a day",
+			body: "It saves the mid-market rate for every currency, so there's a daily history to compare today with.",
 			carry: `1 ${base} = ${fmtRate(analytics.currentRate)} ${quote}`,
 			tone: "rate",
 		},
 		{
-			title: "It works out every figure itself",
-			body: "The range, direction, usual movement, unusual days and the score are calculated by Ratevo. When a day is missing, it says so.",
+			title: "Then it does the maths",
+			body: "Ratevo works out the range, the direction, how much the rate usually moves, any unusual days and the score. If a day is missing, it tells you.",
 			carry: `Low ${fmtRate(r.low)}, high ${fmtRate(r.high)}${position !== null ? `: ${rangePositionPhrase(position, days)}` : ""}`,
 			tone: "measured",
 			gap: true,
 		},
 		{
-			title: "AI puts those figures into plain words",
-			body: "Only figures Ratevo has already measured. The AI never adds numbers of its own.",
-			carry: summary ? `“${firstSentence(summary)}”` : "The written summary appears here when one is ready for this pair.",
+			title: "AI puts the figures into plain words",
+			body: "It only uses figures Ratevo has already worked out, and never adds numbers of its own.",
+			carry: summary ? `“${firstSentence(summary)}”` : "The written summary will show up here once there's one for this pair.",
 			tone: "ai",
 		},
 	];
@@ -176,11 +176,11 @@ function HowItWorks({ pair }) {
 		<section id="how" aria-labelledby="how-title" className="scroll-mt-4 bg-measured-deep py-20 text-white lg:py-28">
 			<div className={wrap}>
 				<h2 id="how-title" className="text-balance text-[clamp(1.9rem,3.6vw,3rem)] font-bold leading-[1.05] tracking-[-0.03em]">
-					Measured first. Explained second.
+					Where Ratevo&apos;s answers come from
 				</h2>
 				<p className="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-measured-line">
-					Every answer starts as a figure Ratevo calculated from real daily rates. Words come after, and only
-					from those figures. Here is {base} to {quote}, one step at a time.
+					Everything Ratevo tells you comes from figures it worked out from real daily rates. Here&apos;s {base} to{" "}
+					{quote}, one step at a time.
 				</p>
 
 				<ol className="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
@@ -206,7 +206,7 @@ function HowItWorks({ pair }) {
 							{s.gap && (
 								<p className="mt-3 flex w-fit items-center gap-2 rounded-full border border-dashed border-white/50 px-3 py-1 text-[13px] text-white">
 									<span aria-hidden="true" className="h-2 w-6 rounded-sm border border-dashed border-white/70" />
-									Missing day: shown, not filled in
+									A missing day stays a gap
 								</p>
 							)}
 						</Reveal>
@@ -214,7 +214,7 @@ function HowItWorks({ pair }) {
 				</ol>
 
 				<p className="mt-16 max-w-[40ch] border-t border-white/25 pt-8 text-balance text-[clamp(1.35rem,2.4vw,1.9rem)] font-semibold leading-snug">
-					Ratevo never moves your money, and never tells you to buy, sell or wait.
+					Ratevo never moves your money, and it won&apos;t tell you to buy, sell or wait.
 				</p>
 			</div>
 		</section>
@@ -240,8 +240,8 @@ function Rankings({ snapshot }) {
 						See which currencies gained and which lost ground
 					</h2>
 					<p className={lead}>
-						The rankings line up all {rankings.currencyCount ?? 161} currencies against the one you choose,
-						over the period you choose, so you can see where yours stands among the rest.
+						Pick a currency and a period, and the rankings line up all {rankings.currencyCount ?? 161} currencies
+						against it, so you can see where yours stands.
 					</p>
 					<div className="mt-6">
 						<RatesTag>
@@ -294,11 +294,11 @@ function YourCurrencies({ snapshot }) {
 						Keep the pairs you care about
 					</h2>
 					<p className={lead}>
-						Save the pairs you check most. Each time you come back they are waiting, with today&apos;s rate,
-						how they moved over the last 30 days and their Ratevo Trend Score.
+						Save the pairs you check most. They&apos;ll be waiting when you come back, with today&apos;s rate,
+						how they&apos;ve moved over the last 30 days and their Ratevo Trend Score.
 					</p>
 					<p className="mt-3 max-w-[60ch] text-[17px] leading-relaxed text-slate-600">
-						They are kept on your device. No account, no sign-up.
+						Checking rates is free without an account. Sign in to save your pairs.
 					</p>
 					<div className="mt-6">
 						<RatesTag />
@@ -320,7 +320,7 @@ function ComingNext() {
 					<h2 id="next-title" className={h2}>
 						Coming next
 					</h2>
-					<p className={lead}>These are planned, not built yet. No dates until they are ready.</p>
+					<p className={lead}>We haven&apos;t built these yet, and we won&apos;t promise dates until they&apos;re ready.</p>
 				</div>
 				<ul className="divide-y divide-slate-200 border-y border-slate-200">
 					{PLANNED.map((p) => (
@@ -377,7 +377,7 @@ function Closing() {
 						See where your rate stands today.
 					</h2>
 					<p className="mx-auto mt-4 max-w-[46ch] text-[17px] leading-relaxed text-slate-300">
-						161 currencies, measured once a day and explained in plain words. Free, with no account.
+						Ratevo covers 161 currencies, with new rates once a day, explained in plain words. Checking them is free, and you don&apos;t need an account.
 					</p>
 					<div className="mt-8 flex flex-wrap justify-center gap-3">
 						<a

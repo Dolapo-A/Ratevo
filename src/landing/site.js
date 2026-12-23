@@ -21,7 +21,7 @@ export const SITE = {
 	name: "Ratevo",
 	title: "Ratevo: understand the world's currencies",
 	description:
-		"Ratevo converts between 161 currencies and tells you, in plain words, where today's rate stands: how it compares with recent weeks, which way it is heading, how much it usually moves and whether anything unusual happened.",
+		"Ratevo converts between 161 currencies and tells you in plain words how today's rate compares with recent weeks, which way it's heading, how much it usually moves and whether anything unusual has happened.",
 	shareImage: "/favicon-512.png",
 	appPath: "/app/",
 	rankingsPath: "/app/#/rankings",

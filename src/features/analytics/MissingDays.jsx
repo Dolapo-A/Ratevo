@@ -15,7 +15,7 @@ export default function MissingDays({ analytics }) {
 	if (!coverage) return null;
 
 	if (!days.length) {
-		return <p data-missing-days>No days are missing from our records for this pair.</p>;
+		return <p data-missing-days>We have a rate for every day we&apos;ve tracked this pair.</p>;
 	}
 
 	const n = days.length;
@@ -23,8 +23,8 @@ export default function MissingDays({ analytics }) {
 	return (
 		<div data-missing-days>
 			<p>
-				We&apos;re missing rates for {n} {n === 1 ? "day" : "days"} in our records. The figures skip
-				{n === 1 ? " that day" : " those days"} rather than guess them.{" "}
+				We&apos;re missing rates for {n} {n === 1 ? "day" : "days"}. The figures leave
+				{n === 1 ? " that day" : " those days"} out, and we don’t guess what the rate was.{" "}
 				<button
 					type="button"
 					onClick={() => setExpanded((v) => !v)}

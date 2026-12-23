@@ -6,6 +6,7 @@ import { useConversionHistory } from "../../hooks/useConversionHistory";
 import { accountHref, pairHref } from "../../hooks/useHashRoute";
 import formatRate from "../../services/rateFormatter";
 import { pairKey } from "../../services/savedPairs";
+import { quoteOrder } from "../../services/highInflation";
 
 /**
  * "Your currencies": the pairs this visitor keeps, each with today's rate, the
@@ -39,11 +40,14 @@ function changeText(pct) {
 }
 
 function PairRow({ pair, selected, onRemove }) {
-	const { analytics, isLoading } = useAnalytics(pair.base, pair.quote, WINDOW);
-	const { history } = useConversionHistory(pair.base, pair.quote, WINDOW);
+	// Quoted the way the pair page quotes it, strong currency first.
+	const view = quoteOrder(pair.base, pair.quote);
+	const { analytics, isLoading } = useAnalytics(view.base, view.quote, WINDOW);
+	const { history } = useConversionHistory(view.base, view.quote, WINDOW);
 	return (
 		<PairRowView
 			pair={pair}
+			view={view}
 			analytics={analytics}
 			history={history}
 			isLoading={isLoading}
@@ -57,10 +61,12 @@ function PairRow({ pair, selected, onRemove }) {
  * One saved pair, drawn from data it is handed. PairRow above fetches that data
  * live; the landing page passes a stored snapshot. Without `onRemove` there is
  * no remove button. `hrefPrefix` points the link at the app from another page
- * (the landing page passes "/app/").
+ * (the landing page passes "/app/"). `view` is the way round the figures are
+ * quoted, when that differs from the saved direction; the row then says so.
  */
-export function PairRowView({ pair, analytics, history, isLoading = false, selected = false, onRemove, hrefPrefix = "" }) {
+export function PairRowView({ pair, view = pair, analytics, history, isLoading = false, selected = false, onRemove, hrefPrefix = "" }) {
 	const { base, quote } = pair;
+	const turned = view.base !== base;
 
 	const change = analytics?.change?.[WINDOW] ?? analytics?.changePct ?? null;
 	const direction = !Number.isFinite(change) ? "flat" : change >= 0 ? "up" : "down";
@@ -85,7 +91,7 @@ export function PairRowView({ pair, analytics, history, isLoading = false, selec
 		}
 	}, [selected]);
 
-	const label = `${base} to ${quote}${Number.isFinite(rate) ? `, 1 ${base} = ${formatRate(rate)} ${quote}` : ""}${
+	const label = `${base} to ${quote}${Number.isFinite(rate) ? `, 1 ${view.base} = ${formatRate(rate)} ${view.quote}` : ""}${
 		Number.isFinite(change) ? `, ${changeText(change)} in 30 days` : ""
 	}${Number.isFinite(score) ? `, Ratevo Trend Score ${score}` : ""}`;
 
@@ -113,7 +119,7 @@ export function PairRowView({ pair, analytics, history, isLoading = false, selec
 						{isLoading ? (
 							<span className="inline-block h-3 w-20 animate-pulse rounded bg-slate-200 align-middle" />
 						) : Number.isFinite(rate) ? (
-							formatRate(rate)
+							`${turned ? `1 ${view.base} = ` : ""}${formatRate(rate)}`
 						) : (
 							"No rate yet"
 						)}
@@ -215,7 +221,7 @@ export default function YourCurrencies({
 				</p>
 			) : (
 				<p className="px-1 text-[14px] leading-relaxed text-slate-600 lg:px-2">
-					Save the pairs you check often and they’ll be here every time you come back, with what changed.
+					Save the pairs you check often and they’ll be here every time you come back, along with what’s changed.
 				</p>
 			)}
 

@@ -71,7 +71,7 @@ describe("WhatChanged", () => {
 		render(<WhatChanged analytics={analyticsWith()} />);
 		expect(
 			screen.getByText(
-				"USD gained 0.1% against NGN in the last 30 days. In the 30 days before it went the other way: it lost 2.6%."
+				"USD gained 0.1% against NGN in the last 30 days. It went the other way in the 30 days before, when it lost 2.6%."
 			)
 		).toBeInTheDocument();
 	});

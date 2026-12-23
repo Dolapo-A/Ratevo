@@ -85,7 +85,7 @@ export default function AlertsPage() {
 				))}
 			</ul>
 			<p className="mt-6 text-[13px] text-slate-500">
-				Ratevo describes past movement only. Alerts won’t tell you when to buy or sell.
+				Ratevo only describes what has already happened. Alerts won’t tell you when to buy or sell.
 			</p>
 		</main>
 	);

@@ -1,4 +1,5 @@
 import { regionOf } from "../../config/currencyRegions";
+import { isHighInflation, quoteOrder } from "../../services/highInflation";
 
 /**
  * Pure helpers for the currency rankings table: filtering, ordering and bar
@@ -22,12 +23,17 @@ export const RANKING_PERIODS = [
  * judgement: a currency that fell is not "bad" (it helps an exporter), so the
  * words describe movement only. `needs: "volatility"` asks the API for the
  * heavier window read.
+ *
+ * High-inflation currencies (services/highInflation.js) have a group of their
+ * own. `apart: true` views leave them out unless asked, because otherwise the
+ * same few fill the losing end and hide the moves that are news.
  */
 export const CATEGORIES = [
 	{ id: "all", label: "All currencies", sort: { key: "change", dir: "asc" } },
-	{ id: "ends", label: "Top & bottom 10", sort: { key: "change", dir: "desc" } },
-	{ id: "gainers", label: "Biggest gainers", sign: "up", sort: { key: "change", dir: "desc" } },
-	{ id: "losers", label: "Biggest losers", sign: "down", sort: { key: "change", dir: "asc" } },
+	{ id: "ends", label: "Top & bottom 10", apart: true, sort: { key: "change", dir: "desc" } },
+	{ id: "gainers", label: "Biggest gainers", apart: true, sign: "up", sort: { key: "change", dir: "desc" } },
+	{ id: "losers", label: "Biggest losers", apart: true, sign: "down", sort: { key: "change", dir: "asc" } },
+	{ id: "inflation", label: "High-inflation currencies", sort: { key: "change", dir: "asc" } },
 	{ id: "stable", label: "Most stable", needs: "volatility", sort: { key: "volatility", dir: "asc" } },
 	{ id: "volatile", label: "Most volatile", needs: "volatility", sort: { key: "volatility", dir: "desc" } },
 ];
@@ -76,12 +82,14 @@ function compare(a, b, { key, dir }) {
  * Rows for a category: its filter and default order, then the visitor's
  * region, search, rise/fall filter and sort on top.
  */
-export function categoryRows(rows, { category = "all", region = "all", search = "", sign = "all", sort } = {}) {
+export function categoryRows(rows, { category = "all", region = "all", search = "", sign = "all", sort, includeHigh = false } = {}) {
 	const cat = categoryOf(category);
 	const effectiveSign = cat.sign || sign;
 	let out = viewRows(rows, { region, search, sort: sort || cat.sort });
 	if (effectiveSign === "up") out = out.filter((r) => r.changePct > 0);
 	if (effectiveSign === "down") out = out.filter((r) => r.changePct < 0);
+	if (cat.id === "inflation") out = out.filter((r) => isHighInflation(r.code));
+	if (cat.apart && !includeHigh) out = out.filter((r) => !isHighInflation(r.code));
 	if (cat.needs === "volatility") out = out.filter((r) => Number.isFinite(r.volatilityPct));
 	return out;
 }
@@ -90,9 +98,12 @@ export function categoryRows(rows, { category = "all", region = "all", search = 
  * The two ends of the ranking: the 10 that rose most and the 10 that fell
  * most, after region and search. A currency only appears on the side its move
  * belongs to, so a flat market never lists a faller as a "gainer".
+ * High-inflation currencies are left out unless `includeHigh`.
  */
-export function rankingEnds(rows, { region = "all", search = "", n = 10 } = {}) {
-	const all = viewRows(rows, { region, search, sort: { key: "change", dir: "desc" } });
+export function rankingEnds(rows, { region = "all", search = "", n = 10, includeHigh = false } = {}) {
+	const all = viewRows(rows, { region, search, sort: { key: "change", dir: "desc" } }).filter(
+		(r) => includeHigh || !isHighInflation(r.code)
+	);
 	return {
 		top: all.filter((r) => r.changePct > 0).slice(0, n),
 		bottom: all.filter((r) => r.changePct < 0).reverse().slice(0, n),
@@ -203,10 +214,13 @@ export function fmtVol(volatilityPct) {
 /**
  * The pair page for a row, quoted currency-first (1 NGN in USD) so the chart
  * moves the same way as the ranking: a currency that gained shows a rising
- * line. The period goes with it.
+ * line. The exception is a high-inflation currency, which goes second as it does
+ * everywhere (1 USD = 1,384 NGN), so its fall shows there as the other rising.
+ * The period goes with it.
  */
 export function rowHref(code, base, days) {
-	return `#/pair/${code}-${base}${days ? `/${days}` : ""}`;
+	const pair = quoteOrder(code, base);
+	return `#/pair/${pair.base}-${pair.quote}${days ? `/${days}` : ""}`;
 }
 
 /** Rows-per-page choices for the full table. */
