@@ -1,11 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { getconversionHistoryApi } from "../services/currencyService";
+import { QUERY_SETTINGS } from "../services/request";
 
 export function useConversionHistory(currencyA, currencyB, period = 1) {
 	const {
-		data: history = { data: [] },
+		data: history = null,
 		error: queryError,
 		isLoading,
+		refetch,
 	} = useQuery({
 		queryKey: ["conversionhistory", currencyA, currencyB, period],
 		queryFn: () => getconversionHistoryApi(currencyA, currencyB, period),
@@ -14,12 +16,13 @@ export function useConversionHistory(currencyA, currencyB, period = 1) {
 		enabled: !!currencyA && !!currencyB && currencyA !== currencyB,
 		staleTime: 1000 * 60 * 10,
 		refetchInterval: 1000 * 60 * 60,
-		retry: true,
+		...QUERY_SETTINGS,
 	});
 
 	return {
 		history,
 		queryError,
 		isLoading,
+		refetch,
 	};
 }

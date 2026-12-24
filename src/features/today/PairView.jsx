@@ -2,13 +2,19 @@ import { useEffect, useState } from "react";
 import { ArrowTrendingDownIcon, ArrowTrendingUpIcon, MinusIcon } from "@heroicons/react/24/outline";
 import { FieldLabel, InfoTip, RegisterPill } from "../analytics/primitives";
 import RangeExtremes from "../analytics/RangeExtremes";
+import ScoreParts from "../analytics/ScoreParts";
 import { RangeTrack, ScoreGauge } from "../analytics/IntelligenceCard";
 import CurrencyFlag from "../../components/CurrencyFlag";
+import { SkeletonBlock } from "../../components/Skeleton";
+import { SectionFailed } from "./PairMessage";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { fmtRate } from "../../services/rateFormat";
 import { formatDate } from "../../services/dateFormat";
 import { compactPct } from "../../services/compactPct";
+import { pctSign } from "../../services/percentFormat";
 import {
+	momentumSentence,
+	moveDirection,
 	moveSentence,
 	notReadyYet,
 	pastYearSentence,
@@ -17,7 +23,6 @@ import {
 	SCORE_NOT_READY,
 	scoreBandName,
 	scoreDefinition,
-	scoreFactor,
 	summarySentence,
 	trendArrow,
 	trendHeadline,
@@ -114,8 +119,8 @@ function EveryWindow({ change, base, quote }) {
 			>
 				{items.map(([days, label]) => {
 					const v = change[days];
-					const up = v > 0;
-					const down = v < 0;
+					const up = pctSign(v) > 0;
+					const down = pctSign(v) < 0;
 					return (
 						<li
 							key={days}
@@ -151,9 +156,11 @@ function EveryWindow({ change, base, quote }) {
 function MoveLine({ analytics, base, quote, days }) {
 	const sentence = moveSentence(analytics?.move, analytics?.changePct, base, quote, days);
 	if (!sentence) return null;
-	const pct = Number.isFinite(analytics?.changePct) ? analytics.changePct : analytics?.move?.pct;
-	const up = pct > 0;
-	const down = pct < 0;
+	// From the same rounding as the sentence, so a change too small to print has a
+	// neutral icon and colour as well as neutral words.
+	const direction = moveDirection(analytics?.move, analytics?.changePct);
+	const up = direction > 0;
+	const down = direction < 0;
 	const Icon = up ? ArrowTrendingUpIcon : down ? ArrowTrendingDownIcon : MinusIcon;
 	return (
 		<p
@@ -172,6 +179,28 @@ function MoveLine({ analytics, base, quote, days }) {
 			</span>
 			<span>{sentence}</span>
 		</p>
+	);
+}
+
+/** The move, the sentence and the score button, while they load. */
+function StorySkeleton({ isSlow }) {
+	return (
+		<div data-story-skeleton>
+			<div aria-hidden="true">
+				<div className="mt-3 flex h-10 items-start gap-2 sm:h-6">
+					<SkeletonBlock className="h-6 w-6 shrink-0" rounded="rounded-full" />
+					<SkeletonBlock className="mt-0.5 h-4 w-4/5" />
+				</div>
+				<div className="mt-2 h-[72px] space-y-2 pt-1">
+					<SkeletonBlock className="h-3.5 w-full" />
+					<SkeletonBlock className="h-3.5 w-11/12" />
+					{!isSlow && <SkeletonBlock className="h-3.5 w-2/3" />}
+				</div>
+			</div>
+			{/* Takes the last line's place, so nothing moves when it appears. */}
+			{isSlow && <p className="-mt-6 h-6 text-[14px] font-medium leading-6 text-slate-600">Still loading…</p>}
+			<SkeletonBlock className="mt-4 h-9 w-64 max-w-full" rounded="rounded-full" />
+		</div>
 	);
 }
 
@@ -215,12 +244,20 @@ function PastYearLine({ analytics, base, quote }) {
  * strip there). `onOpenDetail` lets the app switch to the section that holds
  * the full picture before following the link, which a plain anchor can't.
  * `onTurn` adds a button that quotes the pair the other way round.
+ *
+ * Without analytics the card says which of three things is true: they are still
+ * loading (placeholders), they wouldn't load (`onRetry` given), or the pair has no
+ * past rates. `currentRate` keeps the rate itself on screen in the last two.
  */
 export function PairHero({
 	analytics,
 	base,
 	quote,
 	isLoading,
+	isSlow = false,
+	currentRate = null,
+	failed = false,
+	onRetry,
 	children,
 	rateHeading: RateHeading = "h1",
 	onOpenDetail,
@@ -230,7 +267,7 @@ export function PairHero({
 	showDates = true,
 }) {
 	const { range, position, days } = rangeOf(analytics);
-	const rate = analytics?.currentRate;
+	const rate = analytics?.currentRate ?? currentRate;
 	const hasRate = Number.isFinite(rate);
 	// The date the rate belongs to, which is not the same as when we last
 	// checked for new rates. Labelled "rate for", and flagged when it is older
@@ -259,7 +296,7 @@ export function PairHero({
 			<RateHeading id="pair-rate" className="num tabular-nums text-slate-900">
 				<span className="text-[15px] font-medium text-slate-600 sm:text-[16px]">1 {base} = </span>
 				{isLoading && !hasRate ? (
-					<span className="inline-block h-9 w-44 animate-pulse rounded-xl bg-slate-100 align-middle" />
+					<span aria-hidden="true" className="skeleton inline-block h-[34px] w-44 rounded-xl align-middle sm:h-10" />
 				) : (
 					<span
 						key={`${base}-${quote}-${rate}`}
@@ -271,6 +308,12 @@ export function PairHero({
 				<span className="text-[15px] font-medium text-slate-600 sm:text-[16px]"> {quote}</span>
 			</RateHeading>
 
+			{isLoading && !analytics && <StorySkeleton isSlow={isSlow} />}
+			{analytics && !Number.isFinite(analytics.changePct) && (
+				<p data-short-history className="mt-3 text-[14.5px] leading-snug text-slate-700">
+					{notReadyYet(analytics.period, analytics.coverage?.available)}
+				</p>
+			)}
 			<MoveLine analytics={analytics} base={base} quote={quote} days={days} />
 			<PastYearLine analytics={analytics} base={base} quote={quote} />
 
@@ -288,7 +331,7 @@ export function PairHero({
 				>
 					<span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${BAND_DOT[bandKey(analytics)]}`} />
 					Ratevo Trend Score <b className="num text-[14px] tabular-nums">{score}</b>/100 · {band}
-					<span className="hidden text-slate-600 sm:inline">· see what’s behind it</span>
+					<span className="hero-more hidden text-slate-600 sm:inline">· see what’s behind it</span>
 				</a>
 			) : null}
 		</div>
@@ -307,12 +350,20 @@ export function PairHero({
 				<>
 					<p className="mt-1.5 text-[14px] font-semibold text-slate-900">{rangePositionPhrase(position, days)}</p>
 					<RangeTrack positionPct={position * 100} rate={rate} revealed={revealed} reducedMotion={reducedMotion} />
-					<RangeExtremes range={range} coverageWindow={analytics?.coverage?.window} showDates={showDates} />
+					<RangeExtremes range={range} rate={rate} coverageWindow={analytics?.coverage?.window} showDates={showDates} />
 				</>
+			) : isLoading ? (
+				<div aria-hidden="true" data-range-skeleton>
+					<SkeletonBlock className="mt-1.5 h-[21px] w-3/5" />
+					<SkeletonBlock className="mt-5 h-1 w-full" rounded="rounded-full" />
+					<div className="mt-3 flex justify-between">
+						<SkeletonBlock className="h-7 w-16" />
+						<SkeletonBlock className="h-7 w-16" />
+					</div>
+					<SkeletonBlock className="mt-[9px] h-3.5 w-1/2" />
+				</div>
 			) : (
-				<p className="mt-1.5 text-[13.5px] text-slate-600">
-					{isLoading ? "Checking the range…" : notReadyYet(days, analytics?.coverage?.available)}
-				</p>
+				<p className="mt-1.5 text-[13.5px] text-slate-600">{notReadyYet(days, analytics?.coverage?.available)}</p>
 			)}
 		</div>
 	);
@@ -369,7 +420,12 @@ export function PairHero({
 						)}
 					</p>
 
-					{children ? (
+					{failed && !analytics ? (
+						<div className="mt-2">
+							{story}
+							<SectionFailed title="We couldn’t load how this rate has moved" onRetry={onRetry} />
+						</div>
+					) : children ? (
 						<div className="mt-2">
 							{story}
 							<div className="mt-6">{where}</div>
@@ -441,7 +497,7 @@ export function FullPicture({ analytics, base, quote }) {
 	const trendDetail = risingDaysSentence(analytics.dayCounts);
 
 	const momentum = MOMENTUM[analytics.momentum] ?? null;
-	const momentumDetail = scoreFactor({ key: "momentum" }, analytics, base, quote)?.status ?? null;
+	const momentumDetail = momentumSentence(analytics.momentum);
 
 	const swings = volatilityName(analytics.volatility);
 	const yearly = Number.isFinite(analytics.annualisedVolPct)
@@ -517,7 +573,6 @@ export function FullPicture({ analytics, base, quote }) {
  * picture in the app; the landing page shows it on its own.
  */
 export function ScoreBreakdown({ analytics, base, quote }) {
-	const [showMethod, setShowMethod] = useState(false);
 	if (!analytics) return null;
 	const { days } = rangeOf(analytics);
 	const score = analytics.score;
@@ -552,56 +607,7 @@ export function ScoreBreakdown({ analytics, base, quote }) {
 					{components.length > 0 && (
 						<div className="mt-5 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0">
 							<h3 className="text-[14px] font-semibold text-slate-900">What makes up this score</h3>
-							<ul className="mt-2 divide-y divide-dashed divide-slate-200">
-								{components.map((c) => {
-									const f = scoreFactor(c, analytics, base, quote);
-									const weight = Number.isFinite(c.weight) ? `${Math.round(c.weight * 100)}%` : null;
-									return (
-										<li key={c.key} className="py-2.5" data-factor={c.key}>
-											<div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_32px] items-center gap-3">
-												<span className="min-w-0 text-[13px] font-semibold text-slate-700">
-													{f.name}
-													{weight && <span className="ml-1.5 font-normal text-slate-500">{weight}</span>}
-												</span>
-												<span className="block h-2 overflow-hidden rounded-full bg-slate-100">
-													<span
-														className={`block h-full rounded-full transition-[width] duration-700 ease-out ${
-															c.key === "stability" && (c.steadiness ?? c.value) < 50 ? "bg-possible" : "bg-measured"
-														}`}
-														style={{ width: `${c.value}%` }}
-													/>
-												</span>
-												<span className="num text-right text-[13px] font-bold tabular-nums text-slate-900">
-													{c.value}
-												</span>
-											</div>
-											{f.status && <p className="mt-0.5 text-[13px] leading-snug text-slate-600">{f.status}</p>}
-										</li>
-									);
-								})}
-							</ul>
-							<button
-								type="button"
-								onClick={() => setShowMethod((v) => !v)}
-								aria-expanded={showMethod}
-								className="pressable focus-ring mt-2 rounded-lg py-1 text-[13px] font-semibold text-measured underline underline-offset-2"
-							>
-								{showMethod ? "Hide how we calculate the score" : "How we calculate the score"}
-							</button>
-							{showMethod && (
-								<div className="mt-2 text-[13px] leading-relaxed text-slate-600">
-									<div className="num rounded-lg bg-slate-50 px-3 py-2 text-[12.5px] text-slate-700">
-										score = 0.30·how far it moved + 0.25·speeding up or slowing down + 0.25·direction +
-										0.20·steadiness
-									</div>
-									<p className="mt-2">
-										We score each part from 0 to 100 using the figures on this page for the{" "}
-										{windowPhrase(days)}, then combine them using these fixed weights, so the same rates always give
-										the same score. A part scores 50 when the rate has no clear direction, and goes above or below
-										that depending on which way it moved. This is method version {detail?.version || "1.0.0"}.
-									</p>
-								</div>
-							)}
+							<ScoreParts analytics={analytics} base={base} quote={quote} />
 						</div>
 					)}
 					<p className="mt-3 text-[12.5px] text-slate-500 lg:col-start-1 lg:row-start-3">

@@ -183,7 +183,7 @@ describe("the three measures speak in days and money", () => {
 		for (const label of ["Last 90 days", "Direction", "How much it moves"]) {
 			const m = within(measure(label));
 			expect(m.getByText("—")).toBeInTheDocument();
-			expect(m.getByText("We need 90 days of rates to show this. We have 12 so far.")).toBeInTheDocument();
+			expect(m.getByText("We have 12 days of rates for this pair. The 90-day view needs more.")).toBeInTheDocument();
 		}
 		expect(screen.queryByText("0")).not.toBeInTheDocument();
 	});
@@ -205,15 +205,14 @@ describe("the score says what it means", () => {
 		expect(screen.queryByText("How far it moved")).not.toBeInTheDocument();
 		await user.click(screen.getByRole("button", { name: /what makes up this score/i }));
 
-		expect(screen.getByText("How far it moved")).toBeInTheDocument();
-		expect(screen.getByText("Speeding up or slowing down")).toBeInTheDocument();
-		expect(screen.getByText("Steadiness")).toBeInTheDocument();
-		expect(screen.getByText("USD gained 1.3% against NGN.")).toBeInTheDocument();
-		expect(screen.getByText("Recent moves have been smaller than the earlier ones.")).toBeInTheDocument();
-		expect(screen.getByText("Mostly rising. It went up on 16 of the 30 days we could compare.")).toBeInTheDocument();
-		// Only the heaviest part is called out; exact weights live in the method.
-		expect(screen.getAllByText("big factor")).toHaveLength(1);
-		expect(screen.queryByText(/score =/)).not.toBeInTheDocument();
+		// 55 + 29 + 68 + 70 as part scores: +1.5, −5.3, +4.5 and +4.0 points.
+		expect(screen.getByText("How far it moved, plus 1.5 points. USD gained 1.3% against NGN.")).toBeInTheDocument();
+		expect(
+			screen.getByText("Change of pace, minus 5.3 points. The rise has slowed down or turned around.")
+		).toBeInTheDocument();
+		expect(screen.getByText("Direction, plus 4.5 points. It rose on 16 of 30 days.")).toBeInTheDocument();
+		expect(screen.getByText("50 to start, +4.8 from these four parts = 55")).toBeInTheDocument();
+		expect(screen.queryByText(/points = weight/)).not.toBeInTheDocument();
 	});
 
 	test("the formula and version are one more tap away, not gone", async () => {
@@ -223,7 +222,7 @@ describe("the score says what it means", () => {
 		await user.click(screen.getByRole("button", { name: /what makes up this score/i }));
 		await user.click(screen.getByRole("button", { name: /how we calculate the score/i }));
 
-		expect(screen.getByText(/score = 0\.30·how far it moved/)).toBeInTheDocument();
+		expect(screen.getByText("points = weight × (part score − 50)")).toBeInTheDocument();
 		expect(screen.getByText(/version 1\.0\.0/)).toBeInTheDocument();
 	});
 

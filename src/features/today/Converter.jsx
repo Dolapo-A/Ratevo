@@ -1,12 +1,13 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { ArrowsUpDownIcon, InformationCircleIcon } from "@heroicons/react/24/outline";
 import CurrencyFlag from "../../components/CurrencyFlag";
 import Picker, { currencyOptions } from "../../components/Picker";
-import formatRate from "../../services/rateFormatter";
+import { fmtRate } from "../../services/rateFormat";
 import { formatDate } from "../../services/dateFormat";
 import { isHighInflation } from "../../services/highInflation";
 import { groupDigits, sanitizeAmountInput, formatConverted, figureSizeClass } from "../../services/amountFormat";
-import { AmountSkeleton, CurrencyChipSkeleton, InlineValueSkeleton, LoadingRegion } from "../../components/Skeleton";
+import { useSettled } from "../../hooks/useAfter";
+import { AmountSkeleton, CurrencyChipSkeleton, InlineValueSkeleton, LoadingRegion, SkeletonBlock } from "../../components/Skeleton";
 
 /**
  * The converter, in its own card (backlog item 6).
@@ -14,7 +15,11 @@ import { AmountSkeleton, CurrencyChipSkeleton, InlineValueSkeleton, LoadingRegio
  * It used to live inside the rate card, which put it beside the analysis on a
  * wide screen and far down the page on a phone. As its own card the page can
  * place it where conversion is easiest to reach: a sticky right-hand column on
- * a wide desktop, and directly under the rate everywhere else.
+ * a wide desktop, under the rate on a tablet, and first on a phone, where the
+ * amount and its result have to share the screen with the keyboard.
+ *
+ * The result changes on every key, but it is only read out once typing pauses:
+ * the visible figure is silent and a hidden status line repeats it.
  *
  * The "indicative" note sits right under the result rather than at the foot of
  * the card, because that is the moment a reader decides what the figure means.
@@ -35,6 +40,26 @@ function reverseUnits(code, rate) {
 	return units;
 }
 
+/**
+ * Keeps the result above a phone's on-screen keyboard. Opening the keyboard shrinks
+ * the visible part of the page, and the browser only scrolls to the field being
+ * typed in, which can leave the result underneath. So when that part changes size
+ * while the amount has focus, scroll by just enough to show the result too.
+ */
+function useResultAboveKeyboard(amountRef, resultRef) {
+	useEffect(() => {
+		const view = window.visualViewport;
+		if (!view) return undefined;
+		const show = () => {
+			if (document.activeElement !== amountRef.current || !resultRef.current) return;
+			const hidden = resultRef.current.getBoundingClientRect().bottom + 12 - (view.offsetTop + view.height);
+			if (hidden > 0) window.scrollBy(0, hidden);
+		};
+		view.addEventListener("resize", show);
+		return () => view.removeEventListener("resize", show);
+	}, [amountRef, resultRef]);
+}
+
 export default function Converter({
 	amount,
 	onAmountChange,
@@ -46,6 +71,7 @@ export default function Converter({
 	isConverting,
 	isPickingTarget,
 	past = null,
+	isLoadingPast = false,
 	onSelect,
 	onSwap,
 	className = "",
@@ -62,8 +88,15 @@ export default function Converter({
 	);
 
 	const convertedFigure = formatConverted(convertedAmount);
+	const amountRef = useRef(null);
+	const resultRef = useRef(null);
+	useResultAboveKeyboard(amountRef, resultRef);
 	const samePair = fromCurrency === toCurrency;
 	const units = reverseUnits(toCurrency, conversionRate);
+	const spoken = useSettled(
+		!isConverting && convertedFigure ? `${groupDigits(amount)} ${fromCurrency} is ${convertedFigure} ${toCurrency}` : "",
+		500
+	);
 
 	return (
 		<section
@@ -96,6 +129,7 @@ export default function Converter({
 					/>
 					<input
 						id="convert-amount"
+						ref={amountRef}
 						type="text"
 						inputMode="decimal"
 						autoComplete="off"
@@ -113,7 +147,7 @@ export default function Converter({
 						disabled={!toCurrency}
 						aria-label={`Swap currencies: ${fromCurrency} and ${toCurrency || "none selected"}`}
 						title="Swap currencies"
-						className="pressable focus-ring group grid h-10 w-10 place-items-center rounded-full border border-slate-300 bg-white text-slate-600 shadow-card hover:border-measured-line hover:text-measured disabled:cursor-not-allowed disabled:opacity-50"
+						className="pressable focus-ring group grid h-11 w-11 place-items-center rounded-full border border-slate-300 bg-white text-slate-600 shadow-card hover:border-measured-line hover:text-measured disabled:cursor-not-allowed disabled:opacity-50"
 					>
 						<ArrowsUpDownIcon aria-hidden="true" className="h-5 w-5 transition-transform duration-300 group-hover:rotate-180" />
 					</button>
@@ -139,8 +173,9 @@ export default function Converter({
 						/>
 					)}
 					<output
+						ref={resultRef}
 						aria-labelledby="convert-result-label"
-						aria-live="polite"
+						aria-live="off"
 						className="figure-fit__value num min-w-0 flex-1 text-right font-bold tabular-nums text-slate-900"
 					>
 						{isConverting ? (
@@ -157,6 +192,9 @@ export default function Converter({
 						)}
 					</output>
 				</div>
+				<p role="status" className="sr-only" data-spoken-result>
+					{spoken}
+				</p>
 
 				{/* Right under the figure: what kind of number it is. */}
 				<p className="mt-2.5 flex items-start gap-1.5 text-[12.5px] leading-snug text-slate-600" data-indicative>
@@ -176,12 +214,24 @@ export default function Converter({
 							) : (
 								<>
 									{groupDigits(units)} {toCurrency} ={" "}
-									{conversionRate && !samePair ? formatRate(units / conversionRate) : "—"} {fromCurrency}
+									{conversionRate && !samePair ? fmtRate(units / conversionRate) : "—"} {fromCurrency}
 								</>
 							)}
 						</dd>
 					</div>
 				</dl>
+
+				{/* The usual four windows, so the card is already its final height. */}
+				{isLoadingPast && (
+					<div aria-hidden="true" className="mt-3 border-t border-slate-200 pt-3" data-past-skeleton>
+						<SkeletonBlock className="h-5 w-3/5" />
+						<div className="mt-1.5 space-y-2">
+							{[0, 1, 2, 3].map((i) => (
+								<SkeletonBlock key={i} className="h-[35px] w-full" />
+							))}
+						</div>
+					</div>
+				)}
 
 				{past?.rows.length > 0 && (
 					<div className="mt-3 border-t border-slate-200 pt-3" data-past-amounts>

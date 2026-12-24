@@ -21,10 +21,10 @@ describe("Your currencies", () => {
 	test("lists each saved pair as a link with its rate, 30-day change and score", () => {
 		render(<YourCurrencies pairs={pairs} current={pairs[0]} isCurrentSaved onSave={() => {}} onRemove={() => {}} />);
 
-		const usd = screen.getByRole("link", { name: /USD to NGN, 1 USD = 1,369.03 NGN, \+1.7% in 30 days, Ratevo Trend Score 72/ });
+		const usd = screen.getByRole("link", { name: /USD to NGN, 1 USD = 1,369.03 NGN, \+1.67% in 30 days, Ratevo Trend Score 72/ });
 		expect(usd).toHaveAttribute("href", "#/pair/USD-NGN");
 		expect(usd).toHaveAttribute("aria-current", "true");
-		expect(screen.getByRole("link", { name: /GBP to NGN.*−2.1% in 30 days/ })).not.toHaveAttribute("aria-current");
+		expect(screen.getByRole("link", { name: /GBP to NGN.*−2.08% in 30 days/ })).not.toHaveAttribute("aria-current");
 		expect(screen.queryByRole("button", { name: /^Save/ })).not.toBeInTheDocument();
 	});
 
@@ -32,9 +32,9 @@ describe("Your currencies", () => {
 		const both = [pairs[0], { base: "NGN", quote: "USD" }];
 		render(<YourCurrencies pairs={both} current={both[0]} isCurrentSaved onSave={() => {}} onRemove={() => {}} />);
 
-		expect(screen.getByRole("link", { name: /USD to NGN.*\+1.7% in 30 days, Ratevo Trend Score 72/ })).toBeInTheDocument();
-		const reversed = screen.getByRole("link", { name: /NGN to USD, 1 NGN = 0.000715 USD, −1.3% in 30 days, Ratevo Trend Score 33/ });
-		expect(reversed).toHaveTextContent("0.000715");
+		expect(screen.getByRole("link", { name: /USD to NGN.*\+1.67% in 30 days, Ratevo Trend Score 72/ })).toBeInTheDocument();
+		const reversed = screen.getByRole("link", { name: /NGN to USD, 1 NGN = 0.0007150 USD, −1.34% in 30 days, Ratevo Trend Score 33/ });
+		expect(reversed).toHaveTextContent("0.0007150");
 		expect(reversed).not.toHaveTextContent("1 USD =");
 	});
 

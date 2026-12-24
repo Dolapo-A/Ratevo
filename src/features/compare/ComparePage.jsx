@@ -16,6 +16,7 @@ import CurrencyFlag from "../../components/CurrencyFlag";
 import Picker, { currencyOptions } from "../../components/Picker";
 import { SkeletonBlock } from "../../components/Skeleton";
 import { getconversionHistoryApi } from "../../services/currencyService";
+import { QUERY_SETTINGS } from "../../services/request";
 import { formatDate } from "../../services/dateFormat";
 import { fmtRate } from "../../services/rateFormat";
 import { pairHref } from "../../hooks/useHashRoute";
@@ -193,6 +194,7 @@ export default function ComparePage({ currencies, savedPairs: saved = [], initia
 			queryKey: ["conversionhistory", p.base, p.quote, days],
 			queryFn: () => getconversionHistoryApi(p.base, p.quote, days),
 			staleTime: 1000 * 60 * 10,
+			...QUERY_SETTINGS,
 		})),
 	});
 	const isLoading = results.some((r) => r.isLoading);
@@ -392,7 +394,7 @@ export default function ComparePage({ currencies, savedPairs: saved = [], initia
 							{s && (
 								<p className="num mt-1 text-[12px] tabular-nums text-slate-500">
 									1 {b} = {fmtRate(s.endRate)} {q}
-									<span className="text-slate-400"> · was {fmtRate(s.startRate)}</span>
+									<span className="text-slate-400"> · was {fmtRate(s.startRate, s.endRate)}</span>
 									{s.recorded < s.expected && (
 										<span className="text-slate-400"> · {s.recorded} of {s.expected} days recorded</span>
 									)}

@@ -1,4 +1,6 @@
 import { FieldLabel } from "./primitives";
+import { fmtRate, fmtRateChange } from "../../services/rateFormat";
+import { pctSign, signedPct } from "../../services/percentFormat";
 import {
 	changeComparisonSentence,
 	comparisonTitle,
@@ -34,32 +36,6 @@ import {
  */
 
 /**
- * A rate, at the precision a reader parses rather than measures.
- *
- * Fixed two decimals above 0.01, which is the convention every other rate on the
- * page already follows — the range figure two cards up prints `1,321.23`, and this
- * printing `1,330.6356` beside it would read as a different measurement of the same
- * currency rather than the same one at higher precision.
- *
- * Below 0.01 the decimals follow the magnitude instead, because a fixed two would
- * print a confident `0.00` for a pair that moved. That is not a hypothetical: it is
- * the same reason the engine withholds a difference it cannot state.
- *
- * The payload keeps more precision than this on purpose. The number a reader sees
- * and the number arithmetic is done on are allowed to differ in digits, as long as
- * they are the same number.
- */
-function fmtRate(value) {
-	if (value === null || value === undefined || !Number.isFinite(value)) return "—";
-	return Math.abs(value) >= 0.01
-		? value.toLocaleString("en-US", {
-				minimumFractionDigits: 2,
-				maximumFractionDigits: 2,
-			})
-		: value.toLocaleString("en-US", { maximumFractionDigits: 12 });
-}
-
-/**
  * The two windows as diverging bars.
  *
  * This is the scan; the sentence below it is the explanation. Keeping both is
@@ -79,11 +55,14 @@ function fmtRate(value) {
  * rather than a fabricated level.
  */
 function WindowBars({ now, prior, days, nowMove, priorMove }) {
+	// Both rows take their decimals from today's rate, so they can be compared.
+	const today = nowMove?.to ?? null;
 	const maxAbs = Math.max(Math.abs(now), Math.abs(prior), 0.1);
 
 	const bar = (value, isNow, move) => {
 		const half = (Math.abs(value) / maxAbs) * 48;
 		const left = value >= 0 ? 50 : 50 - half;
+		const direction = pctSign(value);
 
 		// The level line sits under its own bar, so the two reads never blur
 		// together.
@@ -96,10 +75,11 @@ function WindowBars({ now, prior, days, nowMove, priorMove }) {
 		// fabrication. Collapsing the two into one condition would throw away a real
 		// measurement because an unrelated one was withheld.
 		const hasLevels = move && Number.isFinite(move.from) && Number.isFinite(move.to);
+		const difference = hasLevels ? fmtRateChange(move.abs, today) : null;
 		const levelText = hasLevels
-			? Number.isFinite(move.abs)
-				? `${fmtRate(move.from)} → ${fmtRate(move.to)}  (${move.abs >= 0 ? "+" : "−"}${fmtRate(Math.abs(move.abs))})`
-				: `${fmtRate(move.from)} → ${fmtRate(move.to)}`
+			? `${fmtRate(move.from, today)} → ${fmtRate(move.to, today)}${
+					difference ? `  (${move.abs > 0 ? "+" : "−"}${difference})` : ""
+				}`
 			: null;
 
 		return (
@@ -127,11 +107,10 @@ function WindowBars({ now, prior, days, nowMove, priorMove }) {
 					</span>
 					<span
 						className={`num text-right text-[11.5px] font-bold tabular-nums ${
-							value >= 0 ? "text-direction-up" : "text-direction-down"
+							direction > 0 ? "text-direction-up" : direction < 0 ? "text-direction-down" : "text-slate-600"
 						}`}
 					>
-						{value >= 0 ? "+" : "−"}
-						{Math.abs(value).toFixed(1)}%
+						{signedPct(value)}
 					</span>
 				</div>
 				{levelText && (

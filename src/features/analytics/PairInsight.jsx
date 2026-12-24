@@ -163,11 +163,10 @@ function Unavailable() {
 			</svg>
 			<div>
 				<p className="text-[12.5px] font-bold text-possible">
-					The plain-words summary isn&apos;t available right now
+					The written summary isn’t available right now.
 				</p>
 				<p className="mt-0.5 text-[12px] leading-relaxed text-possible/90">
-					The figures on this page are still up to date. Check back later for the written
-					summary.
+					The figures on this page aren’t affected.
 				</p>
 			</div>
 		</div>

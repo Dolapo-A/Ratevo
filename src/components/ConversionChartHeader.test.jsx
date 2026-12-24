@@ -14,13 +14,6 @@ import ConversionChart from "./ConversionChart";
  * measurement and belongs to no pair at all.
  */
 
-// The loading animation is a canvas-based Lottie, and jsdom has no canvas. It is
-// mocked here rather than installed because the header is what is under test, and
-// nothing about a rate line depends on an animation being able to draw.
-vi.mock("./LoadingComponent", () => ({
-	default: () => <div data-testid="lottie" />,
-}));
-
 // Recharts measures its container, which jsdom reports as zero. Stubbing the
 // chart leaves the header, which is what is under test here.
 vi.mock("recharts", () => ({
@@ -78,9 +71,25 @@ describe("the chart header", () => {
 	});
 
 	test("says so when the window can't be measured yet, rather than showing 0%", () => {
-		renderChart({ change: { 30: null } });
-		expect(document.querySelector("[data-period-change]")).toHaveTextContent(/Not enough history/);
+		renderChart({ change: { 30: null }, available: 12 });
+		expect(document.querySelector("[data-short-history]")).toHaveTextContent(
+			"We have 12 days of rates for this pair. The 30-day view needs more."
+		);
 		expect(screen.queryByText(/0\.00%/)).not.toBeInTheDocument();
+	});
+
+	test("never mentions history while loading or after a failure", () => {
+		const { container, rerender } = renderChart({ data: [], isLoading: true, status: "loading", change: undefined });
+		const silent = () => {
+			expect(container.textContent).not.toMatch(/history|past rates for|needs more|days of rates/i);
+			container.querySelectorAll("[title]").forEach((el) => expect(el.title).not.toMatch(/days of rates|needs/));
+		};
+		silent();
+		const onRetry = vi.fn();
+		rerender(<ConversionChart data={[]} base="USD" quote="NGN" error period={30} setPeriod={() => {}} status="failed" onRetry={onRetry} />);
+		silent();
+		screen.getByRole("button", { name: "Try again" }).click();
+		expect(onRetry).toHaveBeenCalled();
 	});
 
 	test("never prints undefined when the pair isn't known yet", () => {
@@ -105,19 +114,20 @@ describe("the chart header", () => {
 });
 
 describe("the chart key", () => {
+	const change = { 30: 0.8 };
 	test("explains missing days when the data has gaps", () => {
 		// 20 Sep → 25 Sep → 3 Oct: 4 + 7 = 11 days without a rate.
-		renderChart();
+		renderChart({ change });
 		expect(document.querySelector("[data-chart-key]")).toHaveTextContent("No rate recorded on 11 days");
 	});
 
 	test("explains the unusual-day marker when one is drawn", () => {
-		renderChart({ anomalies: [{ date: "2026-09-25", pct: 0.4, z: 4.2, severity: "high" }] });
+		renderChart({ change, anomalies: [{ date: "2026-09-25", pct: 0.4, z: 4.2, severity: "high" }] });
 		expect(document.querySelector("[data-chart-key]")).toHaveTextContent(/Unusual day/);
 	});
 
 	test("isn't drawn when there's nothing to explain", () => {
-		renderChart({ data: [{ date: "2026-10-02", value: 1 }, { date: "2026-10-03", value: 1.1 }] });
+		renderChart({ change, data: [{ date: "2026-10-02", value: 1 }, { date: "2026-10-03", value: 1.1 }] });
 		expect(document.querySelector("[data-chart-key]")).toBeNull();
 	});
 });

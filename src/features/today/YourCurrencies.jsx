@@ -4,7 +4,8 @@ import CurrencyFlag from "../../components/CurrencyFlag";
 import { useAnalytics } from "../../hooks/useAnalytics";
 import { useConversionHistory } from "../../hooks/useConversionHistory";
 import { accountHref, pairHref } from "../../hooks/useHashRoute";
-import formatRate from "../../services/rateFormatter";
+import { fmtRate } from "../../services/rateFormat";
+import { pctSign, signedPct } from "../../services/percentFormat";
 import { pairKey } from "../../services/savedPairs";
 
 /**
@@ -32,16 +33,10 @@ function sparkPath(points, width = 100, height = 32, pad = 3) {
 		.join(" ");
 }
 
-function changeText(pct) {
-	if (!Number.isFinite(pct)) return "—";
-	const sign = pct > 0 ? "+" : pct < 0 ? "−" : "";
-	return `${sign}${Math.abs(pct).toFixed(1)}%`;
-}
-
 function PairRow({ pair, selected, onRemove }) {
 	// Always in the saved direction: USD → NGN and NGN → USD are different pairs,
 	// with different changes and scores.
-	const { analytics, isLoading } = useAnalytics(pair.base, pair.quote, WINDOW);
+	const { analytics, isLoading, queryError, isHistoryUnavailable } = useAnalytics(pair.base, pair.quote, WINDOW);
 	const { history } = useConversionHistory(pair.base, pair.quote, WINDOW);
 	return (
 		<PairRowView
@@ -49,6 +44,7 @@ function PairRow({ pair, selected, onRemove }) {
 			analytics={analytics}
 			history={history}
 			isLoading={isLoading}
+			failed={Boolean(queryError) && !isHistoryUnavailable}
 			selected={selected}
 			onRemove={onRemove}
 		/>
@@ -61,11 +57,11 @@ function PairRow({ pair, selected, onRemove }) {
  * no remove button. `hrefPrefix` points the link at the app from another page
  * (the landing page passes "/app/").
  */
-export function PairRowView({ pair, analytics, history, isLoading = false, selected = false, onRemove, hrefPrefix = "" }) {
+export function PairRowView({ pair, analytics, history, isLoading = false, failed = false, selected = false, onRemove, hrefPrefix = "" }) {
 	const { base, quote } = pair;
 
 	const change = analytics?.change?.[WINDOW] ?? analytics?.changePct ?? null;
-	const direction = !Number.isFinite(change) ? "flat" : change >= 0 ? "up" : "down";
+	const direction = { 1: "up", "-1": "down", 0: "flat" }[pctSign(change)];
 	const path = sparkPath(history?.data || []);
 	const rate = analytics?.currentRate;
 	const score = analytics?.score;
@@ -87,8 +83,8 @@ export function PairRowView({ pair, analytics, history, isLoading = false, selec
 		}
 	}, [selected]);
 
-	const label = `${base} to ${quote}${Number.isFinite(rate) ? `, 1 ${base} = ${formatRate(rate)} ${quote}` : ""}${
-		Number.isFinite(change) ? `, ${changeText(change)} in 30 days` : ""
+	const label = `${base} to ${quote}${Number.isFinite(rate) ? `, 1 ${base} = ${fmtRate(rate)} ${quote}` : ""}${
+		Number.isFinite(change) ? `, ${signedPct(change)} in 30 days` : ""
 	}${Number.isFinite(score) ? `, Ratevo Trend Score ${score}` : ""}`;
 
 	return (
@@ -115,7 +111,9 @@ export function PairRowView({ pair, analytics, history, isLoading = false, selec
 						{isLoading ? (
 							<span className="inline-block h-3 w-20 animate-pulse rounded bg-slate-200 align-middle" />
 						) : Number.isFinite(rate) ? (
-							formatRate(rate)
+							fmtRate(rate)
+						) : failed ? (
+							"Couldn’t load"
 						) : (
 							"No rate yet"
 						)}
@@ -131,7 +129,13 @@ export function PairRowView({ pair, analytics, history, isLoading = false, selec
 								vectorEffect="non-scaling-stroke"
 								strokeLinecap="round"
 								strokeLinejoin="round"
-								className={direction === "down" ? "stroke-direction-down" : "stroke-direction-up"}
+								className={
+									direction === "down"
+										? "stroke-direction-down"
+										: direction === "up"
+											? "stroke-direction-up"
+											: "stroke-slate-400"
+								}
 							/>
 						</svg>
 					) : null}
@@ -142,7 +146,7 @@ export function PairRowView({ pair, analytics, history, isLoading = false, selec
 							direction === "down" ? "text-direction-down" : direction === "up" ? "text-direction-up" : "text-slate-500"
 						}`}
 					>
-						{isLoading ? "" : changeText(change)}
+						{isLoading ? "" : signedPct(change)}
 					</span>
 					{Number.isFinite(score) ? (
 						<span className="num mt-0.5 whitespace-nowrap text-[11.5px] tabular-nums text-slate-500">score {score}</span>
@@ -173,6 +177,9 @@ const KEPT = {
 /**
  * `mode` comes from useSavedPairs: "account" (signed in), "guest" (accounts
  * on, signed out: saving asks them to sign in) or "device" (no accounts).
+ *
+ * `save` is the save button's state: "on", "disabled" while the pair loads, or
+ * "hidden" when there is no pair worth keeping (unknown, or wouldn't load).
  */
 export default function YourCurrencies({
 	pairs,
@@ -183,9 +190,10 @@ export default function YourCurrencies({
 	mode = "device",
 	isLoading = false,
 	localCount = 0,
+	save = "on",
 }) {
 	const currentKey = current ? pairKey(current) : null;
-	const canSave = current && current.base && current.quote && current.base !== current.quote && !isCurrentSaved;
+	const canSave = save !== "hidden" && current && current.base && current.quote && current.base !== current.quote && !isCurrentSaved;
 
 	return (
 		<section
@@ -225,7 +233,8 @@ export default function YourCurrencies({
 				<button
 					type="button"
 					onClick={() => onSave(current)}
-					className="pressable focus-ring mt-2 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-dashed border-slate-300 px-4 text-[14px] font-semibold text-slate-700 hover:border-measured-line hover:bg-measured-soft hover:text-measured-deep"
+					disabled={save === "disabled"}
+					className="pressable focus-ring mt-2 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-dashed border-slate-300 px-4 text-[14px] font-semibold text-slate-700 hover:border-measured-line hover:bg-measured-soft hover:text-measured-deep disabled:cursor-not-allowed disabled:opacity-50"
 				>
 					<PlusIcon aria-hidden="true" className="h-4 w-4" />
 					Save {current.base} → {current.quote}

@@ -19,8 +19,8 @@ const ICONS = {
 function DataDate({ asOf }) {
 	if (!asOf) return null;
 	return (
-		<span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-600">
-			<span aria-hidden="true" className="h-2 w-2 rounded-full bg-direction-up" />
+		<span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-600 max-[389px]:px-2.5 max-[389px]:text-[12.5px]">
+			<span aria-hidden="true" className="h-2 w-2 rounded-full bg-direction-up max-[389px]:hidden" />
 			Rates for {asOf}
 			<span className="hidden text-slate-500 lg:inline">· updated once a day</span>
 		</span>
@@ -43,7 +43,7 @@ function AccountLink({ route }) {
 			<a
 				href={hrefFor(ROUTES.account)}
 				aria-current={active ? "page" : undefined}
-				className="pressable focus-ring rounded-full border border-slate-300 bg-white px-4 py-1.5 text-[14px] font-semibold text-slate-800 hover:bg-slate-100"
+				className="pressable focus-ring whitespace-nowrap rounded-full border border-slate-300 bg-white px-4 py-1.5 text-[14px] font-semibold text-slate-800 hover:bg-slate-100 max-[389px]:px-3"
 			>
 				Sign in
 			</a>

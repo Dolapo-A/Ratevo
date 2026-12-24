@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { FieldLabel, InfoTip, RegisterPill } from "./primitives";
 import RangeExtremes from "./RangeExtremes";
+import ScoreParts from "./ScoreParts";
 import { fmtRate, fmtRateLine } from "../../services/rateFormat";
 import { formatDate } from "../../services/dateFormat";
 import CurrencyFlag from "../../components/CurrencyFlag";
@@ -14,7 +15,6 @@ import {
 	SCORE_NOT_READY,
 	scoreBandName,
 	scoreDefinition,
-	scoreFactor,
 	summarySentence,
 	trendArrow,
 	trendHeadline,
@@ -175,7 +175,6 @@ export function ScoreGauge({ score, band, size = 104 }) {
 
 export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrency }) {
 	const [showBreakdown, setShowBreakdown] = useState(false);
-	const [showMethod, setShowMethod] = useState(false);
 	// On a phone the details fold behind one button so the converter is reachable
 	// without scrolling past the whole card. From `sm` up they are always shown.
 	const [showDetails, setShowDetails] = useState(false);
@@ -402,63 +401,7 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 
 					{showBreakdown && !scoreMissing && (
 						<div className="mt-4 border-t border-slate-100 pt-3">
-							<ul className="divide-y divide-dashed divide-slate-200">
-								{components.map((c) => {
-									const f = scoreFactor(c, analytics, base, quote);
-									return (
-										<li key={c.key} className="py-2.5" data-factor={c.key}>
-											<div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_28px] items-center gap-3">
-												<span className="min-w-0 text-[11.5px] font-semibold text-slate-500">
-													{f.name}
-													{f.big && (
-														<span className="ml-1.5 text-[10px] font-bold text-slate-300">
-															big factor
-														</span>
-													)}
-												</span>
-												<span className="block h-1.5 overflow-hidden rounded-full bg-slate-100">
-													<span
-														className={`block h-full rounded-full ${
-															c.key === "stability" && (c.steadiness ?? c.value) < 50 ? "bg-possible" : "bg-measured"
-														}`}
-														style={{ width: `${c.value}%` }}
-													/>
-												</span>
-												<span className="num text-right text-[12px] font-bold tabular-nums text-slate-900">
-													{c.value}
-												</span>
-											</div>
-											{f.status && (
-												<p className="mt-0.5 text-[11.5px] leading-snug text-slate-400">{f.status}</p>
-											)}
-										</li>
-									);
-								})}
-							</ul>
-
-							<button
-								type="button"
-								onClick={() => setShowMethod((v) => !v)}
-								aria-expanded={showMethod}
-								className="pressable mt-2 rounded-lg py-1 text-[12px] font-semibold text-measured underline underline-offset-2"
-							>
-								{showMethod ? "Hide how we calculate the score" : "How we calculate the score"}
-							</button>
-
-							{showMethod && (
-								<div className="mt-2 text-[11.5px] leading-relaxed text-slate-500">
-									<div className="num rounded-lg bg-slate-50 px-2.5 py-2 text-[11px] text-slate-600">
-										score = 0.30·how far it moved + 0.25·speeding up or slowing down +
-										0.25·direction + 0.20·steadiness
-									</div>
-									<p className="mt-2">
-										We score each part from 0 to 100 using the figures above for the {windowPhrase(days)}, then
-										combine them using these fixed weights, so the same rates always give the same score. A part
-										scores 50 when the rate has no clear direction, and goes above or below that depending on
-										which way it moved. This is method version {detail?.version || "1.0.0"}.
-									</p>
-								</div>
-							)}
+							<ScoreParts analytics={analytics} base={base} quote={quote} />
 						</div>
 					)}
 				</div>

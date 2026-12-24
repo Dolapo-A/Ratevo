@@ -1,10 +1,9 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { buildChartSeries } from "./chartSeries";
 import { ChartTooltip } from "./ConversionChart";
 
 // The loading animation draws on canvas, which jsdom lacks; it isn't under test.
-vi.mock("./LoadingComponent", () => ({ default: () => null }));
 
 describe("the chart series", () => {
 	test("fills every calendar date, with null where no rate was recorded", () => {

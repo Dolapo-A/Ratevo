@@ -62,7 +62,7 @@ describe("saved pairs", () => {
 		list = removePair(list, { base: "USD", quote: "NGN" });
 		expect(list).toEqual([]);
 
-		const codes = ["AAA", "BBB", "CCC", "DDD", "EEE", "FFF", "GGG", "HHH", "III", "JJJ", "KKK", "LLL", "MMM", "NNN"];
+		const codes = ["EUR", "GBP", "JPY", "CAD", "AUD", "NGN", "GHS", "KES", "ZAR", "INR", "CHF", "SEK", "NOK", "DKK"];
 		const many = codes.reduce((acc, c) => addPair(acc, { base: "USD", quote: c }), []);
 		expect(many).toHaveLength(MAX_PAIRS);
 	});

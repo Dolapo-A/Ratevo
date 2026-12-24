@@ -140,7 +140,7 @@ Ratevo is a free web app. Checking rates is free without an account. Sign in to 
 - Which way the rate is heading, and how many days it went up.
 - How much the rate usually moves in a day, in money terms.
 - Unusual days, when the pair moved far more than it normally does.
-- The Ratevo Trend Score: a number from 0 to 100 that describes past movement only. It combines how far the rate moved (30%), whether it's speeding up or slowing down (25%), its direction (25%) and how steady it's been (20%).
+- The Ratevo Trend Score: a number from 0 to 100 that describes past movement only. It combines how far the rate moved (30%), its change of pace (25%), its direction (25%) and how steady it's been (20%).
 - A short plain-language summary written by AI from the figures Ratevo measured. The AI doesn't add numbers of its own.
 - Currency rankings: which currencies gained and lost against a chosen currency over a chosen period.
 

@@ -1,11 +1,11 @@
 import { Analytics } from "@vercel/analytics/react";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useFetchCurrencies } from "./hooks/useFetchCurrencies";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Toaster, toast } from "react-hot-toast";
 import { useUserLocation } from "./hooks/useUserLocation";
-import { useQuote } from "./hooks/useQuote";
-import { useConversionHistory } from "./hooks/useConversionHistory";
+import { PAGE, usePairRates } from "./hooks/usePairRates";
+import { useAfter } from "./hooks/useAfter";
 import ConversionChart from "./components/ConversionChart";
 import AnalyticsPanel, { DataAndMethodology } from "./features/analytics/AnalyticsPanel";
 import Converter from "./features/today/Converter";
@@ -16,29 +16,26 @@ import PairInsight from "./features/analytics/PairInsight";
 import CurrencyRankings from "./features/rankings/CurrencyRankings";
 import AppNav from "./components/AppNav";
 import YourCurrencies from "./features/today/YourCurrencies";
+import { OlderRatesNotice, RatesFailed, SectionFailed, UnknownPair } from "./features/today/PairMessage";
 import AlertsPage from "./features/alerts/AlertsPage";
 import AccountPage from "./features/account/AccountPage";
 import ComparePage from "./features/compare/ComparePage";
-import { ROUTES, replacePairInUrl, useHashLocation } from "./hooks/useHashRoute";
+import { ROUTES, pairHref, replacePairInUrl, useHashLocation } from "./hooks/useHashRoute";
 import { useSavedPairs } from "./hooks/useSavedPairs";
 import { FEATURES } from "./config/features";
 import { formatDate } from "./services/dateFormat";
 import { DEFAULT_PERIOD, getPeriod } from "./config/periods";
-import { useAnalytics } from "./hooks/useAnalytics";
 import { useInsight } from "./hooks/useInsight";
 import { pickTargetCurrency, selectCurrency } from "./services/currencyPair";
 import { pastAmounts } from "./services/pastAmounts";
 import { weakSide } from "./services/highInflation";
-import { anomaliesInView } from "./services/plainLanguage";
+import { anomaliesInView, notReadyYet } from "./services/plainLanguage";
+import { EVENTS, track } from "./services/track";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { IntelligenceCardSkeleton, NoteSkeleton } from "./components/Skeleton";
 
 function App() {
-	const {
-		currencies,
-		queryError,
-		isLoading: isLoadingCurrencies,
-	} = useFetchCurrencies();
+	const { currencies } = useFetchCurrencies();
 	const { locationData, isLoadingLocation } = useUserLocation();
 
 	// Starts at 100 so the converter shows a real figure on arrival rather than an
@@ -46,12 +43,14 @@ function App() {
 	const [amount, setAmount] = useState("100");
 	// Which pair opens: the one in the link (#/pair/GBP-NGN), else the first the
 	// visitor saved, else USD to their local currency (worked out below).
-	const { route, pair: urlPair, period: urlPeriod, pairs: urlPairs, seq: urlSeq, view: urlView } = useHashLocation();
+	const { route, pair: urlPair, period: urlPeriod, pairs: urlPairs, seq: urlSeq, view: urlView, unknown: urlUnknown } = useHashLocation();
+	// An address with a code we don't have. The page says so and asks for nothing.
+	// A currency the API has added since this build still counts as known.
+	const unknown = urlUnknown && urlUnknown.codes.some((c) => !currencies[c]) ? urlUnknown : null;
 	const savedPairs = useSavedPairs();
 	const [startPair] = useState(() => urlPair ?? savedPairs.pairs[0] ?? null);
 	const [fromCurrency, setFromCurrency] = useState(startPair?.base ?? "USD");
 	const [toCurrency, setToCurrency] = useState(startPair?.quote ?? "");
-	const [convertedAmount, setConvertedAmount] = useState(null);
 	const [hasSetInitialCurrency, setHasSetInitialCurrency] = useState(Boolean(startPair));
 	const pages = [
 		{ route: ROUTES.home, label: "Today" },
@@ -90,11 +89,8 @@ function App() {
 	}, [urlPair?.base, urlPair?.quote, urlPeriod, urlSeq]); // eslint-disable-line react-hooks/exhaustive-deps
 
 	// The address bar follows the pair on screen, so it can always be shared.
-	// On a first visit the pair also becomes the first of "Your currencies", so
-	// the list isn't empty the first time someone sees it.
-	const { isFirstVisit, add: savePair } = savedPairs;
 	useEffect(() => {
-		if (!fromCurrency || !toCurrency || fromCurrency === toCurrency) return;
+		if (unknown || !fromCurrency || !toCurrency || fromCurrency === toCurrency) return;
 		// The period rides along only when it isn't the default, so everyday
 		// links stay short (#/pair/USD-NGN) and a 90D view can still be shared.
 		replacePairInUrl(
@@ -102,8 +98,7 @@ function App() {
 			toCurrency,
 			period === DEFAULT_PERIOD.historyDays ? undefined : period
 		);
-		if (isFirstVisit) savePair({ base: fromCurrency, quote: toCurrency });
-	}, [fromCurrency, toCurrency, period, isFirstVisit, savePair]);
+	}, [unknown, fromCurrency, toCurrency, period]);
 	const currentPair = { base: fromCurrency, quote: toCurrency };
 	const analyticsPeriod = getPeriod(period).analyticsDays;
 
@@ -115,7 +110,7 @@ function App() {
 
 	// Below lg the pair view shows one section at a time (Overview, Analysis,
 	// Data & methodology); from lg up it is a workspace that shows them all.
-	const isWorkspace = useMediaQuery("(min-width: 1024px)");
+	const isWorkspace = useMediaQuery("(min-width: 1024px)", { immediate: true });
 	const [section, setSection] = useState("overview");
 	const showSection = useCallback((next) => {
 		setSection(next);
@@ -150,11 +145,28 @@ function App() {
 	// One analytics request for the page. The period filter and the intelligence
 	// card both read from it, and the panel below receives it rather than asking
 	// again — so there is one source for the figures on screen.
-	const { analytics, isLoadingAnalytics } = useAnalytics(
-		fromCurrency,
-		toCurrency,
-		analyticsPeriod
-	);
+	const pair = usePairRates(fromCurrency, toCurrency, period, { unknown: Boolean(unknown) });
+	const { state, analytics, isLoadingAnalytics, history } = pair;
+	const isSlow = useAfter(state === PAGE.loading || isLoadingAnalytics, 4000);
+
+	// On a first visit the pair also becomes the first of "Your currencies", so
+	// the list isn't empty the first time someone sees it. Only once it has loaded:
+	// a pair that can't be shown isn't worth keeping.
+	const { isFirstVisit, add: savePair } = savedPairs;
+	const hasRates = state === PAGE.ready || state === PAGE.older;
+	useEffect(() => {
+		if (!isFirstVisit || !hasRates || fromCurrency === toCurrency) return;
+		savePair({ base: fromCurrency, quote: toCurrency });
+	}, [isFirstVisit, hasRates, fromCurrency, toCurrency, savePair]);
+
+	const pairName = `${fromCurrency}-${toCurrency}`;
+	useEffect(() => {
+		if (state === PAGE.failed || state === PAGE.older) track(EVENTS.failed, { pair: pairName, state });
+	}, [state, pairName]);
+	const retry = () => {
+		track(EVENTS.retry, { pair: pairName, state });
+		pair.retry();
+	};
 
 	// The AI pair summary, for the same pair and window as the analytics above,
 	// so the words always describe the figures on screen. Behind its own flag.
@@ -162,38 +174,30 @@ function App() {
 		fromCurrency,
 		toCurrency,
 		analyticsPeriod,
-		FEATURES.INSIGHT_PANEL
+		FEATURES.INSIGHT_PANEL && !unknown
 	);
-
-	const {
-		history,
-		queryError: historyError,
-		isLoading: isLoadingHistory,
-	} = useConversionHistory(fromCurrency, toCurrency, period);
-
-	const {
-		quote,
-		queryError: quoteError,
-		isLoading: isLoadingQuote,
-	} = useQuote(fromCurrency, toCurrency);
 
 	// The input is held as raw digits and grouped for display, so grouping commas
 	// never re-enter the value on the next keystroke.
 	const amountNumber = Number(amount) || 0;
 
-	useEffect(() => {
-		if (!amount || amountNumber <= 0 || fromCurrency === toCurrency) {
-			setConvertedAmount(amount ? amountNumber : null);
-			return;
-		}
+	const convertedAmount = !amount
+		? null
+		: amountNumber <= 0 || fromCurrency === toCurrency
+			? amountNumber
+			: pair.rate === null
+				? null
+				: amountNumber * pair.rate;
 
-		if (!toCurrency || !quote) {
-			setConvertedAmount(null);
-			return;
-		}
-
-		setConvertedAmount(amountNumber * quote.rate);
-	}, [amount, amountNumber, fromCurrency, toCurrency, quote]);
+	// Counts that the converter was used on a phone, once for each pair. Never the amount.
+	const isPhone = useMediaQuery("(max-width: 767.98px)", { immediate: true });
+	const counted = useRef(new Set());
+	const handleAmountChange = (next) => {
+		setAmount(next);
+		if (!isPhone || counted.current.has(pairName)) return;
+		counted.current.add(pairName);
+		track(EVENTS.converter, { pair: pairName, state });
+	};
 
 	useEffect(() => {
 		if (hasSetInitialCurrency || savedPairs.loading) return;
@@ -208,13 +212,7 @@ function App() {
 			return;
 		}
 
-		if (
-			isLoadingLocation ||
-			isLoadingCurrencies ||
-			!currencies
-		) {
-			return;
-		}
+		if (isLoadingLocation) return;
 
 		// A currency pair needs two *different* currencies. The detected currency
 		// is only usable if we support it and it is not the base already on
@@ -239,35 +237,24 @@ function App() {
 		locationData,
 		currencies,
 		isLoadingLocation,
-		isLoadingCurrencies,
 		hasSetInitialCurrency,
 		fromCurrency,
 		savedPairs.loading,
 		savedPairs.pairs,
 	]);
 
-	const conversionRate = quote?.rate ?? null;
-
 	// What the same amount got at the start of each longer window. Only when both
 	// legs of the quote are from the same day; services/pastAmounts.js has the rest
 	// of the rules.
-	const quoteDay = quote?.base?.asOf && quote.base.asOf === quote?.quote?.asOf ? String(quote.base.asOf).slice(0, 10) : null;
 	const past =
 		fromCurrency === toCurrency
 			? null
 			: pastAmounts({
 					amount: amountNumber,
-					rate: conversionRate,
-					rateDate: quoteDay,
+					rate: pair.rate,
+					rateDate: pair.date,
 					moves: analytics?.moves,
 				});
-
-	// What the converter is still waiting on. Kept separate from the analytics and
-	// history states because those have their own regions — a slow chart must not
-	// hold up the amount the user is typing.
-	const isConvertingRate =
-		isLoadingQuote || isLoadingCurrencies || isLoadingLocation;
-	const quoteAsOf = quote?.base?.asOf ?? null;
 
 	// Picking the currency already on the other side swaps the pair rather than
 	// leaving both pickers on the same currency, which has no rate to show.
@@ -287,10 +274,102 @@ function App() {
 		setToCurrency(fromCurrency);
 	};
 
+	// Fixing an address with a wrong code: once both codes are right, open that pair.
+	const handleFixPair = (side, code) => {
+		const next = { base: unknown.base, quote: unknown.quote, [side]: code };
+		const ok = currencies[next.base] && currencies[next.quote];
+		window.location.hash = ok ? pairHref(next.base, next.quote) : `#/pair/${next.base}-${next.quote}`;
+	};
+
+	// The four Overview cards. Their order in the document is the order on screen, so
+	// the tab key and a screen reader follow the layout at every width.
+	const cardOrder = isWorkspace
+		? ["pairs", "hero", "conv", "chart"]
+		: isPhone
+			? ["conv", "hero", "chart", "pairs"]
+			: ["hero", "conv", "chart", "pairs"];
+	const chartStatus = isLoadingAnalytics ? "loading" : pair.analyticsFailed ? "failed" : "loaded";
+	const cards = {
+		pairs: (
+			<aside key="pairs" aria-label="Your saved currency pairs" className="today-pairs min-w-0">
+				<YourCurrencies
+					pairs={savedPairs.pairs}
+					mode={savedPairs.mode}
+					isLoading={savedPairs.loading}
+					localCount={savedPairs.localCount}
+					current={currentPair}
+					isCurrentSaved={savedPairs.has(currentPair)}
+					save={hasRates ? "on" : state === PAGE.loading ? "disabled" : "hidden"}
+					onSave={savedPairs.add}
+					onRemove={savedPairs.remove}
+				/>
+			</aside>
+		),
+		hero: (
+			<div key="hero" className="today-hero min-w-0">
+				<PairHero
+					analytics={analytics}
+					base={fromCurrency}
+					quote={toCurrency}
+					isLoading={isLoadingAnalytics}
+					isSlow={isSlow}
+					currentRate={pair.rate}
+					failed={pair.analyticsFailed}
+					onRetry={retry}
+					onOpenDetail={openDetail}
+					onTurn={canTurn ? handleSwapCurrencies : undefined}
+				/>
+			</div>
+		),
+		conv: (
+			<div key="conv" className="today-conv min-w-0">
+				<Converter
+					amount={amount}
+					onAmountChange={handleAmountChange}
+					fromCurrency={fromCurrency}
+					toCurrency={toCurrency}
+					currencies={currencies}
+					conversionRate={pair.rate}
+					convertedAmount={convertedAmount}
+					isConverting={state === PAGE.loading}
+					isPickingTarget={!toCurrency}
+					past={past}
+					isLoadingPast={isLoadingAnalytics && amountNumber > 0}
+					onSelect={handleSelectCurrency}
+					onSwap={handleSwapCurrencies}
+				/>
+			</div>
+		),
+		chart: (
+			<div
+				key="chart"
+				className="today-chart min-w-0 overflow-hidden rounded-[20px] border border-slate-200 bg-white shadow-card"
+			>
+				<ErrorBoundary label="We couldn't show the chart.">
+					<ConversionChart
+						data={history?.data ?? []}
+						/* The selected pair, not `history.base` / `history.quote`: the
+						   history payload only echoes them once it resolves, and a window
+						   change drops `data` to undefined for a frame. */
+						base={fromCurrency}
+						quote={toCurrency}
+						isLoading={pair.isLoadingHistory}
+						error={pair.historyFailed}
+						onRetry={retry}
+						period={period}
+						setPeriod={setPeriod}
+						change={analytics?.change}
+						status={chartStatus}
+						available={pair.noHistory ? 0 : analytics?.coverage?.available}
+						anomalies={anomaliesInView(analytics)}
+					/>
+				</ErrorBoundary>
+			</div>
+		),
+	};
 
 	return (
 		<>
-			
 			{import.meta.env.DEV ? <ReactQueryDevtools initialIsOpen={false} /> : null}
 			<Toaster
 				position="top-center"
@@ -315,23 +394,11 @@ function App() {
 
 			<div className="flex flex-col min-h-screen bg-slate-50 px-4 pb-28 md:pb-0 lg:px-6">
 				<Analytics />
-				{queryError ? (
-					<div className="mb-4 rounded-xl border border-red-200 bg-red-50 py-3 text-red-800">
-						Couldn&apos;t load the list of currencies. Check your connection and refresh the page.
-					</div>
-				) : null}
-
-				{quoteError ? (
-					<div className="mb-4 rounded-xl border border-red-200 bg-red-50 py-3 text-red-800">
-						Couldn&apos;t get today&apos;s {fromCurrency} to {toCurrency} rate. Check your connection and refresh the page.
-					</div>
-				) : null}
-
 				{/* Top bar on wider screens, tab bar along the bottom of a phone. */}
 				<AppNav
 					pages={pages}
 					route={activeRoute}
-					asOf={quoteAsOf ? formatDate(String(quoteAsOf).slice(0, 10)) : null}
+					asOf={pair.date ? formatDate(pair.date) : null}
 				/>
 
 				{onAccount ? (
@@ -356,8 +423,21 @@ function App() {
 							<CurrencyRankings currencies={currencies} />
 						</ErrorBoundary>
 					</main>
+				) : unknown ? (
+					<UnknownPair {...unknown} currencies={currencies} onPick={handleFixPair} />
+				) : state === PAGE.failed ? (
+					<main>
+						<RatesFailed onRetry={retry} />
+						<div className="mx-auto mt-4 w-full max-w-[1600px]">{cards.pairs}</div>
+					</main>
 				) : (
-				<>
+				<main>
+				<p role="status" className="sr-only">
+					{state === PAGE.loading && toCurrency
+						? `Loading ${fromCurrency} to ${toCurrency} rates${isSlow ? ". Still loading." : ""}`
+						: ""}
+				</p>
+				{state === PAGE.older && <OlderRatesNotice date={pair.date ? formatDate(pair.date).replace(/ \d{4}$/, "") : null} onRetry={retry} />}
 
 				{/* Below lg: three sections, one at a time. From lg up: the workspace,
 				    every section at once, laid out by .today-grid in index.css. */}
@@ -366,65 +446,7 @@ function App() {
 				<div className="today-grid mx-auto mt-3 w-full max-w-[1600px] lg:mt-4">
 					{/* Overview: the quick check. */}
 					<div id="section-overview" className="today-group" data-active={section === "overview"}>
-						<aside aria-label="Your saved currency pairs" className="today-pairs min-w-0">
-							<YourCurrencies
-								pairs={savedPairs.pairs}
-								mode={savedPairs.mode}
-								isLoading={savedPairs.loading}
-								localCount={savedPairs.localCount}
-								current={currentPair}
-								isCurrentSaved={savedPairs.has(currentPair)}
-								onSave={savedPairs.add}
-								onRemove={savedPairs.remove}
-							/>
-						</aside>
-
-						<div className="today-hero min-w-0">
-							<PairHero
-								analytics={analytics}
-								base={fromCurrency}
-								quote={toCurrency}
-								isLoading={isLoadingAnalytics}
-								onOpenDetail={openDetail}
-								onTurn={canTurn ? handleSwapCurrencies : undefined}
-							/>
-						</div>
-
-						<div className="today-conv min-w-0">
-							<Converter
-								amount={amount}
-								onAmountChange={setAmount}
-								fromCurrency={fromCurrency}
-								toCurrency={toCurrency}
-								currencies={currencies}
-								conversionRate={conversionRate}
-								convertedAmount={convertedAmount}
-								isConverting={isConvertingRate}
-								isPickingTarget={isLoadingLocation || isLoadingCurrencies || isLoadingQuote}
-								past={past}
-								onSelect={handleSelectCurrency}
-								onSwap={handleSwapCurrencies}
-							/>
-						</div>
-
-						<div className="today-chart min-w-0 overflow-hidden rounded-[20px] border border-slate-200 bg-white shadow-card">
-							<ErrorBoundary label="We couldn't show the chart.">
-								<ConversionChart
-									data={history.data}
-									/* The selected pair, not `history.base` / `history.quote`: the
-									   history payload only echoes them once it resolves, and a window
-									   change drops `data` to undefined for a frame. */
-									base={fromCurrency}
-									quote={toCurrency}
-									isLoading={isLoadingHistory}
-									error={historyError}
-									period={period}
-									setPeriod={setPeriod}
-									change={analytics?.change}
-									anomalies={anomaliesInView(analytics)}
-								/>
-							</ErrorBoundary>
-						</div>
+						{cardOrder.map((id) => cards[id])}
 					</div>
 
 					{/* Analysis: interpretation and the detail behind the summary. */}
@@ -444,7 +466,15 @@ function App() {
 										<FullPicture analytics={analytics} base={fromCurrency} quote={toCurrency} />
 									) : isLoadingAnalytics ? (
 										<IntelligenceCardSkeleton />
-									) : null}
+									) : (
+										<div className="rounded-[20px] border border-slate-200 bg-white shadow-card">
+											{pair.analyticsFailed ? (
+												<SectionFailed title="We couldn’t load the full picture" onRetry={retry} />
+											) : (
+												<p className="px-6 py-10 text-center text-[15px] text-slate-600">{notReadyYet(period, 0)}</p>
+											)}
+										</div>
+									)}
 								</ErrorBoundary>
 							</div>
 						)}
@@ -460,16 +490,16 @@ function App() {
 					<div id="section-data" className="today-group" data-active={section === "data"}>
 						{(FEATURES.COVERAGE || FEATURES.MISSING_DAYS) && (
 							<div className="today-data min-w-0">
-								{analytics ? (
-									<DataAndMethodology analytics={analytics} defaultOpen={!isWorkspace} />
-								) : (
+								{isLoadingAnalytics ? (
 									<NoteSkeleton lines={2} />
+								) : (
+									<DataAndMethodology analytics={analytics} defaultOpen={!isWorkspace} />
 								)}
 							</div>
 						)}
 					</div>
 				</div>
-				</>
+				</main>
 				)}
 
 				{/* Footer. The ExchangeRate-API attribution link is a licence
@@ -505,7 +535,7 @@ function App() {
 						>
 							ExchangeRate-API
 						</a>
-						{quoteAsOf ? `, updated ${formatDate(String(quoteAsOf).slice(0, 10), { long: true })}` : ""}.
+						{pair.date ? `, updated ${formatDate(pair.date, { long: true })}` : ""}.
 					</p>
 					<p className="text-xs text-gray-500">
 						These are mid-market rates, the midpoint between buying and selling prices. They&apos;re for

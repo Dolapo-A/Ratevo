@@ -1,5 +1,6 @@
 import { regionOf } from "../../config/currencyRegions";
 import { isHighInflation, quoteOrder } from "../../services/highInflation";
+import { signedPct } from "../../services/percentFormat";
 
 /**
  * Pure helpers for the currency rankings table: filtering, ordering and bar
@@ -181,13 +182,7 @@ export function barWidth(changePct, scale) {
 /** "+4.96%" / "−11.49%" / "0.00%" */
 export function fmtChange(changePct) {
 	if (!Number.isFinite(changePct)) return "—";
-	const sign = changePct > 0 ? "+" : changePct < 0 ? "−" : "";
-	const abs = Math.abs(changePct);
-	const digits = abs >= 100 ? 0 : 2;
-	return `${sign}${abs.toLocaleString("en-US", {
-		minimumFractionDigits: digits,
-		maximumFractionDigits: digits,
-	})}%`;
+	return signedPct(changePct, Math.abs(changePct) >= 100 ? 0 : 2);
 }
 
 /** The middle change across every currency except the comparison one. */

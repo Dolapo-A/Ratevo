@@ -24,6 +24,8 @@
  * Pure functions only: the rates come from /api/history untouched.
  */
 
+import { signedPct } from "../../services/percentFormat";
+
 const DAY_MS = 86_400_000;
 
 function day(value) {
@@ -173,11 +175,7 @@ export function fmtValue(value, mode) {
 	if (mode === "index") {
 		return value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 	}
-	const sign = value > 0 ? "+" : value < 0 ? "−" : "";
-	return `${sign}${Math.abs(value).toLocaleString("en-US", {
-		minimumFractionDigits: 2,
-		maximumFractionDigits: 2,
-	})}%`;
+	return signedPct(value);
 }
 
 /**

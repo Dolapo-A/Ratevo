@@ -2,6 +2,7 @@ import { describe, test, expect } from "vitest";
 import {
 	anomaliesInView,
 	chipLabel,
+	moveDirection,
 	moveSentence,
 	pctMagnitude,
 	risingDaysSentence,
@@ -46,11 +47,23 @@ describe("plain-language wording", () => {
 	});
 
 	test("a move is said as how much more or less one unit buys", () => {
-		expect(moveSentence({ abs: 16.88 }, 1.25, "USD", "NGN", 30)).toBe(
+		expect(moveSentence({ to: 1363.1, abs: 16.88 }, 1.25, "USD", "NGN", 30)).toBe(
 			"+1.3%: 1 USD now buys 16.88 more NGN than 30 days ago."
 		);
 		expect(moveSentence(null, -0.4, "USD", "EUR", 1)).toBe("−0.4%: 1 USD buys less EUR than yesterday.");
 		expect(moveSentence(null, null, "USD", "EUR", 30)).toBeNull();
+		// The change carries the decimals of its rate, so it can be seen in the rate.
+		expect(moveSentence({ to: 1.0678, abs: -0.0243 }, -2.23, "EUR", "USD", 30)).toBe(
+			"−2.2%: 1 EUR now buys 0.0243 fewer USD than 30 days ago."
+		);
+	});
+
+	test("a change that rounds to nothing is said in words, with no direction", () => {
+		const move = { to: 1.1943, abs: -0.00002738 };
+		expect(moveSentence(move, -0.002, "GBP", "EUR", 30)).toBe("1 GBP buys about the same EUR as 30 days ago.");
+		expect(moveDirection(move, -0.002)).toBe(0);
+		expect(moveSentence(null, 0.03, "USD", "EUR", 1)).toBe("1 USD buys about the same EUR as yesterday.");
+		expect(moveDirection({ to: 1.0678, abs: -0.0243 }, -2.23)).toBe(-1);
 	});
 
 	test("the summary combines position, direction and swings", () => {
@@ -115,8 +128,8 @@ describe("derived figures read off the engine (backlog item 2)", () => {
 		expect(pctMagnitude(0.04)).toBe("less than 0.1%");
 		expect(pctMagnitude(0)).toBe("0.0%");
 		expect(pctMagnitude(-1.26)).toBe("1.3%");
-		expect(moveSentence(null, 0.03, "USD", "EUR", 7)).toBe(
-			"Up less than 0.1%: 1 USD buys more EUR than 7 days ago."
+		expect(moveSentence({ to: 1398.92, abs: 0.5 }, 0.04, "USD", "NGN", 7)).toBe(
+			"Up less than 0.1%: 1 USD now buys 0.50 more NGN than 7 days ago."
 		);
 	});
 });

@@ -8,10 +8,10 @@
  * breaking the page.
  */
 
+import { isSupportedCurrency } from "../config/supportedCurrencies";
+
 export const STORAGE_KEY = "ratevo.savedPairs.v1";
 export const MAX_PAIRS = 12;
-
-const CODE = /^[A-Z]{3}$/;
 
 export function pairKey(pair) {
 	return `${pair.base}-${pair.quote}`;
@@ -20,8 +20,8 @@ export function pairKey(pair) {
 export function isValidPair(pair) {
 	return Boolean(
 		pair &&
-			CODE.test(pair.base || "") &&
-			CODE.test(pair.quote || "") &&
+			isSupportedCurrency(pair.base) &&
+			isSupportedCurrency(pair.quote) &&
 			pair.base !== pair.quote
 	);
 }

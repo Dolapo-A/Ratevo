@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isSupportedCurrency } from "../config/supportedCurrencies";
 
 /**
  * The page the visitor is on, read from the URL hash.
@@ -21,13 +22,16 @@ import { useEffect, useState } from "react";
  */
 export const ROUTES = { home: "home", rankings: "rankings", compare: "compare", alerts: "alerts", account: "account" };
 
-const CODE = /^[A-Z]{3}$/;
 /** Periods a link may carry; the same list as config/periods.js. */
 const LINK_PERIODS = new Set([1, 7, 30, 90, 180, 365]);
 
 /**
  * Parses a hash into `{ route, pair, period }`. `pair` is `{ base, quote }` or
  * null; `period` is a whole number of days from a pair link, or null.
+ *
+ * A pair link with a code Ratevo doesn't have gives `unknown` instead of `pair`:
+ * `{ base, quote, codes }`, where `codes` are the wrong ones. Nothing is requested
+ * for it, because the API can only answer 400.
  */
 export function parseHash(hash) {
 	const path = String(hash || "").replace(/^#\/?/, "").split("?")[0];
@@ -40,7 +44,7 @@ export function parseHash(hash) {
 			.toUpperCase()
 			.split(",")
 			.map((k) => k.split("-"))
-			.filter(([b, q]) => CODE.test(b || "") && CODE.test(q || "") && b !== q)
+			.filter(([b, q]) => isSupportedCurrency(b) && isSupportedCurrency(q) && b !== q)
 			.map(([b, q]) => ({ base: b, quote: q }));
 		const n = Number(days);
 		return {
@@ -56,8 +60,10 @@ export function parseHash(hash) {
 	}
 
 	if (head === "pair" && rest) {
-		const [base, quote] = rest.toUpperCase().split("-");
-		if (CODE.test(base || "") && CODE.test(quote || "") && base !== quote) {
+		const [base = "", quote = ""] = readable(rest).toUpperCase().split("-").map((c) => c.trim().slice(0, 12));
+		const codes = [...new Set([base, quote])].filter((c) => c && !isSupportedCurrency(c));
+		if (codes.length) return { route: ROUTES.home, pair: null, period: null, unknown: { base, quote, codes } };
+		if (base && quote && base !== quote) {
 			const n = Number(days);
 			return {
 				route: ROUTES.home,
@@ -68,6 +74,15 @@ export function parseHash(hash) {
 	}
 
 	return { route: ROUTES.home, pair: null, period: null };
+}
+
+/** The address as typed, or as it stands when its % codes are broken. */
+function readable(text) {
+	try {
+		return decodeURIComponent(text);
+	} catch {
+		return text;
+	}
 }
 
 function readLocation() {
@@ -128,7 +143,9 @@ export function pairHref(base, quote, period) {
  */
 export function replacePairInUrl(base, quote, period) {
 	if (typeof window === "undefined" || !base || !quote || base === quote) return;
-	if (parseHash(window.location.hash).route !== ROUTES.home) return;
+	const here = parseHash(window.location.hash);
+	// An address with an unknown code stays as typed, beside the message about it.
+	if (here.route !== ROUTES.home || here.unknown) return;
 	const next = pairHref(base, quote, period);
 	if (window.location.hash === next) return;
 	window.history?.replaceState?.(null, "", next);

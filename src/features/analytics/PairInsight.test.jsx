@@ -87,7 +87,7 @@ describe("PairInsight", () => {
 
 	test("shows a quiet note, not an error, when the daily limit is reached", () => {
 		render(<PairInsight response={unavailable("daily_limit_reached")} />);
-		expect(screen.getByText(/isn't available right now/)).toBeInTheDocument();
+		expect(screen.getByText(/isn’t available right now/)).toBeInTheDocument();
 		expect(screen.queryByText(/error/i)).not.toBeInTheDocument();
 	});
 

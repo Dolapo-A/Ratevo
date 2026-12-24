@@ -30,6 +30,9 @@ const BY_REGION = {
 	"middle-east": "AED SAR ILS BHD IQD IRR JOD KWD LBP OMR QAR SYP YER",
 };
 
+/** Every code above, for config/supportedCurrencies.js. */
+export const REGION_CODES = Object.values(BY_REGION).flatMap((codes) => codes.split(" "));
+
 const REGION_OF = Object.fromEntries(
 	Object.entries(BY_REGION).flatMap(([region, codes]) =>
 		codes.split(" ").map((code) => [code, region])

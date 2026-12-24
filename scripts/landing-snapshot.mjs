@@ -10,30 +10,21 @@
  *
  * Failure rules, so a deploy never breaks because the API is down:
  *   - a pair that fails to load or fails validation is dropped with a warning;
+ *   - a pair whose latest rate is from another day than the rankings is dropped,
+ *     so the page never mixes dates;
  *   - if the rankings fail, or no pair is left, the stored file is kept as it is.
  *
- * To change which pairs the page shows, edit PAIRS (the first one is the pair
- * the page opens on) and run the script. snapshot.json can also be edited by
+ * To change which pairs the page shows, edit src/landing/pairs.js and run
+ * the script. snapshot.json can also be edited by
  * hand; the build only replaces it after a fresh, valid fetch.
  */
 import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import process from "node:process";
-import { keepValidPairs, snapshotProblems, stableStringify } from "../src/landing/snapshotShape.js";
+import { PAIRS } from "../src/landing/pairs.js";
+import { keepValidPairs, onOneDate, snapshotProblems, stableStringify } from "../src/landing/snapshotShape.js";
 
-export const PAIRS = [
-	"USD-NGN",
-	"GBP-NGN",
-	"EUR-NGN",
-	"USD-GHS",
-	"USD-KES",
-	"USD-ZAR",
-	"EUR-USD",
-	"GBP-USD",
-	"USD-JPY",
-	"USD-INR",
-];
 const BASE = "USD"; // the currency the rankings are measured against
 const PERIOD = 30; // analytics and AI summary window
 const HISTORY_DAYS = 30; // daily rates for the "Your currencies" sparklines
@@ -96,7 +87,7 @@ async function main() {
 		if (r.status === "fulfilled") fetched.push(r.value);
 		else console.warn(`landing-snapshot: dropped ${PAIRS[i]} (${r.reason?.message}).`);
 	});
-	const { kept, dropped } = keepValidPairs(fetched);
+	const { kept, dropped } = keepValidPairs(onOneDate(fetched, rankings.endDate));
 	dropped.forEach((d) => console.warn(`landing-snapshot: dropped ${d.pair}: ${d.problems.join("; ")}`));
 	if (kept.length === 0) {
 		console.warn("landing-snapshot: no pair passed. Keeping the stored snapshot.json.");
@@ -104,7 +95,7 @@ async function main() {
 	}
 
 	const snapshot = {
-		asOf: kept[0].analytics.coverage.last,
+		asOf: rankings.endDate,
 		base: BASE,
 		period: PERIOD,
 		historyDays: HISTORY_DAYS,

@@ -73,6 +73,10 @@ export function DataAndMethodology({ analytics, defaultOpen = false }) {
 							{Number.isFinite(days) && days > 1 ? `, so the ${days}-day view covers ${days + 1} dates` : ""}. The
 							chart, the figures and the AI summary all use the same dates.
 						</p>
+						<p>
+							A period only shows once our first rate for the pair is at least that many days older than the
+							latest one. A day we missed in between stays a gap and doesn’t hide the period.
+						</p>
 						{version && (
 							<p className="text-slate-500">
 								Ratevo works out these figures and the Ratevo Trend Score itself, using method version {version}.
@@ -94,7 +98,8 @@ export function DataAndMethodology({ analytics, defaultOpen = false }) {
 export default function AnalyticsPanel({ analytics, isLoading }) {
 	const enabled = Object.values(FEATURES).some(Boolean);
 
-	if (!enabled) return null;
+	// Without analytics the page says why in one place, not in every card.
+	if (!enabled || (!analytics && !isLoading)) return null;
 
 	const showAnomalies = FEATURES.ANOMALIES && anomaliesInView(analytics).length > 0;
 

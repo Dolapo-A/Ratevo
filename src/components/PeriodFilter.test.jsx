@@ -101,9 +101,9 @@ describe("PeriodFilter", () => {
 	});
 
 	test("a dash still explains itself on hover", () => {
-		render(<PeriodFilter value={30} onchange={vi.fn()} change={MIXED} />);
+		render(<PeriodFilter value={30} onchange={vi.fn()} change={MIXED} available={41} />);
 		expect(screen.getByRole("button", { name: /90D/ }).getAttribute("title")).toBe(
-			"We need 90 days of rates to show this"
+			"We have 41 days of rates for this pair. The 90-day view needs more."
 		);
 	});
 

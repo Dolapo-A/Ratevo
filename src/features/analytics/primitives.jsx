@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { InformationCircleIcon } from "@heroicons/react/24/outline";
+import { pctSign } from "../../services/percentFormat";
 
 
 /**
@@ -74,11 +75,11 @@ export function ChangeValue({ value, digits = 2, unavailableReason }) {
 	if (value === null || value === undefined) {
 		return <MeasuredValue value={null} unavailableReason={unavailableReason} />;
 	}
-	const up = value >= 0;
-	const tone = up ? "text-direction-up" : "text-direction-down";
+	const sign = pctSign(value, digits);
+	const tone = sign > 0 ? "text-direction-up" : sign < 0 ? "text-direction-down" : "text-slate-600";
 	return (
 		<span className={`num font-bold tabular-nums ${tone}`}>
-			<span aria-hidden="true">{up ? "↑" : "↓"}</span>{" "}
+			{sign !== 0 && <span aria-hidden="true">{sign > 0 ? "↑ " : "↓ "}</span>}
 			{Math.abs(value).toFixed(digits)}%
 		</span>
 	);

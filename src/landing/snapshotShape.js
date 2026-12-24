@@ -38,6 +38,19 @@ export function pairProblems(p) {
 	return out;
 }
 
+/**
+ * Only the pairs whose latest rate is from `date`, the day the rankings end on.
+ * An AI summary written from another day's rates is dropped from its pair.
+ */
+export function onOneDate(pairs, date) {
+	return (pairs || [])
+		.filter((p) => p?.analytics?.coverage?.last === date)
+		.map((p) => {
+			const written = p.insight?.provenance?.dataAsOf;
+			return written && written !== date ? { ...p, insight: null } : p;
+		});
+}
+
 /** Problems with the whole snapshot (not counting pairs that would be dropped). */
 export function snapshotProblems(s) {
 	if (!s || typeof s !== "object") return ["snapshot is not an object"];
@@ -45,7 +58,12 @@ export function snapshotProblems(s) {
 	if (!isDate(s.asOf)) out.push("asOf is not a YYYY-MM-DD date");
 	if (!isCode(s.base)) out.push("base is not a currency code");
 	if (!Array.isArray(s.pairs) || s.pairs.length === 0) out.push("pairs is empty");
-	else s.pairs.forEach((p) => out.push(...pairProblems(p)));
+	else {
+		s.pairs.forEach((p) => out.push(...pairProblems(p)));
+		const other = s.pairs.filter((p) => p?.analytics?.coverage?.last !== s.asOf);
+		if (other.length) out.push(`${other.map((p) => `${p?.base}-${p?.quote}`).join(", ")}: rates are from another day than ${s.asOf}`);
+	}
+	if (s.rankings && s.rankings.endDate !== s.asOf) out.push("rankings are from another day than the pairs");
 	const rows = s.rankings?.rows;
 	if (!Array.isArray(rows) || rows.length < 10) out.push("rankings.rows is missing or too short");
 	else if (!rows.every((r) => isCode(r.code) && (r.isBase || isNum(r.changePct)))) out.push("rankings.rows have a bad row");

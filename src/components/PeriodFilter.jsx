@@ -1,5 +1,6 @@
 import { PERIODS } from "../config/periods";
-import { chipLabel, spanPhrase } from "../services/plainLanguage";
+import { chipLabel, notReadyYet, spanPhrase } from "../services/plainLanguage";
+import { pctSign } from "../services/percentFormat";
 
 /**
  * The chart's period filter — a segmented control, and the single control for
@@ -13,11 +14,13 @@ import { chipLabel, spanPhrase } from "../services/plainLanguage";
  *
  * A window the engine could not measure reads as a dash rather than 0%, and the
  * reason is on the title. That is the same rule the rest of the panel follows.
+ * While the figures load (`status="loading"`) or if they failed there is no reason
+ * to give, so a loading window shows a placeholder and a failed one a plain dash.
  *
  * Options come from src/config/periods.js so this component and the analytics
  * can never disagree about what "90D" means.
  */
-function PeriodFilter({ value, onchange, change, base, quote }) {
+function PeriodFilter({ value, onchange, change, base, quote, status = "loaded", available }) {
 	if (value === undefined || value === null || !onchange) return null;
 
 	return (
@@ -36,7 +39,7 @@ function PeriodFilter({ value, onchange, change, base, quote }) {
 				const isActive = option.historyDays === value;
 
 				const hasPct = pct !== null && pct !== undefined && Number.isFinite(pct);
-				const up = hasPct && pct >= 0;
+				const sign = pctSign(pct);
 
 				// On the selected segment the percentage sits on a solid blue field,
 				// where the usual direction colours have too little contrast to be
@@ -48,21 +51,19 @@ function PeriodFilter({ value, onchange, change, base, quote }) {
 					? "text-blue-100"
 					: !hasPct
 						? "text-slate-400"
-						: pct > 0
+						: sign > 0
 							? "text-direction-up"
-							: pct < 0
+							: sign < 0
 								? "text-direction-down"
 								: "text-slate-500";
 
 				const span = spanPhrase(days);
-				const unavailable = hasPct
-					? undefined
-					: `We need ${span === "year" || span === "day" ? `a ${span}` : span} of rates to show this`;
+				const unavailable = hasPct || status !== "loaded" ? undefined : notReadyYet(days, available);
 				const described =
 					hasPct && base && quote
-						? pct === 0
-							? `${base} is level against ${quote} over ${span === "day" ? "the last day" : `the last ${span}`}`
-							: `${base} is ${pct > 0 ? "up" : "down"} ${Math.abs(pct).toFixed(2)}% against ${quote} over ${span === "day" ? "the last day" : `the last ${span}`}`
+						? sign === 0
+							? `${base} is about level with ${quote} over ${span === "day" ? "the last day" : `the last ${span}`}`
+							: `${base} is ${sign > 0 ? "up" : "down"} ${Math.abs(pct).toFixed(2)}% against ${quote} over ${span === "day" ? "the last day" : `the last ${span}`}`
 						: undefined;
 
 				return (
@@ -83,8 +84,10 @@ function PeriodFilter({ value, onchange, change, base, quote }) {
 							className={`num text-[9.5px] font-bold leading-tight tabular-nums sm:text-[10px] ${pctTone}`}
 						>
 							{hasPct
-								? `${up ? "↑" : "↓"} ${Math.abs(pct).toFixed(2)}%`
-								: "—"}
+								? `${sign > 0 ? "↑ " : sign < 0 ? "↓ " : ""}${Math.abs(pct).toFixed(2)}%`
+								: status === "loading"
+									? <span aria-hidden="true" className={`inline-block h-2 w-7 rounded-full align-middle ${isActive ? "bg-blue-300" : "bg-slate-300"}`} />
+									: "—"}
 						</span>
 					</button>
 				);

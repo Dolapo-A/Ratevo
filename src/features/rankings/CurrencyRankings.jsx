@@ -12,7 +12,7 @@ import Picker, { currencyOptions } from "../../components/Picker";
 import { useStrength } from "../../hooks/useStrength";
 import { REGIONS } from "../../config/currencyRegions";
 import { formatDate } from "../../services/dateFormat";
-import formatRate from "../../services/rateFormatter";
+import { fmtRate } from "../../services/rateFormat";
 import { SkeletonBlock } from "../../components/Skeleton";
 import { HIGH_INFLATION_RULE, isHighInflation, peakInflation, quoteOrder } from "../../services/highInflation";
 import {
@@ -433,7 +433,7 @@ export function RankingsTable({
 							<td
 								className={`num hidden truncate whitespace-nowrap pl-4 text-right text-[12px] tabular-nums text-slate-500 lg:table-cell ${bodyCell}`}
 							>
-								{formatRate(row.rateThen)} → {formatRate(row.rateNow)} {row.code}
+								{fmtRate(row.rateThen, row.rateNow)} → {fmtRate(row.rateNow)} {row.code}
 							</td>
 							{linked && (
 								<td className={`pl-1 text-right ${bodyCell}`}>

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchStrength } from "../services/analyticsService";
+import { QUERY_SETTINGS } from "../services/request";
 
 /**
  * The currency rankings for one base currency and period.
@@ -11,7 +12,6 @@ import { fetchStrength } from "../services/analyticsService";
  * fuller response arrives, and `isLoadingVolatility` says the column is coming.
  */
 export function useStrength(base, period, enabled = true, { volatility = false } = {}) {
-	const retry = (count, err) => err?.code !== "HISTORY_UNAVAILABLE" && count < 1;
 	// Built from a once-a-day snapshot, so there is nothing new to fetch often.
 	const staleTime = 1000 * 60 * 30;
 
@@ -20,16 +20,14 @@ export function useStrength(base, period, enabled = true, { volatility = false }
 		queryFn: () => fetchStrength(base, period),
 		enabled: enabled && !!base,
 		staleTime,
-		// Retry a network blip once, but not "not enough history": that will not
-		// change until tomorrow's snapshot.
-		retry,
+		...QUERY_SETTINGS,
 	});
 	const full = useQuery({
 		queryKey: ["strength", base, period, "volatility"],
 		queryFn: () => fetchStrength(base, period, { volatility: true }),
 		enabled: enabled && !!base && volatility,
 		staleTime,
-		retry,
+		...QUERY_SETTINGS,
 	});
 
 	const data = (volatility && full.data) || plain.data || null;

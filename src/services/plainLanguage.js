@@ -14,7 +14,8 @@
  * missing so the caller can show its "not ready yet" state instead.
  */
 
-import { fmtRate } from "./rateFormat";
+import { fmtRateChange } from "./rateFormat";
+import { pctSign } from "./percentFormat";
 import { formatDate } from "./dateFormat";
 
 const isNum = (v) => v !== null && v !== undefined && Number.isFinite(v);
@@ -96,6 +97,17 @@ export function trendArrow(trend) {
 	return TREND[trend]?.arrow ?? null;
 }
 
+/** What the momentum label means, for the "Momentum" tile. */
+export function momentumSentence(momentum) {
+	return (
+		{
+			strong: "Recent moves have been bigger than the earlier ones.",
+			moderate: "Recent moves have been about the same size as the earlier ones.",
+			weak: "Recent moves have been smaller than the earlier ones.",
+		}[momentum] ?? null
+	);
+}
+
 const VOLATILITY = {
 	low: { name: "Calm", clause: "small day-to-day moves" },
 	moderate: { name: "Moderate swings", clause: "moderate day-to-day swings" },
@@ -129,10 +141,22 @@ export function typicalDayMove(typicalDailyMovePct, rate, base, quote) {
 }
 
 /**
+ * Which way the move goes once it is rounded for the page: 1, −1, or 0 when the
+ * change in the rate is too small to show at the rate's own decimals.
+ */
+export function moveDirection(move, pct) {
+	const changePct = isNum(pct) ? pct : move?.pct;
+	if (!isNum(changePct)) return 0;
+	if (move && isNum(move.abs)) return fmtRateChange(move.abs, move.to) === null ? 0 : Math.sign(move.abs);
+	return pctSign(changePct, 1);
+}
+
+/**
  * "+1.3%: 1 USD now buys 16.88 more NGN than 30 days ago."
  * The percentage leads, because "16.88 more NGN" means nothing until you know
  * the size of the rate. Uses the engine's measured levels; falls back to the
- * percentage alone.
+ * percentage alone. A change that rounds to nothing is said in words: "1 GBP buys
+ * about the same EUR as 30 days ago."
  */
 export function moveSentence(move, pct, base, quote, days) {
 	const changePct = isNum(pct) ? pct : move?.pct;
@@ -144,11 +168,11 @@ export function moveSentence(move, pct, base, quote, days) {
 		: `${sign}${magnitude}`;
 	const ago = days <= 1 ? "yesterday" : `${spanPhrase(days)} ago`;
 
-	if (move && isNum(move.abs) && move.abs !== 0) {
+	if (moveDirection(move, pct) === 0) return `1 ${base} buys about the same ${quote} as ${ago}.`;
+	if (move && isNum(move.abs)) {
 		const more = move.abs > 0 ? "more" : "fewer";
-		return `${pctText}: 1 ${base} now buys ${fmtRate(Math.abs(move.abs))} ${more} ${quote} than ${ago}.`;
+		return `${pctText}: 1 ${base} now buys ${fmtRateChange(move.abs, move.to)} ${more} ${quote} than ${ago}.`;
 	}
-	if (changePct === 0) return `1 ${base} buys the same amount of ${quote} as ${ago}.`;
 	return `${pctText}: 1 ${base} buys ${changePct > 0 ? "more" : "less"} ${quote} than ${ago}.`;
 }
 
@@ -234,56 +258,110 @@ export function scoreDefinition(base, quote, days) {
 	return `How ${base} has done against ${quote} over the ${windowPhrase(days)}. 50 means no clear direction, 100 means rising strongly and steadily, and 0 means falling strongly and steadily. It describes the past and doesn't predict the future.`;
 }
 
-/** Plain names for the score's four parts, and a one-line status for each. */
-export function scoreFactor(component, analytics, base, quote) {
-	const key = component?.key;
-	const big = isNum(component?.weight) && component.weight >= 0.3;
+const PART_NAMES = {
+	performance: "How far it moved",
+	momentum: "Change of pace",
+	trend: "Direction",
+	stability: "Steadiness",
+};
 
-	if (key === "performance") {
-		const pct = analytics?.changePct;
-		let status = null;
-		if (isNum(pct)) {
-			status =
-				pct === 0
-					? `${base} ended level with ${quote}.`
-					: `${base} ${pct > 0 ? "gained" : "lost"} ${Math.abs(pct).toFixed(1)}% against ${quote}.`;
+/** Within this many points of zero, a part is described as not pushing either way. */
+const NEAR_ZERO_POINTS = 0.5;
+
+/**
+ * One part of the score in words that agree with the sign of its points.
+ *
+ * The wording follows what the engine measured, not only the sign. A part can
+ * push up a little for a reason other than the obvious one: momentum "moderate"
+ * on a rising pair adds 2.5 points because the pace held, not because it sped up,
+ * and "weak" covers both a slower move and one that has turned round.
+ */
+function partStatus(component, points, analytics, base, quote) {
+	const pct = analytics?.changePct;
+	const nearZero = Math.abs(points) < NEAR_ZERO_POINTS;
+	const rose = isNum(pct) ? pct > 0 : points > 0;
+
+	if (component.key === "performance") {
+		if (nearZero) return "The rate ended close to where it started.";
+		if (!isNum(pct)) return null;
+		return `${base} ${rose ? "gained" : "lost"} ${pctMagnitude(pct)} against ${quote}.`;
+	}
+
+	if (component.key === "momentum") {
+		if (nearZero) return "The pace hasn’t changed much.";
+		const move = rose ? "The rise" : "The fall";
+		return (
+			{
+				strong: `${move} has sped up.`,
+				moderate: `${move} has kept up its pace.`,
+				weak: `${move} has slowed down or turned around.`,
+			}[analytics?.momentum] ?? null
+		);
+	}
+
+	if (component.key === "trend") {
+		const { up, recorded } = analytics?.dayCounts ?? {};
+		if (!isNum(up) || !isNum(recorded) || recorded < 1) return null;
+		const share = up / recorded;
+		const days = `${up} of ${recorded} ${recorded === 1 ? "day" : "days"}`;
+		if (nearZero) {
+			return share >= 0.4 && share <= 0.6
+				? "Up days and down days were about even."
+				: `It rose on ${days}, but didn’t move far enough to set a direction.`;
 		}
-		return { name: "How far it moved", big, status, help: "How much the rate changed over the period." };
+		if (points > 0) return share < 0.5 ? `It rose on ${days}, but the rises were bigger than the falls.` : `It rose on ${days}.`;
+		return share < 0.5 ? `It rose on only ${days}.` : `It rose on ${days}, but the falls were bigger than the rises.`;
 	}
-	if (key === "momentum") {
-		const status = {
-			strong: "Recent moves have been bigger than the earlier ones.",
-			moderate: "Recent moves have been about the same size as the earlier ones.",
-			weak: "Recent moves have been smaller than the earlier ones.",
-		}[analytics?.momentum] ?? null;
-		return { name: "Speeding up or slowing down", big, status, help: "Whether recent moves are getting bigger or smaller." };
+
+	if (component.key === "stability") {
+		// `steadiness` is how small the daily moves were, 0 to 100, whichever way the
+		// rate went. Older answers don't carry it.
+		const steadiness = isNum(component.steadiness) ? component.steadiness : Math.abs(component.value - 50) * 2;
+		if (nearZero) {
+			return steadiness >= 40
+				? "Daily moves were small, but the rate didn’t go far either way."
+				: "Daily moves were too mixed to push the score either way.";
+		}
+		const verb = rose ? "rose" : "fell";
+		if (steadiness >= 67) return `It ${verb} steadily, with small daily moves.`;
+		if (steadiness >= 40) return `It ${verb} fairly steadily, with medium-sized daily moves.`;
+		return `It ${verb}, but with large daily moves.`;
 	}
-	if (key === "trend") {
-		const rising = risingDaysSentence(analytics?.dayCounts);
-		const dir = {
-			strong_upward: "Rising steadily.",
-			upward: "Mostly rising.",
-			neutral: "No clear direction.",
-			downward: "Mostly falling.",
-			strong_downward: "Falling steadily.",
-		}[analytics?.trend];
-		const status = dir ? (rising ? `${dir} ${rising}` : dir) : null;
-		return { name: "Direction", big, status, help: "How much the rate kept moving the same way." };
-	}
-	if (key === "stability") {
-		// `steadiness` is how small the day-to-day moves were (score 1.1.0). The
-		// component's `value` is now directional, so it is only a fallback.
-		const v = isNum(component?.steadiness) ? component.steadiness : component?.value;
-		const status = !isNum(v)
-			? null
-			: v >= 67
-				? "Day-to-day moves have been small."
-				: v >= 40
-					? "Day-to-day moves have been fairly small."
-					: "Day-to-day moves have been large.";
-		return { name: "Steadiness", big, status, help: "How small the day-to-day moves have been." };
-	}
-	return { name: component?.label ?? key, big, status: null, help: component?.note ?? null };
+	return null;
+}
+
+/**
+ * The Trend Score as points added to or taken from 50.
+ *
+ * `points` comes unrounded from the API. An older stored answer without it falls
+ * back to the rounded part score, which can be a few tenths out.
+ */
+export function scoreParts(analytics, base, quote) {
+	const parts = (analytics?.scoreDetail?.components ?? [])
+		.filter((c) => isNum(c.weight) && (isNum(c.points) || isNum(c.value)))
+		.map((c) => {
+			const points = isNum(c.points) ? c.points : c.weight * (c.value - 50);
+			return {
+				key: c.key,
+				name: PART_NAMES[c.key] ?? c.label ?? c.key,
+				weightPct: Math.round(c.weight * 100),
+				points,
+				status: partStatus(c, points, analytics, base, quote),
+			};
+		});
+	return { parts, total: parts.reduce((sum, p) => sum + p.points, 0) };
+}
+
+/** "+5.3", "−9.4", "0.0" */
+export function fmtPoints(points) {
+	const sign = pctSign(points, 1);
+	return `${sign > 0 ? "+" : sign < 0 ? "−" : ""}${Math.abs(points).toFixed(1)}`;
+}
+
+/** "plus 5.3 points", "minus 9.4 points", for screen readers, which often skip "−". */
+export function pointsInWords(points) {
+	const sign = pctSign(points, 1);
+	return sign === 0 ? "no points" : `${sign > 0 ? "plus" : "minus"} ${Math.abs(points).toFixed(1)} points`;
 }
 
 /**
@@ -323,7 +401,7 @@ export function paceVerdict({ changePct, priorPeriod, dailyVolPct, days }) {
 export function changeComparisonSentence({ changePct, priorPeriod, verdict, base, quote, days }) {
 	if (!isNum(changePct) || !isNum(priorPeriod)) return null;
 	const verb = (v) => (v > 0 ? "gained" : v < 0 ? "lost" : "was level at");
-	const pct = (v) => `${Math.abs(v).toFixed(1)}%`;
+	const pct = (v) => pctMagnitude(v);
 	// The levels are printed under each bar already, so the sentence keeps to the
 	// comparison rather than repeating them.
 
@@ -383,11 +461,17 @@ export function severityName(severity) {
 /** Score not published, in words a reader can act on. */
 export const SCORE_NOT_READY = "We need a few more days of rates before we can score this pair.";
 
-/** "We need 30 days of rates to show this. We have 12 so far." */
+/**
+ * "We have 12 days of rates for this pair. The 30-day view needs more."
+ *
+ * Only for a pair whose history has been read and is too short. Never while it is
+ * loading or after it failed: then we don't know how much there is.
+ */
 export function notReadyYet(needDays, haveDays) {
 	if (!isNum(needDays)) return "Not available yet. You'll see it here once we have enough daily rates.";
-	const lead = `We need ${needDays} days of rates to show this.`;
-	return isNum(haveDays) && haveDays < needDays ? `${lead} We have ${haveDays} so far.` : lead;
+	if (!isNum(haveDays)) return `We don’t have enough rates for the ${needDays}-day view yet.`;
+	if (haveDays < 1) return `We don’t have past rates for this pair yet. The ${needDays}-day view needs them.`;
+	return `We have ${haveDays} ${haveDays === 1 ? "day" : "days"} of rates for this pair. The ${needDays}-day view needs more.`;
 }
 
 /** Unusual days inside the window the page is showing. */

@@ -3,8 +3,8 @@ import { PairRowView } from "../features/today/YourCurrencies";
 
 /**
  * Small pieces the landing page wraps around the app's real components. The
- * figures always come from the stored snapshot (src/landing/data/snapshot.json),
- * never from a live request, so the page prerenders in full and never waits.
+ * figures come from one snapshot: the stored one (src/landing/data/snapshot.json)
+ * in the prerendered page, then the newest (latestSnapshot.js) once it loads.
  */
 
 /**

@@ -4,10 +4,12 @@ import { useEffect, useState } from "react";
  * Whether a media query matches, kept up to date as the window resizes.
  *
  * Starts false and reads in an effect, like usePrefersReducedMotion, because
- * matchMedia does not exist during server rendering.
+ * matchMedia does not exist during server rendering. `immediate` reads it for the
+ * first render instead, for a page that is never server rendered and would
+ * otherwise draw the wrong layout for a frame.
  */
-export function useMediaQuery(query) {
-	const [matches, setMatches] = useState(false);
+export function useMediaQuery(query, { immediate = false } = {}) {
+	const [matches, setMatches] = useState(() => immediate && Boolean(window.matchMedia?.(query).matches));
 
 	useEffect(() => {
 		if (typeof window === "undefined" || !window.matchMedia) return undefined;

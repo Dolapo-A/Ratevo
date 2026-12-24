@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchQuote } from "../services/currencyService";
+import { QUERY_SETTINGS } from "../services/request";
 
 /**
  * The live cross rate for the pair currently on screen.
@@ -15,6 +16,7 @@ export function useQuote(baseCurrency, toCurrency) {
 		error: queryError,
 		isLoading,
 		isFetching,
+		refetch,
 	} = useQuery({
 		queryKey: ["quote", baseCurrency, toCurrency],
 		queryFn: () => fetchQuote(baseCurrency, toCurrency),
@@ -24,8 +26,8 @@ export function useQuote(baseCurrency, toCurrency) {
 		// fresh against that cadence.
 		staleTime: 1000 * 60 * 10,
 		refetchInterval: 1000 * 60 * 30,
-		retry: true,
+		...QUERY_SETTINGS,
 	});
 
-	return { quote, queryError, isLoading, isFetching };
+	return { quote, queryError, isLoading, isFetching, refetch };
 }

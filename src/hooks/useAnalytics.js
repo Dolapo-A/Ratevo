@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchAnalytics } from "../services/analyticsService";
+import { QUERY_SETTINGS } from "../services/request";
 
 /**
  * Analytics for the pair currently on screen.
@@ -14,6 +15,7 @@ export function useAnalytics(baseCurrency, toCurrency, period = 30, enabled = tr
 		error: queryError,
 		isLoading,
 		isFetching,
+		refetch,
 	} = useQuery({
 		queryKey: ["analytics", baseCurrency, toCurrency, period],
 		queryFn: () => fetchAnalytics(baseCurrency, toCurrency, period),
@@ -22,7 +24,7 @@ export function useAnalytics(baseCurrency, toCurrency, period = 30, enabled = tr
 		// requests re-reading the same numbers.
 		staleTime: 1000 * 60 * 10,
 		refetchInterval: 1000 * 60 * 30,
-		retry: 1,
+		...QUERY_SETTINGS,
 	});
 
 	return {
@@ -30,6 +32,7 @@ export function useAnalytics(baseCurrency, toCurrency, period = 30, enabled = tr
 		queryError,
 		isLoading,
 		isFetching,
+		refetch,
 		/** True when the engine declined to answer because history is too short. */
 		isHistoryUnavailable: queryError?.code === "HISTORY_UNAVAILABLE",
 	};

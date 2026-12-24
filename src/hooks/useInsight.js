@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchInsight } from "../services/analyticsService";
+import { QUERY_SETTINGS } from "../services/request";
 
 /**
  * The AI pair summary for the pair currently on screen.
@@ -12,7 +13,7 @@ import { fetchInsight } from "../services/analyticsService";
  *                      would only re-read the same text.
  *   no refetchInterval The summary describes one day's data. Polling cannot
  *                      change it.
- *   retry 0            A failed request may have been a model call that failed.
+ *   no retry           A failed request may have been a model call that failed.
  *                      Retrying could pay for a second one, and the measured
  *                      cards already give the full picture without it.
  *
@@ -25,7 +26,8 @@ export function useInsight(baseCurrency, quoteCurrency, period = 30, enabled = t
 		enabled: enabled && !!baseCurrency && !!quoteCurrency && baseCurrency !== quoteCurrency,
 		staleTime: 1000 * 60 * 60,
 		refetchOnWindowFocus: false,
-		retry: 0,
+		...QUERY_SETTINGS,
+		refetchOnReconnect: false,
 	});
 
 	return {

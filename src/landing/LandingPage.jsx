@@ -3,13 +3,14 @@ import { ArrowRightIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import Picker from "../components/Picker";
 import { ScoreBreakdown } from "../features/today/PairView";
 import { RankingsTable } from "../features/rankings/CurrencyRankings";
-import { barScale, viewRows } from "../features/rankings/rankingView";
+import { barScale, categoryRows } from "../features/rankings/rankingView";
 import { REGIONS } from "../config/currencyRegions";
 import { fmtRate } from "../services/rateFormat";
 import { rangePositionPhrase } from "../services/plainLanguage";
 import { FAQ, PLANNED } from "./content";
 import { SITE } from "./site";
 import { SNAPSHOT, pairKey, sliceHistory } from "./snapshot";
+import { useLatestSnapshot, usePairInsight } from "./latestSnapshot";
 import { datelessInsight } from "./dateless";
 import { initialSelection, selectionReducer } from "./selection";
 import { PairName, RatesTag, SavedPairsPreview } from "./fragments";
@@ -24,7 +25,9 @@ import GlobeSection from "./GlobeSection";
  *
  * The page is organised around the questions a person has about a rate, each
  * answered by the app's own components, fed by a stored snapshot of real
- * figures (snapshot.js) rather than live requests, and shown without a date.
+ * figures (snapshot.js), and shown without a date. When it opens, the page asks
+ * for a newer snapshot and swaps the whole set over (latestSnapshot.js), so its
+ * figures match the app's.
  * One shared selection (selection.js) drives the hero form, the dashboard and
  * the globe. Section ids come from LANDING_ANCHORS
  * in legacyRedirect.js: an id missing from that list would be redirected to
@@ -69,7 +72,7 @@ function Header() {
 	);
 }
 
-function Hero({ snapshot, selection, dispatch }) {
+function Hero({ snapshot, selection, dispatch, summary }) {
 	return (
 		<section id="hero" aria-labelledby="hero-title" className="relative">
 			<div className={`${wrap} pb-12 pt-8 text-center lg:pb-14 lg:pt-12`}>
@@ -94,7 +97,7 @@ function Hero({ snapshot, selection, dispatch }) {
 				{/* <CheckPair selection={selection} dispatch={dispatch} /> */}
 			</div>
 			<div className="mx-auto w-full max-w-[1360px] px-3 pb-20 sm:px-6 lg:px-8 lg:pb-28">
-				<Dashboard snapshot={snapshot} selection={selection} dispatch={dispatch} />
+				<Dashboard snapshot={snapshot} selection={selection} dispatch={dispatch} summary={summary} />
 			</div>
 		</section>
 	);
@@ -139,8 +142,8 @@ function firstSentence(text) {
 	return (match ? match[0] : String(text || "")).trim();
 }
 
-function HowItWorks({ pair }) {
-	const { analytics, insight, base, quote } = pair;
+function HowItWorks({ pair, insight }) {
+	const { analytics, base, quote } = pair;
 	const r = analytics.range;
 	const days = r?.days ?? analytics.period;
 	const position = Number.isFinite(r?.position) ? r.position : null;
@@ -155,7 +158,7 @@ function HowItWorks({ pair }) {
 		{
 			title: "Then it does the maths",
 			body: "Ratevo works out the range, the direction, how much the rate usually moves, any unusual days and the score. If a day is missing, it tells you.",
-			carry: `Low ${fmtRate(r.low)}, high ${fmtRate(r.high)}${position !== null ? `: ${rangePositionPhrase(position, days)}` : ""}`,
+			carry: `Low ${fmtRate(r.low, analytics.currentRate)}, high ${fmtRate(r.high, analytics.currentRate)}${position !== null ? `: ${rangePositionPhrase(position, days)}` : ""}`,
 			tone: "measured",
 			gap: true,
 		},
@@ -226,7 +229,8 @@ function Rankings({ snapshot }) {
 	const [order, setOrder] = useState("strongest");
 	const [region, setRegion] = useState("all");
 	const scale = barScale(rankings.rows);
-	const rows = viewRows(rankings.rows, { order, region });
+	// The same lists as the app's "Biggest gainers" and "Biggest losers".
+	const rows = categoryRows(rankings.rows, { category: order === "strongest" ? "gainers" : "losers", region });
 	const shown = rows.slice(0, 10);
 	const chip = (active) =>
 		`pressable focus-ring rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold ${
@@ -443,10 +447,14 @@ function Footer() {
 	);
 }
 
-export default function LandingPage({ snapshot = SNAPSHOT }) {
+export default function LandingPage({ snapshot: fixed }) {
+	// A snapshot passed in (tests) is shown as it is. Otherwise the stored one is
+	// shown first and replaced when a newer day has been saved.
+	const snapshot = useLatestSnapshot(fixed ?? SNAPSHOT, !fixed);
 	const reducer = useMemo(() => selectionReducer(snapshot.pairs.map(pairKey)), [snapshot]);
 	const [selection, dispatch] = useReducer(reducer, snapshot, initialSelection);
 	const pair = snapshot.pairs.find((p) => pairKey(p) === selection.shown) ?? snapshot.pairs[0];
+	const summary = usePairInsight(snapshot, pair);
 	return (
 		<div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased selection:bg-ai-soft selection:text-measured-deep">
 			<a
@@ -457,10 +465,10 @@ export default function LandingPage({ snapshot = SNAPSHOT }) {
 			</a>
 			<Header />
 			<main id="main">
-				<Hero snapshot={snapshot} selection={selection} dispatch={dispatch} />
+				<Hero snapshot={snapshot} selection={selection} dispatch={dispatch} summary={summary} />
 				<GlobeSection snapshot={snapshot} selection={selection} dispatch={dispatch} />
 				<ScoreSection pair={pair} />
-				<HowItWorks pair={pair} />
+				<HowItWorks pair={pair} insight={summary.insight} />
 				<Rankings snapshot={snapshot} />
 				<YourCurrencies snapshot={snapshot} />
 				<ComingNext />

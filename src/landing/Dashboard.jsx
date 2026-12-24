@@ -2,7 +2,7 @@ import { useRef } from "react";
 import CurrencyFlag from "../components/CurrencyFlag";
 import { PairHero } from "../features/today/PairView";
 import PairInsight from "../features/analytics/PairInsight";
-import { fmtChange } from "../features/rankings/rankingView";
+import { fmtChange, rankingEnds, viewRows } from "../features/rankings/rankingView";
 import { findPair, pairKey } from "./snapshot";
 import { datelessInsight } from "./dateless";
 
@@ -74,10 +74,10 @@ function PairTabs({ pairs, shownKey, onSelect }) {
 
 /** Where the quote currency sits in the stored rankings, plus the leaders. */
 function RankingsStrip({ rankings, base, quote }) {
-	const rows = (rankings?.rows ?? []).filter((r) => !r.isBase);
+	// The app's own ordering and numbering, so a rank here is the rank there.
+	const rows = viewRows(rankings?.rows, { order: "strongest" });
 	const mine = rows.find((r) => r.code === quote) ?? rows.find((r) => r.code === base);
-	const top = rows.slice(0, 3);
-	const bottom = rows.slice(-3).reverse();
+	const { top, bottom } = rankingEnds(rankings?.rows, { n: 3 });
 	const Row = ({ r, strong }) => (
 		<li className={`flex items-center gap-2 rounded-lg px-2 py-1.5 ${strong ? "bg-measured-soft" : ""}`}>
 			<span className="w-8 text-right text-[12px] font-semibold tabular-nums text-slate-500">#{r.rank}</span>
@@ -114,12 +114,12 @@ function RankingsStrip({ rankings, base, quote }) {
 	);
 }
 
-export default function Dashboard({ snapshot, selection, dispatch }) {
+export default function Dashboard({ snapshot, selection, dispatch, summary }) {
 	const shown = snapshot.pairs.find((p) => pairKey(p) === selection.shown) ?? snapshot.pairs[0];
 	const key = pairKey(shown);
 	const panelRef = useRef(null);
 	const { analytics, base, quote } = shown;
-	const insight = datelessInsight(shown.insight);
+	const insight = datelessInsight(summary.insight);
 	const missing = !findPair(snapshot, selection.base, selection.quote);
 
 	return (
@@ -172,7 +172,9 @@ export default function Dashboard({ snapshot, selection, dispatch }) {
 						<PairHero analytics={analytics} base={base} quote={quote} rateHeading="h3" showDates={false}>
 							<RankingsStrip rankings={snapshot.rankings} base={base} quote={quote} />
 						</PairHero>
-						{insight?.insight?.summary ? <PairInsight response={insight} /> : null}
+						{summary.isLoading || insight?.insight?.summary ? (
+							<PairInsight response={insight} isLoading={summary.isLoading} />
+						) : null}
 					</div>
 				</div>
 			</div>

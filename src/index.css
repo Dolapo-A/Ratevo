@@ -187,6 +187,12 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
+	/* The answer itself is never cut off: past the smallest size it wraps. */
+	output.figure-fit__value {
+		white-space: normal;
+		overflow: visible;
+		overflow-wrap: anywhere;
+	}
 
 	/* A currency code is a unit, not a number: it must never be separated from the
 	   figure it belongs to or wrapped onto its own line. */
@@ -607,6 +613,7 @@
  * One flat set of panels, placed by named grid areas so each width gets its own
  * arrangement without rendering anything twice:
  *
+ *   < 768px       as below, with the converter above the rate.
  *   < 1024px      one section at a time (Overview / Analysis / Data &
  *                 methodology), chosen by SectionNav. Each group is a column.
  *   1024–1279px   saved pairs with the converter under them | the analysis.
@@ -626,14 +633,9 @@
 .today-group[data-active="false"] {
 	display: none;
 }
-/* On a phone the quick check comes first: rate, converter, chart. The saved
-   pairs strip follows, one swipe away. (DOM order is the workspace's.) */
-@media (max-width: 1023.98px) {
-	.today-hero { order: 1; }
-	.today-conv { order: 2; }
-	.today-chart { order: 3; }
-	.today-pairs { order: 4; }
-}
+/* The order of the four Overview cards is set in App.jsx, in the document itself,
+   so the tab key and a screen reader follow what is on screen: the converter first
+   on a phone, the rate first on a tablet, the workspace's order from 1024px. */
 
 @media (min-width: 1024px) {
 	.today-grid {
@@ -738,6 +740,10 @@
 		border-left: 1px solid #e2e8f0;
 		padding-left: 32px;
 	}
+}
+/* Side by side but not wide: without this the button runs into the range. */
+@container (min-width: 620px) and (max-width: 779.98px) {
+	span.hero-more { display: none; }
 }
 
 /* In a narrow column (the side rail on a laptop, a small phone) the figure gets

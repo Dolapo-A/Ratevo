@@ -11,12 +11,14 @@ import {
 	ReferenceDot,
 } from "recharts";
 import { ArrowTrendingDownIcon, ArrowTrendingUpIcon, MinusIcon } from "@heroicons/react/24/outline";
-import { LoadingRegion } from "./Skeleton";
-import LoadingComponent from "./LoadingComponent";
+import { LoadingRegion, SkeletonBlock } from "./Skeleton";
+import { SectionFailed } from "../features/today/PairMessage";
+import { useAfter } from "../hooks/useAfter";
 import PeriodFilter from "./PeriodFilter";
-import formatRate from "../services/rateFormatter";
+import { fmtRate } from "../services/rateFormat";
+import { pctSign } from "../services/percentFormat";
 import { formatDate } from "../services/dateFormat";
-import { severityName, spanPhrase, windowPhrase } from "../services/plainLanguage";
+import { notReadyYet, severityName, spanPhrase, windowPhrase } from "../services/plainLanguage";
 import { getPeriod } from "../config/periods";
 import { buildChartSeries } from "./chartSeries";
 
@@ -34,18 +36,14 @@ const MUTED = "#64748b";
  * associated"). The rate itself is the rate card's headline, so the chart no
  * longer repeats it.
  */
-function PeriodChange({ base, quote, days, pct }) {
+function PeriodChange({ base, quote, days, pct, status }) {
 	const pairKnown = Boolean(base) && Boolean(quote);
-	if (!pairKnown) return null;
-	if (!Number.isFinite(pct)) {
-		return (
-			<p className="mt-1.5 text-[13.5px] text-slate-500" data-period-change>
-				Not enough history to measure the {windowPhrase(days)} yet.
-			</p>
-		);
-	}
-	const up = pct > 0;
-	const down = pct < 0;
+	if (status === "loading") return <SkeletonBlock className="mt-1.5 h-6 w-60 max-w-full" />;
+	// Not measured: the chart's body says why.
+	if (!pairKnown || !Number.isFinite(pct)) return null;
+	const sign = pctSign(pct);
+	const up = sign > 0;
+	const down = sign < 0;
 	const Icon = up ? ArrowTrendingUpIcon : down ? ArrowTrendingDownIcon : MinusIcon;
 	const span = spanPhrase(days);
 	const over = span === "day" ? "over the last day" : `over the last ${span}`;
@@ -58,8 +56,8 @@ function PeriodChange({ base, quote, days, pct }) {
 		>
 			<Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
 			<span>
-				{pct === 0
-					? `${base} level against ${quote} ${over}`
+				{sign === 0
+					? `${base} about level with ${quote} ${over}`
 					: `${base} ${up ? "up" : "down"} ${Math.abs(pct).toFixed(2)}% against ${quote} ${over}`}
 			</span>
 		</p>
@@ -75,7 +73,7 @@ function PeriodChange({ base, quote, days, pct }) {
  * segmented control and without it the text refused to shrink and pushed the
  * control off the card.
  */
-function ChartHeader({ base, quote, period, setPeriod, rangeLabel, change }) {
+function ChartHeader({ base, quote, period, setPeriod, rangeLabel, isLoading, change, status, available }) {
 	const pairKnown = typeof base === "string" && base.length > 0 && typeof quote === "string" && quote.length > 0;
 	const days = getPeriod(period).analyticsDays;
 
@@ -85,11 +83,23 @@ function ChartHeader({ base, quote, period, setPeriod, rangeLabel, change }) {
 				<h2 className="text-[17px] font-bold tracking-tight text-slate-900">
 					{pairKnown ? `${base} to ${quote}, ${windowPhrase(days)}` : "Past rates"}
 				</h2>
-				{rangeLabel && <p className="mt-0.5 text-[12px] text-slate-500">{rangeLabel}</p>}
-				<PeriodChange base={pairKnown ? base : null} quote={pairKnown ? quote : null} days={days} pct={change?.[days]} />
+				{rangeLabel ? (
+					<p className="mt-0.5 text-[12px] text-slate-500">{rangeLabel}</p>
+				) : isLoading ? (
+					<SkeletonBlock className="my-[3px] h-3 w-44" />
+				) : null}
+				<PeriodChange base={pairKnown ? base : null} quote={pairKnown ? quote : null} days={days} pct={change?.[days]} status={status} />
 			</div>
 
-			<PeriodFilter value={period} onchange={setPeriod} change={change} base={pairKnown ? base : null} quote={pairKnown ? quote : null} />
+			<PeriodFilter
+				value={period}
+				onchange={setPeriod}
+				change={change}
+				base={pairKnown ? base : null}
+				quote={pairKnown ? quote : null}
+				status={status}
+				available={available}
+			/>
 		</div>
 	);
 }
@@ -99,10 +109,11 @@ function ChartHeader({ base, quote, period, setPeriod, rangeLabel, change }) {
  * date, the rate, the change since the previous recorded day, and, when it
  * applies, why the day is marked or why there is no line.
  */
-export function ChartTooltip({ active, payload, base, quote }) {
+export function ChartTooltip({ active, payload, base, quote, rate = null }) {
 	if (!active || !payload?.length) return null;
 	const point = payload[0]?.payload;
 	if (!point) return null;
+	const daySign = pctSign(point.dayChangePct);
 
 	return (
 		<div
@@ -117,20 +128,20 @@ export function ChartTooltip({ active, payload, base, quote }) {
 			) : (
 				<>
 					<p className="num mt-1 tabular-nums text-slate-800">
-						1 {base} = <b>{formatRate(point.value)}</b> {quote}
+						1 {base} = <b>{fmtRate(point.value, rate ?? point.value)}</b> {quote}
 					</p>
 					{Number.isFinite(point.dayChangePct) && (
 						<p
 							className={`num mt-0.5 tabular-nums ${
-								point.dayChangePct > 0
+								daySign > 0
 									? "text-direction-up"
-									: point.dayChangePct < 0
+									: daySign < 0
 										? "text-direction-down"
 										: "text-slate-500"
 							}`}
 						>
-							{point.dayChangePct > 0 ? "Up" : point.dayChangePct < 0 ? "Down" : "Level"}
-							{point.dayChangePct !== 0 ? ` ${Math.abs(point.dayChangePct).toFixed(2)}%` : ""} since{" "}
+							{daySign > 0 ? "Up" : daySign < 0 ? "Down" : "Level"}
+							{daySign !== 0 ? ` ${Math.abs(point.dayChangePct).toFixed(2)}%` : ""} since{" "}
 							{point.afterGap ? "the last recorded day" : "the day before"}
 						</p>
 					)}
@@ -201,9 +212,32 @@ function renderIsolatedDot({ cx, cy, index, payload }) {
 	return <circle key={key} cx={cx} cy={cy} r={2.5} fill={MEASURED} />;
 }
 
-export default function ConversionChart({ data, base, quote, isLoading, error, period, setPeriod, change, anomalies = [] }) {
+/**
+ * `status` describes `change`, which comes from a separate request: "loading",
+ * "failed", or "loaded", the only one in which a missing figure means the history
+ * is too short. `available` is how many days of rates there are.
+ */
+export default function ConversionChart({
+	data,
+	base,
+	quote,
+	isLoading,
+	error,
+	onRetry,
+	period,
+	setPeriod,
+	change,
+	status = "loaded",
+	available,
+	anomalies = [],
+}) {
+	const isSlow = useAfter(Boolean(isLoading), 4000);
+	const days = getPeriod(period).analyticsDays;
+	const isShort = status === "loaded" && !Number.isFinite(change?.[days]);
 	const { points, gaps, missingCount } = buildChartSeries(data, anomalies);
 	const hasData = points.length > 0;
+	// The newest recorded rate sets the decimals for every label on the chart.
+	const rate = [...points].reverse().find((p) => Number.isFinite(p.value))?.value ?? null;
 
 	const firstDate = hasData ? points[0].day : null;
 	const lastDate = hasData ? points[points.length - 1].day : null;
@@ -212,35 +246,36 @@ export default function ConversionChart({ data, base, quote, isLoading, error, p
 		: null;
 
 	const markers = points.filter((p) => p.anomaly && !p.missing);
+	// Room for the longest label: a rate like 0.0007148 needs more than 1,398.92.
+	const axisWidth = Math.max(64, Math.min(96, 16 + fmtRate(rate).length * 7));
 	// Thin out the axis on long windows so labels never collide on a phone.
 	const tickGap = points.length > 120 ? 40 : 24;
 
 	return (
 		<div className="flex h-full w-full flex-col">
-			<ChartHeader base={base} quote={quote} period={period} setPeriod={setPeriod} rangeLabel={rangeLabel} change={change} />
+			<ChartHeader base={base} quote={quote} period={period} setPeriod={setPeriod} rangeLabel={rangeLabel} isLoading={isLoading} change={change} status={status} available={available} />
 
 			<div className="mt-4 h-[280px] pb-2 pr-3 sm:h-[380px] sm:pr-5">
 				{isLoading && (
-					<LoadingRegion isLoading label="Rate history">
-						<div className="content-center">
-							<LoadingComponent />
-						</div>
+					<LoadingRegion isLoading label="Rate history" className="relative h-full pl-4 sm:pl-6">
+						<SkeletonBlock className="h-full w-full" rounded="rounded-xl" />
+						{isSlow && (
+							<p className="absolute inset-0 grid place-items-center text-[14px] font-medium text-slate-600">Still loading…</p>
+						)}
 					</LoadingRegion>
 				)}
 
 				{!isLoading && error && (
-					<div className="p-6 text-center text-slate-600">
-						Couldn&apos;t load past rates. Check your connection and refresh the page.
-					</div>
+					<SectionFailed title="We couldn’t load the past rates" onRetry={onRetry} className="h-full" />
 				)}
 
-				{!isLoading && !error && !hasData && (
-					<div className="p-6 text-center text-slate-600">
-						We don&apos;t have past rates for this pair yet. Today&apos;s rate is shown above.
-					</div>
+				{!isLoading && !error && (isShort || !hasData) && (
+					<p className="grid h-full place-items-center px-6 text-center text-[15px] text-slate-600" data-short-history>
+						{notReadyYet(days, available)}
+					</p>
 				)}
 
-				{!isLoading && !error && hasData && (
+				{!isLoading && !error && !isShort && hasData && (
 					<ResponsiveContainer width="100%" height="100%">
 						<AreaChart data={points} margin={{ top: 12, right: 4, bottom: 0, left: 0 }}>
 							<defs>
@@ -263,8 +298,8 @@ export default function ConversionChart({ data, base, quote, isLoading, error, p
 							/>
 							<YAxis
 								domain={["auto", "auto"]}
-								tickFormatter={(v) => formatRate(v)}
-								width={64}
+								tickFormatter={(v) => fmtRate(v, rate ?? v)}
+								width={axisWidth}
 								tick={{ fontSize: 12, fill: MUTED }}
 								tickLine={false}
 								axisLine={false}
@@ -283,7 +318,7 @@ export default function ConversionChart({ data, base, quote, isLoading, error, p
 								/>
 							))}
 							<Tooltip
-								content={<ChartTooltip base={base} quote={quote} />}
+								content={<ChartTooltip base={base} quote={quote} rate={rate} />}
 								cursor={{ stroke: MEASURED, strokeOpacity: 0.35, strokeDasharray: "3 3" }}
 								isAnimationActive={false}
 							/>
@@ -315,7 +350,12 @@ export default function ConversionChart({ data, base, quote, isLoading, error, p
 				)}
 			</div>
 
-			{!isLoading && !error && hasData && <ChartKey markers={markers.length} gaps={missingCount} />}
+			{isLoading && (
+				<div aria-hidden="true" className="border-t border-slate-100 px-4 py-3 sm:px-6">
+					<SkeletonBlock className="h-[39px] w-full sm:w-2/3" />
+				</div>
+			)}
+			{!isLoading && !error && !isShort && hasData && <ChartKey markers={markers.length} gaps={missingCount} />}
 		</div>
 	);
 }

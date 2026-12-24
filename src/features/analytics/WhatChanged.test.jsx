@@ -63,8 +63,8 @@ describe("WhatChanged", () => {
 
 		expect(screen.getByText("Last 30 days")).toBeInTheDocument();
 		expect(screen.getByText("The 30 days before")).toBeInTheDocument();
-		expect(screen.getByText("+0.1%")).toBeInTheDocument();
-		expect(screen.getByText("−2.6%")).toBeInTheDocument();
+		expect(screen.getByText("+0.11%")).toBeInTheDocument();
+		expect(screen.getByText("−2.61%")).toBeInTheDocument();
 	});
 
 	test("explains the comparison in one sentence that names both currencies", () => {
@@ -119,8 +119,8 @@ describe("WhatChanged", () => {
 		// to avoid, so the row simply carries the percentage.
 		render(<WhatChanged analytics={analyticsWith({ move: null, priorMove: null })} />);
 
-		expect(screen.getByText("+0.1%")).toBeInTheDocument();
-		expect(screen.getByText("−2.6%")).toBeInTheDocument();
+		expect(screen.getByText("+0.11%")).toBeInTheDocument();
+		expect(screen.getByText("−2.61%")).toBeInTheDocument();
 
 		// Scoped to the level rows rather than the whole card: an arrow requires two
 		// known endpoints, so one unknown endpoint is as good as none, and a
@@ -182,11 +182,11 @@ describe("WhatChanged", () => {
 			/>
 		);
 
-		expect(screen.getByText(/0\.00012 → 0\.00011964/)).toBeInTheDocument();
+		expect(screen.getByText(/0\.0001200 → 0\.0001196 \(−0\.0000004\)/)).toBeInTheDocument();
 		expect(screen.queryByText("−0")).not.toBeInTheDocument();
 	});
 
-	test("prints a whole rate at the same two decimals as every other rate on the page", () => {
+	test("prints a whole rate at the same decimals as every other rate on the page", () => {
 		render(
 			<WhatChanged
 				analytics={analyticsWith({
@@ -196,10 +196,8 @@ describe("WhatChanged", () => {
 			/>
 		);
 
-		// Not for the precision — FX rates are conventionally quoted to a fixed
-		// number of decimals, and the range figure two cards up prints "1,321.23".
-		// Printing "8" here would read as a different measurement of the same pair.
-		expect(screen.getByText("8.00 → 9.00 (+1.00)")).toBeInTheDocument();
+		// The shared rule (services/rateFormat.js): 4 decimals from 1 up to 100.
+		expect(screen.getByText("8.0000 → 9.0000 (+1.0000)")).toBeInTheDocument();
 	});
 
 	test("a negative delta is shown as a loss, never as a minus-signed gain", () => {
@@ -214,7 +212,7 @@ describe("WhatChanged", () => {
 			/>
 		);
 		expect(screen.getByText("USD falling faster than before")).toBeInTheDocument();
-		expect(screen.getByText("−2.8%")).toBeInTheDocument();
+		expect(screen.getByText("−2.83%")).toBeInTheDocument();
 		expect(screen.getByText(/USD lost 2\.8% against NGN/)).toBeInTheDocument();
 	});
 

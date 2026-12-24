@@ -10,12 +10,12 @@ import { fmtRate } from "../../services/rateFormat";
  * the layout reads with no colour at all.
  */
 
-function Extreme({ label, value, date, align }) {
+function Extreme({ label, value, rate, date, align }) {
 	return (
 		<div className={`min-w-0 ${align === "right" ? "text-right" : ""}`} data-extreme-label={label}>
 			<span className="block text-[11px] leading-tight text-slate-500">
 				<span className="font-semibold text-slate-700">{label}</span>{" "}
-				<span className="num tabular-nums">{fmtRate(value)}</span>
+				<span className="num tabular-nums">{fmtRate(value, rate)}</span>
 			</span>
 			{date ? (
 				<span className="block whitespace-nowrap text-[11px] leading-tight text-slate-400">
@@ -29,9 +29,10 @@ function Extreme({ label, value, date, align }) {
 /**
  * `showDates={false}` keeps the low and high figures but drops every date,
  * for places such as the landing page whose stored figures would otherwise
- * carry a date that goes out of date.
+ * carry a date that goes out of date. `rate` is today's rate, which sets the
+ * decimals of both ends.
  */
-export default function RangeExtremes({ range, coverageWindow = null, showDates = true }) {
+export default function RangeExtremes({ range, rate = null, coverageWindow = null, showDates = true }) {
 	const lowDate = range?.lowDate ?? null;
 	const highDate = range?.highDate ?? null;
 
@@ -45,8 +46,8 @@ export default function RangeExtremes({ range, coverageWindow = null, showDates 
 	return (
 		<>
 			<div className="mt-2 flex items-start justify-between gap-3" data-range-extremes>
-				<Extreme label="Low" value={range.low} date={showDates ? lowDate : null} align="left" />
-				<Extreme label="High" value={range.high} date={showDates ? highDate : null} align="right" />
+				<Extreme label="Low" value={range.low} rate={rate} date={showDates ? lowDate : null} align="left" />
+				<Extreme label="High" value={range.high} rate={rate} date={showDates ? highDate : null} align="right" />
 				{showDates && boundary && <span className="sr-only">This range spans more than one calendar year.</span>}
 			</div>
 			{showDates && <WindowDates coverageWindow={coverageWindow} />}
