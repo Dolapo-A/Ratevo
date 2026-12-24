@@ -6,6 +6,7 @@ import { useConversionHistory } from "../../hooks/useConversionHistory";
 import { accountHref, pairHref } from "../../hooks/useHashRoute";
 import { fmtRate } from "../../services/rateFormat";
 import { pctSign, signedPct } from "../../services/percentFormat";
+import { clearPendingAction } from "../../services/pendingAction";
 import { pairKey } from "../../services/savedPairs";
 
 /**
@@ -149,7 +150,7 @@ export function PairRowView({ pair, analytics, history, isLoading = false, faile
 						{isLoading ? "" : signedPct(change)}
 					</span>
 					{Number.isFinite(score) ? (
-						<span className="num mt-0.5 whitespace-nowrap text-[11.5px] tabular-nums text-slate-500">score {score}</span>
+						<span className="num mt-0.5 whitespace-nowrap text-[12px] tabular-nums text-slate-600">score {score}</span>
 					) : null}
 				</span>
 			</a>
@@ -243,7 +244,7 @@ export default function YourCurrencies({
 			{mode === "guest" ? (
 				<p className="mt-2 px-1 text-[12.5px] leading-snug text-slate-500 lg:px-2">
 					Saving asks you to{" "}
-					<a href={accountHref("signin")} className="focus-ring rounded font-medium text-measured underline-offset-2 hover:underline">
+					<a href={accountHref("signin")} onClick={clearPendingAction} className="focus-ring rounded font-medium text-measured underline-offset-2 hover:underline">
 						sign in
 					</a>{" "}
 					or create a free account.

@@ -17,17 +17,20 @@
 import { fmtRateChange } from "./rateFormat";
 import { pctSign } from "./percentFormat";
 import { formatDate } from "./dateFormat";
+import {
+	CHANGE_OF_PACE,
+	DAILY_MOVEMENT,
+	rangePositionPhrase,
+	risingDaysSentence,
+	VERDICTS,
+	windowPhrase,
+} from "./pairLabels";
+
+// The words that name a pair's behaviour live in pairLabels.js, which the API
+// shares. Re-exported so the page has one place to import its wording from.
+export { rangePositionPhrase, risingDaysSentence, windowPhrase };
 
 const isNum = (v) => v !== null && v !== undefined && Number.isFinite(v);
-
-/** "last 30 days", "last 7 days", "since yesterday". */
-export function windowPhrase(days) {
-	if (!isNum(days)) return "this period";
-	if (days <= 1) return "since yesterday";
-	if (days === 180) return "last 6 months";
-	if (days === 365) return "last year";
-	return `last ${days} days`;
-}
 
 /** "30 days", "6 months", "1 day", for use after "the". */
 export function spanPhrase(days) {
@@ -38,32 +41,9 @@ export function spanPhrase(days) {
 	return `${days} days`;
 }
 
-/** "30-day", "6-month", "1-year", for use before a noun. */
-export function spanAdjective(days) {
-	if (!isNum(days)) return "period";
-	if (days <= 1) return "1-day";
-	if (days === 180) return "6-month";
-	if (days === 365) return "1-year";
-	return `${days}-day`;
-}
-
 /** Period chip labels. The shortest window is the change since the previous daily rate, not a rolling 24 hours. */
 export function chipLabel(label) {
 	return label === "24H" ? "1D" : label;
-}
-
-/**
- * Where today's rate sits inside the period's low–high range.
- * Same cut points as the engine's `positionLabel`, so the two can never disagree.
- */
-export function rangePositionPhrase(position, days) {
-	if (!isNum(position)) return null;
-	const span = spanAdjective(days);
-	if (position >= 0.85) return `Near its ${span} high`;
-	if (position >= 0.65) return `Higher than most of the ${windowPhrase(days)}`;
-	if (position > 0.35) return `About in the middle of its ${span} range`;
-	if (position > 0.15) return `Lower than most of the ${windowPhrase(days)}`;
-	return `Near its ${span} low`;
 }
 
 /** The same position as a short clause for the summary sentence. */
@@ -77,27 +57,7 @@ function rangePositionClause(position, days) {
 	return `close to the lowest it's been in the ${span}`;
 }
 
-const TREND = {
-	strong_upward: { head: "rising strongly against", verb: "has been gaining strongly against", arrow: "↑" },
-	upward: { head: "rising against", verb: "has been slowly gaining against", arrow: "↑" },
-	neutral: { head: null, verb: null, arrow: "→" },
-	downward: { head: "falling against", verb: "has been slowly losing ground to", arrow: "↓" },
-	strong_downward: { head: "falling sharply against", verb: "has been losing ground fast to", arrow: "↓" },
-};
-
-/** "USD rising against NGN", "No clear direction". */
-export function trendHeadline(trend, base, quote) {
-	const t = TREND[trend];
-	if (!t) return null;
-	if (!t.head) return "No clear direction";
-	return `${base} ${t.head} ${quote}`;
-}
-
-export function trendArrow(trend) {
-	return TREND[trend]?.arrow ?? null;
-}
-
-/** What the momentum label means, for the "Momentum" tile. */
+/** What the momentum label means, for the "Change of pace" tile. */
 export function momentumSentence(momentum) {
 	return (
 		{
@@ -108,16 +68,21 @@ export function momentumSentence(momentum) {
 	);
 }
 
-const VOLATILITY = {
-	low: { name: "Calm", clause: "small day-to-day moves" },
-	moderate: { name: "Moderate swings", clause: "moderate day-to-day swings" },
-	high: { name: "Large swings", clause: "large day-to-day swings" },
-	very_high: { name: "Very large swings", clause: "very large day-to-day swings" },
-};
+export function paceName(momentum) {
+	return CHANGE_OF_PACE[momentum] ?? null;
+}
 
 export function volatilityName(volatility) {
-	return VOLATILITY[volatility]?.name ?? null;
+	return DAILY_MOVEMENT[volatility] ?? null;
 }
+
+/** The same label inside a sentence: "with moderate daily moves". */
+const DAILY_MOVES = {
+	low: "calm daily moves",
+	moderate: "moderate daily moves",
+	high: "large daily moves",
+	very_high: "very large daily moves",
+};
 
 /**
  * "On a typical day the rate moves about 0.6%, or roughly 8 NGN per USD."
@@ -184,19 +149,19 @@ export function pastYearSentence(move) {
 	return `${code} has ${pct > 0 ? "gained" : "lost"} ${pctMagnitude(pct)} against ${against} over the past year.`;
 }
 
-/**
- * "It went up on 14 of the 25 days we could compare." from the engine's own counts.
- *
- * It used to multiply the share of rising days by the window length, which
- * counted days with no recorded rate as if they had been observed.
- */
-export function risingDaysSentence(dayCounts) {
-	const recorded = dayCounts?.recorded;
-	const up = dayCounts?.up;
+/** "Rose on 11 of 28 days", for the "Direction" tile. */
+export function risingDaysShort(dayCounts) {
+	const { recorded, up } = dayCounts ?? {};
 	if (!isNum(recorded) || !isNum(up) || recorded < 1) return null;
-	return recorded === 1
-		? `It went ${up ? "up" : "down or stayed level"} on the one day we could compare.`
-		: `It went up on ${up} of the ${recorded} days we could compare.`;
+	return `Rose on ${up} of ${recorded} ${recorded === 1 ? "day" : "days"}`;
+}
+
+/** "It fell on 16 and stayed level on 1.", the rest of the same count. */
+export function otherDaysSentence(dayCounts) {
+	const { recorded, down, flat } = dayCounts ?? {};
+	if (!isNum(recorded) || !isNum(down) || !isNum(flat) || recorded < 1 || down + flat === 0) return null;
+	const parts = [down > 0 ? `fell on ${down}` : null, flat > 0 ? `stayed level on ${flat}` : null].filter(Boolean);
+	return `It ${parts.join(" and ")}.`;
 }
 
 /**
@@ -212,11 +177,14 @@ export function pctMagnitude(value, digits = 1) {
 }
 
 /**
- * The one sentence that opens the card.
- * "Today's rate is about average for the last 30 days. USD has been slowly
- * gaining against NGN, with moderate day-to-day swings."
+ * The one sentence under the rate.
+ * "It rose on 11 of the 28 days we could compare, with moderate daily moves."
+ *
+ * Counts and the size of the moves only. It used to say "USD has been slowly
+ * gaining", from the trend, which is one of the score's inputs: a second verdict
+ * that could disagree with the score printed under it.
  */
-export function summarySentence(analytics, base, quote, { withRange = true } = {}) {
+export function summarySentence(analytics, { withRange = true } = {}) {
 	if (!analytics) return null;
 	const days = analytics.range?.days ?? analytics.period;
 	const parts = [];
@@ -228,34 +196,21 @@ export function summarySentence(analytics, base, quote, { withRange = true } = {
 	const where = withRange ? rangePositionClause(position, days) : null;
 	if (where) parts.push(`Today's rate is ${where}.`);
 
-	const t = TREND[analytics.trend];
-	const swings = VOLATILITY[analytics.volatility]?.clause;
-	if (t) {
-		const lead = t.verb
-			? `${base} ${t.verb} ${quote}`
-			: `${base} hasn't moved in a clear direction against ${quote}`;
-		parts.push(swings ? `${lead}, with ${swings}.` : `${lead}.`);
-	} else if (swings) {
-		parts.push(`The rate has had ${swings}.`);
-	}
+	const rose = risingDaysSentence(analytics.dayCounts);
+	const moves = DAILY_MOVES[analytics.volatility];
+	if (rose) parts.push(moves ? `${rose.slice(0, -1)}, with ${moves}.` : rose);
+	else if (moves) parts.push(`The rate has had ${moves}.`);
 
 	return parts.length ? parts.join(" ") : null;
 }
 
-const SCORE_BANDS = {
-	strong: "Rising strongly",
-	positive: "Rising",
-	balanced: "Steady",
-	soft: "Slipping",
-	weak: "Falling",
-};
-
+/** The pair's one verdict, from the score's band. */
 export function scoreBandName(band) {
-	return SCORE_BANDS[band] ?? null;
+	return VERDICTS[band] ?? null;
 }
 
 export function scoreDefinition(base, quote, days) {
-	return `How ${base} has done against ${quote} over the ${windowPhrase(days)}. 50 means no clear direction, 100 means rising strongly and steadily, and 0 means falling strongly and steadily. It describes the past and doesn't predict the future.`;
+	return `How ${base} has done against ${quote} over the ${windowPhrase(days)}. 50 means flat, 100 means rising strongly and steadily, and 0 means falling strongly and steadily. It describes the past and doesn't predict the future.`;
 }
 
 const PART_NAMES = {
@@ -307,25 +262,20 @@ function partStatus(component, points, analytics, base, quote) {
 		if (nearZero) {
 			return share >= 0.4 && share <= 0.6
 				? "Up days and down days were about even."
-				: `It rose on ${days}, but didn’t move far enough to set a direction.`;
+				: `It rose on ${days}, but didn’t move far enough either way to count.`;
 		}
 		if (points > 0) return share < 0.5 ? `It rose on ${days}, but the rises were bigger than the falls.` : `It rose on ${days}.`;
 		return share < 0.5 ? `It rose on only ${days}.` : `It rose on ${days}, but the falls were bigger than the rises.`;
 	}
 
 	if (component.key === "stability") {
-		// `steadiness` is how small the daily moves were, 0 to 100, whichever way the
-		// rate went. Older answers don't carry it.
-		const steadiness = isNum(component.steadiness) ? component.steadiness : Math.abs(component.value - 50) * 2;
-		if (nearZero) {
-			return steadiness >= 40
-				? "Daily moves were small, but the rate didn’t go far either way."
-				: "Daily moves were too mixed to push the score either way.";
-		}
-		const verb = rose ? "rose" : "fell";
-		if (steadiness >= 67) return `It ${verb} steadily, with small daily moves.`;
-		if (steadiness >= 40) return `It ${verb} fairly steadily, with medium-sized daily moves.`;
-		return `It ${verb}, but with large daily moves.`;
+		// In the same words as the "Daily movement" tile, so one can't say small and
+		// the other moderate.
+		const moves = DAILY_MOVES[analytics?.volatility];
+		if (!moves) return null;
+		if (nearZero) return `It had ${moves}, but didn’t go far enough either way to count.`;
+		const calm = analytics.volatility === "low" || analytics.volatility === "moderate";
+		return `It ${rose ? "rose" : "fell"}, ${calm ? "with" : "but with"} ${moves}.`;
 	}
 	return null;
 }
@@ -365,8 +315,9 @@ export function pointsInWords(points) {
 }
 
 /**
- * Whether the latest window moved faster, slower, or about the same as the one
- * before it, and in which direction.
+ * Whether the latest window moved further, less far, or about the same as the one
+ * before it, and in which direction. Worded as a comparison of two moves, not as
+ * "Rising", which is a verdict and belongs to the score.
  *
  * "About the same" covers differences too small to mean anything: under a
  * quarter of a point, or under a quarter of the pair's typical move over a
@@ -385,13 +336,13 @@ export function paceVerdict({ changePct, priorPeriod, dailyVolPct, days }) {
 	if (changePct !== 0 && priorPeriod !== 0 && nowUp !== priorUp) {
 		return {
 			key: nowUp ? "turned_up" : "turned_down",
-			headline: nowUp ? "Rising again after a fall" : "Falling after a rise",
+			headline: nowUp ? "A rise after a fall" : "A fall after a rise",
 		};
 	}
-	const word = nowUp || (changePct === 0 && priorUp) ? "Rising" : "Falling";
-	if (Math.abs(delta) < noise) return { key: "same", headline: `${word} at about the same pace` };
+	const word = nowUp || (changePct === 0 && priorUp) ? "rise" : "fall";
+	if (Math.abs(delta) < noise) return { key: "same", headline: `About the same ${word} as before` };
 	const faster = Math.abs(changePct) > Math.abs(priorPeriod);
-	return { key: faster ? "faster" : "slower", headline: `${word} ${faster ? "faster" : "more slowly"} than before` };
+	return { key: faster ? "faster" : "slower", headline: `A ${faster ? "bigger" : "smaller"} ${word} than before` };
 }
 
 /**

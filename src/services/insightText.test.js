@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { confidenceLabel, groupFigure, insightState, insightTokens } from "./insightText";
+import { groupFigure, insightState, insightTokens, recordedDaysLabel } from "./insightText";
 
 /**
  * The AI text's numbers are checked on the server. These tests pin that the
@@ -53,36 +53,32 @@ describe("insightTokens", () => {
 	});
 });
 
-describe("confidenceLabel", () => {
-	test("counts the window's calendar dates when the engine sends them (N + 1)", () => {
-		expect(confidenceLabel("medium", 30, 5, 31).reason).toBe("26 of 31 days recorded");
-		expect(confidenceLabel("high", 30, 0, 31).reason).toBe("all 31 days recorded");
+describe("recordedDaysLabel", () => {
+	const coverage = (recorded, expected = 31) => ({
+		selectedPeriodRecordedDays: recorded,
+		selectedPeriodExpectedDays: expected,
+		selectedPeriodMissingDays: expected - recorded,
 	});
 
-
-	test("never says the period is full when days are missing", () => {
-		expect(confidenceLabel("medium", 30, 5)).toMatchObject({
-			title: "Medium confidence",
-			reason: "25 of 30 days recorded",
-		});
-		expect(confidenceLabel("high", 30, 1).reason).toBe("29 of 30 days recorded");
+	test("is the count, never the name of a confidence level", () => {
+		expect(recordedDaysLabel("high", coverage(29))).toEqual({ level: "high", text: "29 of 31 days recorded" });
+		expect(recordedDaysLabel("medium", coverage(26)).text).toBe("26 of 31 days recorded");
+		expect(recordedDaysLabel("low", coverage(12)).text).toBe("12 of 31 days recorded");
 	});
 
-	test("says all days are recorded only when none are missing", () => {
-		expect(confidenceLabel("high", 30, 0).reason).toBe("all 30 days recorded");
+	test("says nothing when the API sends no count", () => {
+		expect(recordedDaysLabel("high", { selectedPeriodMissingDays: 0 })).toBeNull();
+		expect(recordedDaysLabel("high", undefined)).toBeNull();
 	});
+});
 
-	test("makes no claim about gaps when the API does not send a count", () => {
-		expect(confidenceLabel("high", 30).reason).toBe("covers the last 30 days");
-	});
+describe("a summary in the older words", () => {
+	const written = (promptVersion) => ({ insight: { summary: "x" }, provenance: { promptVersion } });
 
-	test("explains medium and low without a gap count", () => {
-		expect(confidenceLabel("medium", 30, 0).reason).toMatch(/more history/);
-		expect(confidenceLabel("low", 30)).toMatchObject({ title: "Early read" });
-	});
-
-	test("returns null for a level it does not know", () => {
-		expect(confidenceLabel(undefined, 30)).toBeNull();
+	test("is not shown beside the new ones", () => {
+		expect(insightState({ response: written("7") })).toBe("hidden");
+		expect(insightState({ response: written("8") })).toBe("ready");
+		expect(insightState({ response: written("10") })).toBe("ready");
 	});
 });
 

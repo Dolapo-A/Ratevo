@@ -51,7 +51,7 @@ export function DataAndMethodology({ analytics, defaultOpen = false }) {
 					className="pressable-soft focus-ring flex min-h-[52px] w-full items-center gap-3 rounded-[20px] px-4 text-left sm:px-6"
 				>
 					<span className="text-[15px] font-bold tracking-tight text-slate-900">Data & methodology</span>
-					<span className="hidden text-[12.5px] text-slate-500 sm:inline">Where the rates come from and how we do the maths</span>
+					<span className="hidden text-[12.5px] text-slate-600 sm:inline">Where the rates come from and how we do the maths</span>
 					<ChevronDownIcon
 						aria-hidden="true"
 						className={`ml-auto h-4 w-4 text-slate-500 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
@@ -78,7 +78,7 @@ export function DataAndMethodology({ analytics, defaultOpen = false }) {
 							latest one. A day we missed in between stays a gap and doesn’t hide the period.
 						</p>
 						{version && (
-							<p className="text-slate-500">
+							<p className="text-slate-600">
 								Ratevo works out these figures and the Ratevo Trend Score itself, using method version {version}.
 								The same rates always give the same figures.
 							</p>

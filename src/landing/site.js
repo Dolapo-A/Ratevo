@@ -32,5 +32,6 @@ export const SITE = {
 	appDescription:
 		"Convert between 161 currencies at daily indicative rates, then see how high or low the rate is, which way it's been heading, how much it swings and its Ratevo Trend Score.",
 	rankingsPath: "/app/#/rankings",
+	alertsPath: "/app/#/alerts",
 	dataSource: { name: "ExchangeRate-API", url: "https://www.exchangerate-api.com" },
 };

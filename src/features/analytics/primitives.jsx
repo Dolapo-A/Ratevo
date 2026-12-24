@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { InformationCircleIcon } from "@heroicons/react/24/outline";
 import { pctSign } from "../../services/percentFormat";
 
@@ -18,7 +18,7 @@ import { pctSign } from "../../services/percentFormat";
 export function RegisterPill({ kind = "measured", children }) {
 	const styles = {
 		measured: "bg-measured-soft text-measured",
-		ai: "bg-ai-soft text-ai",
+		ai: "bg-ai-soft text-ai-ink",
 		evidence: "bg-evidence-soft text-evidence",
 		possible: "bg-possible-soft text-possible",
 	};
@@ -30,7 +30,7 @@ export function RegisterPill({ kind = "measured", children }) {
 	};
 	return (
 		<span
-			className={`inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${styles[kind]}`}
+			className={`inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${styles[kind]}`}
 		>
 			<span className={`h-[2.5px] w-[2.5px] rounded-full ${dot[kind]}`} />
 			{children}
@@ -42,7 +42,7 @@ export function RegisterPill({ kind = "measured", children }) {
 export function FieldLabel({ children, className = "" }) {
 	return (
 		<span
-			className={`block text-[11px] font-bold uppercase tracking-[.08em] text-slate-500 ${className}`}
+			className={`block text-[12px] font-bold uppercase tracking-[.08em] text-slate-500 ${className}`}
 		>
 			{children}
 		</span>
@@ -59,7 +59,7 @@ export function MeasuredValue({ value, unavailableReason = "Not enough history y
 	if (value === null || value === undefined) {
 		return (
 			<span
-				className={`text-slate-300 ${className}`}
+				className={`text-slate-600 ${className}`}
 				title={unavailableReason}
 				aria-label={unavailableReason}
 			>
@@ -106,7 +106,7 @@ export function AnalyticsCard({ title, note, pill = null, children, className = 
 			{(title || action) && (
 				<header className="mb-4 flex items-center gap-3">
 					{title && <h3 className="text-[15px] font-bold text-slate-900">{title}</h3>}
-					{note && <span className="text-[11.5px] text-slate-400">{note}</span>}
+					{note && <span className="text-[12px] text-slate-600">{note}</span>}
 					{pill && (
 						<div className="ml-auto">
 							<RegisterPill kind={pill}>{pill === "measured" ? "Measured" : pill}</RegisterPill>
@@ -130,6 +130,18 @@ export function AnalyticsCard({ title, note, pill = null, children, className = 
 export function InfoTip({ label, children, className = "" }) {
 	const [open, setOpen] = useState(false);
 	const id = useId();
+
+	// Escape closes it wherever the focus is, so a reader who has tabbed on doesn't
+	// have to find the button again.
+	useEffect(() => {
+		if (!open) return undefined;
+		const onKey = (e) => {
+			if (e.key === "Escape") setOpen(false);
+		};
+		document.addEventListener("keydown", onKey);
+		return () => document.removeEventListener("keydown", onKey);
+	}, [open]);
+
 	return (
 		<span className={`inline ${className}`}>
 			<button
@@ -138,16 +150,16 @@ export function InfoTip({ label, children, className = "" }) {
 				aria-controls={id}
 				aria-label={open ? `Hide: what is ${label}?` : `What is ${label}?`}
 				onClick={() => setOpen((v) => !v)}
-				className="pressable-soft relative ml-1 inline-grid h-4 w-4 place-items-center rounded-full align-[-3px] normal-case leading-none tracking-normal text-slate-400 before:absolute before:-inset-3 before:content-[''] hover:text-slate-600"
+				className="pressable-soft focus-ring relative ml-1 inline-grid h-4 w-4 place-items-center rounded-full align-[-3px] normal-case leading-none tracking-normal text-slate-500 before:absolute before:-inset-3.5 before:content-[''] hover:text-slate-700"
 			>
-				{/* 16px to look at, 40px to press: the ::before pads the target. */}
+				{/* 16px to look at, 44px to press: the ::before pads the target. */}
 				<InformationCircleIcon aria-hidden="true" className="h-4 w-4" />
 			</button>
 			{open && (
 				<span
 					id={id}
 					role="note"
-					className="mt-1.5 block rounded-lg bg-slate-50 px-2.5 py-2 text-[12px] font-normal normal-case leading-snug tracking-normal text-slate-500"
+					className="mt-1.5 block rounded-lg bg-slate-50 px-2.5 py-2 text-[12px] font-normal normal-case leading-snug tracking-normal text-slate-600"
 				>
 					{children}
 				</span>

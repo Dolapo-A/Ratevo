@@ -305,16 +305,15 @@
         "insight": {
           "confidence": "medium",
           "disclaimer": "AI-written description of Ratevo's measured data. It describes past movement only and is not a forecast or financial advice.",
-          "historicalContext": "Ratevo holds 353 daily observations for this pair, from 2025-12-06 to 2026-12-06, with 13 days missing overall. Five days within the 30-day period have no recorded rate: 2026-11-12, 2026-11-18, 2026-11-21, 2026-11-26 and 2026-12-01. The period's changes can be measured, but movements on those days are not captured.",
+          "historicalContext": "Ratevo has 353 daily rates for USD/NGN, starting on 2025-12-06.",
           "keyObservations": [
             "The rate is 1.07% below its 30-day high and 1.44% above its 30-day low.",
-            "The 1.3% gain over the last 30 days is smaller than the 1.5% gain in the 30 days before.",
-            "Ratevo flagged an unusually large move of 1.76% on 2026-11-20, rated high severity.",
-            "Ratevo's Trend Score, a measure of recent trend strength rather than a rating of the currency, is 64 out of 100, in the Positive band."
+            "In the 30 days before, USD rose 1.5%.",
+            "USD made an unusually large move of 1.76% on 2026-11-20."
           ],
-          "performanceSummary": "The rate fell 0.25% over 1 day, rose 0.18% over 7 days and fell 0.81% over 14 days. Over longer spans it rose 1.3% over 30 days, 3.3% over 90 days and 0.36% over 6 months, but fell 5.87% over 1 year. Every window has enough history to be measured.",
-          "summary": "Over the last 30 days, USD/NGN rose 1.3% to 1365.57 naira per dollar, meaning the US dollar strengthened against the Nigerian naira. The rate sits mid-range, at 57% of its 30-day range between a low of 1345.87 on 2026-11-03 and a high of 1380.14 on 2026-11-24.",
-          "trendExplanation": "Ratevo classifies the trend as Upward, meaning the rate has generally been rising. Momentum, which measures how recent moves compare with the wider period, is Moderate: recent moves are in line with that period. Volatility, the size of day-to-day swings, is also Moderate at 8.89% on a yearly basis, close to this pair's normal pattern."
+          "performanceSummary": "USD fell 0.25% over 1 day, rose 0.18% over 7 days and fell 0.81% over 14 days. It rose 1.3% over 30 days, 3.3% over 90 days and 0.36% over 6 months, but fell 5.87% over 1 year.",
+          "summary": "USD rose 1.3% against NGN over the last 30 days to 1,365.57, so 1 USD now buys more NGN. The rate is about in the middle of its range, between a low of 1,345.87 on 2026-11-03 and a high of 1,380.14 on 2026-11-24. 5 of 31 days have no recorded rate.",
+          "trendExplanation": "The Trend Score is 64 out of 100, which Ratevo calls Rising. Daily moves were moderate and the pace is about the same."
         },
         "insightUnavailable": null,
         "measured": {
@@ -329,12 +328,12 @@
         "period": 30,
         "provenance": {
           "cached": true,
-          "contextVersion": "2",
+          "contextVersion": "6",
           "dataAsOf": "2026-12-06",
           "engine": "ratevo-analytics 1.0.0",
           "generatedAt": "2026-12-06T06:56:47.840274+00:00",
           "model": "claude-opus-5-5",
-          "promptVersion": "2"
+          "promptVersion": "8"
         }
       },
       "quote": "NGN"
@@ -640,16 +639,15 @@
         "insight": {
           "confidence": "medium",
           "disclaimer": "AI-written description of Ratevo's measured data. It describes past movement only and is not a forecast or financial advice.",
-          "historicalContext": "Ratevo holds 353 daily observations for this pair from 2025-12-06 to 2026-12-06, with 13 days missing overall. Within the 30-day period, 5 days have no recorded rate: 2026-11-12, 2026-11-18, 2026-11-21, 2026-11-26 and 2026-12-01. The history supports measuring all windows up to one year, but the gaps mean some daily moves inside the period are not captured.",
+          "historicalContext": "Ratevo has 353 daily rates for GBP/NGN, starting on 2025-12-06.",
           "keyObservations": [
-            "The rate of 1771.61 on 2026-12-06 sits exactly at the bottom of its 30-day range.",
-            "The 2.4% fall over the last 30 days follows a gain of 3.0% in the preceding 30 days, so recent movement is weaker than the period before.",
-            "Ratevo flagged an unusually large move of 1.6% on 2026-11-20, rated high severity.",
-            "Ratevo's Trend Score, a measure of recent trend strength rather than a rating of the currency, is 51 out of 100, in the Balanced band."
+            "The rate is at its 30-day low.",
+            "In the 30 days before, GBP rose 3%.",
+            "GBP made an unusually large move of 1.6% on 2026-11-20."
           ],
-          "performanceSummary": "Every window shows a fall. The rate dropped 0.26% over 1 day, 0.82% over 7 days, 1.74% over 14 days and 2.36% over 30 days. The 90-day fall is smaller at 0.83%, the 6-month fall is 2.35%, and the 1-year fall is the largest at 8.41%. All windows have enough history to be measured.",
-          "summary": "GBP/NGN fell 2.36% over the last 30 days, meaning one pound now buys fewer naira and the naira strengthened against the pound. The rate is 1771.61, which is the lowest point of its 30-day range, 2.42% below the high of 1814.51 set on 2026-11-06.",
-          "trendExplanation": "Ratevo labels the trend Downward, meaning the rate has mostly been moving lower. Momentum, how strongly recent moves are pushing, is Moderate: recent moves are running in line with the wider period. Volatility, how much the rate swings day to day, is Moderate at 9.01% on a yearly basis, close to this pair's normal pattern."
+          "performanceSummary": "GBP fell in every window: 0.26% over 1 day, 0.82% over 7 days, 1.74% over 14 days, 2.36% over 30 days, 0.83% over 90 days, 2.35% over 6 months and 8.41% over 1 year.",
+          "summary": "GBP fell 2.36% against NGN over the last 30 days, so 1 GBP now buys less NGN. The rate is 1,771.61, its 30-day low, 2.42% below the high of 1,814.51 set on 2026-11-06. 5 of 31 days have no recorded rate.",
+          "trendExplanation": "The Trend Score is 51 out of 100, which Ratevo calls Flat. Daily moves were moderate and the pace is about the same."
         },
         "insightUnavailable": null,
         "measured": {
@@ -664,12 +662,12 @@
         "period": 30,
         "provenance": {
           "cached": true,
-          "contextVersion": "2",
+          "contextVersion": "6",
           "dataAsOf": "2026-12-06",
           "engine": "ratevo-analytics 1.0.0",
           "generatedAt": "2026-12-06T07:06:25.621865+00:00",
           "model": "claude-opus-5-5",
-          "promptVersion": "2"
+          "promptVersion": "8"
         }
       },
       "quote": "NGN"

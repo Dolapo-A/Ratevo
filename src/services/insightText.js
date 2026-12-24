@@ -1,4 +1,5 @@
 import { formatDate, isValidISODate } from "./dateFormat";
+import { daysRecordedLabel } from "./pairLabels";
 
 /**
  * Turning the AI pair summary into something the card can render.
@@ -76,45 +77,34 @@ export const FIGURE_SOURCE = {
 };
 
 /**
- * Confidence in words: the server's level plus the reason for it.
+ * How complete the data is, as the count itself: "29 of 31 days recorded".
  *
- * The server decides the level from the data, not the model (see
- * deriveConfidence in the API). The reason names what that decision rests on,
- * most of all how many days of the period have no recorded rate, so the label
- * can never say "full" for a window with gaps in it.
+ * The server's level (decided from the data, not by the model) still sets the
+ * bars beside it, but its name isn't printed. "High confidence" beside a summary
+ * that said "read this as a partial picture" gave two answers to one question.
+ *
+ * Null without the count: the bars alone say nothing a reader can use.
  *
  * @param {"high"|"medium"|"low"} level
- * @param {number} days the selected period
- * @param {number} [missing] days in the period with no rate. Undefined when the
- *   API predates the count, and then the reason makes no claim about gaps.
+ * @param {object} [coverage] `measured.coverage` from /api/insights
  */
-export function confidenceLabel(level, days, missing, expected = null) {
-	const known = Number.isFinite(days) && Number.isFinite(missing);
-	// Counted over the window's calendar dates (N + 1, both ends included), the
-	// same "26 of 31" the range card prints. Older responses without the
-	// expected count fall back to N.
-	const total = Number.isFinite(expected) ? expected : days;
-	const recorded = known ? `${Math.max(0, total - missing)} of ${total} days recorded` : null;
-	const span = Number.isFinite(days) ? `the last ${days} days` : "this period";
+export function recordedDaysLabel(level, coverage) {
+	const expected = coverage?.selectedPeriodExpectedDays;
+	const recorded = coverage?.selectedPeriodRecordedDays ?? expected - coverage?.selectedPeriodMissingDays;
+	const text = daysRecordedLabel(recorded, expected);
+	return text ? { level, text } : null;
+}
 
-	switch (level) {
-		case "high":
-			return {
-				level,
-				title: "High confidence",
-				reason: !known ? `covers ${span}` : missing === 0 ? `all ${total} days recorded` : recorded,
-			};
-		case "medium":
-			return {
-				level,
-				title: "Medium confidence",
-				reason: known && missing > 0 ? recorded : "some measures need more history",
-			};
-		case "low":
-			return { level, title: "Early read", reason: `history is shorter than ${span}` };
-		default:
-			return null;
-	}
+/**
+ * The first prompt that writes in the page's own words (pairLabels.js). A summary
+ * stored before it says "Upward" and "Neutral", so it isn't shown.
+ */
+const FIRST_SHARED_WORDING = 8;
+
+/** Whether a response's summary was written in the older vocabulary. */
+export function isOldWording(response) {
+	const version = response?.provenance?.promptVersion;
+	return version !== undefined && version !== null && Number(version) < FIRST_SHARED_WORDING;
 }
 
 /**
@@ -135,7 +125,7 @@ export function insightState({ response, isLoading, error }) {
 	if (isLoading) return "loading";
 	if (error) return "unavailable";
 	if (!response) return "hidden";
-	if (response.insight) return "ready";
+	if (response.insight) return isOldWording(response) ? "hidden" : "ready";
 	if (HIDE_FOR.has(response.insightUnavailable)) return "hidden";
 	return "unavailable";
 }

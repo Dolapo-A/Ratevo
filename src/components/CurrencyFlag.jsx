@@ -34,7 +34,7 @@ export default function CurrencyFlag({ code, className = "w-4 h-3" }) {
 				aria-hidden="true"
 				data-flag="none"
 				title={code ? `No flag published for ${code}` : "No currency selected"}
-				className={`${className} flex shrink-0 items-center justify-center rounded-[2px] border border-slate-200 bg-slate-100 text-[7px] font-bold leading-none text-slate-400`}
+				className={`${className} flex shrink-0 items-center justify-center rounded-[2px] border border-slate-200 bg-slate-100 text-[7px] font-bold leading-none text-slate-600`}
 			>
 				{initials}
 			</span>

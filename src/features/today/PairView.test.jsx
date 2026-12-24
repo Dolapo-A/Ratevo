@@ -11,6 +11,7 @@ const analytics = {
 	persistence: 0.567,
 	momentum: "moderate",
 	volatility: "moderate",
+	dayCounts: { recorded: 28, up: 16, down: 11, flat: 1 },
 	dailyVolPct: 0.46,
 	annualisedVolPct: 8.8,
 	move: { from: 1348.03, to: 1365.57, abs: 17.54, pct: 1.3 },
@@ -61,7 +62,7 @@ describe("the pair hero", () => {
 		);
 		// The interpretation leaves range position to the track beside it.
 		const interpretation = document.querySelector("[data-interpretation]");
-		expect(interpretation).toHaveTextContent(/USD has been slowly gaining against NGN/);
+		expect(interpretation).toHaveTextContent(/^It rose on \d+ of the \d+ days we could compare, with moderate daily moves\.$/);
 		expect(interpretation).not.toHaveTextContent(/Today's rate is/);
 		// Every window's change is detail, and lives in the full picture.
 		expect(screen.queryByText(/How 1 USD has moved against NGN/)).not.toBeInTheDocument();
@@ -102,18 +103,18 @@ describe("a pair with a high-inflation currency", () => {
 });
 
 describe("the full picture", () => {
-	test("shows direction, momentum and swings, without repeating the rate card", () => {
+	test("shows direction, pace and daily movement, without repeating the rate card", () => {
 		render(
 			<FullPicture
-				analytics={{ ...analytics, dayCounts: { recorded: 28, up: 16 } }}
+				analytics={{ ...analytics, dayCounts: { recorded: 28, up: 16, down: 11, flat: 1 } }}
 				base="USD"
 				quote="NGN"
 			/>
 		);
 		const section = screen.getByRole("region", { name: "The full picture" });
-		expect(within(section).getByText(/USD rising against NGN/)).toBeInTheDocument();
-		expect(within(section).getByText("It went up on 16 of the 28 days we could compare.")).toBeInTheDocument();
-		expect(within(section).getByText("Steady pace")).toBeInTheDocument();
+		expect(within(section).getByText("Rose on 16 of 28 days")).toBeInTheDocument();
+		expect(within(section).getByText("It fell on 11 and stayed level on 1.")).toBeInTheDocument();
+		expect(within(section).getByText("Same pace")).toBeInTheDocument();
 		expect(within(section).getByText(/Over a year that adds up to about 9%/)).toBeInTheDocument();
 		// The move and range position are the rate card's; not said again here.
 		expect(within(section).queryByText(/now buys/)).not.toBeInTheDocument();

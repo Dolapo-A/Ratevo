@@ -13,12 +13,12 @@ import { fmtRate } from "../../services/rateFormat";
 function Extreme({ label, value, rate, date, align }) {
 	return (
 		<div className={`min-w-0 ${align === "right" ? "text-right" : ""}`} data-extreme-label={label}>
-			<span className="block text-[11px] leading-tight text-slate-500">
+			<span className="block text-[12px] leading-tight text-slate-600">
 				<span className="font-semibold text-slate-700">{label}</span>{" "}
 				<span className="num tabular-nums">{fmtRate(value, rate)}</span>
 			</span>
 			{date ? (
-				<span className="block whitespace-nowrap text-[11px] leading-tight text-slate-400">
+				<span className="block whitespace-nowrap text-[12px] leading-tight text-slate-600">
 					{formatDate(date)}
 				</span>
 			) : null}
@@ -73,7 +73,7 @@ export function WindowDates({ coverageWindow: w }) {
 			? ` · ${w.recordedDays} of ${w.expectedDays} days recorded`
 			: "";
 	return (
-		<p className="mt-1.5 text-[11px] leading-tight text-slate-500" data-window-dates>
+		<p className="mt-1.5 text-[12px] leading-tight text-slate-600" data-window-dates>
 			<span className="num tabular-nums">{dates}</span>
 			{counted}
 		</p>

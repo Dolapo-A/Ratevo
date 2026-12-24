@@ -17,15 +17,15 @@ import {
 	moveDirection,
 	moveSentence,
 	notReadyYet,
+	otherDaysSentence,
+	paceName,
 	pastYearSentence,
 	rangePositionPhrase,
-	risingDaysSentence,
+	risingDaysShort,
 	SCORE_NOT_READY,
 	scoreBandName,
 	scoreDefinition,
 	summarySentence,
-	trendArrow,
-	trendHeadline,
 	typicalDayMove,
 	volatilityName,
 	windowPhrase,
@@ -38,16 +38,18 @@ import { HIGH_INFLATION_RULE, pastYearMove } from "../../services/highInflation"
  *   PairHero     the rate, what it means in a sentence, the score at a glance,
  *                where today sits in the month, and the converter beside it.
  *   FullPicture  everything Ratevo measures for the pair: the score and its
- *                parts, direction, momentum, swings, and where today sits.
+ *                parts, direction, pace, daily movement, and where today sits.
  *
  * Both read the one analytics response the page already fetched, so the
  * numbers can't disagree with the chart or the AI summary.
  */
 
 const BAND_DOT = {
+	strong: "bg-direction-up",
 	positive: "bg-direction-up",
 	balanced: "bg-measured",
-	negative: "bg-direction-down",
+	soft: "bg-direction-down",
+	weak: "bg-direction-down",
 };
 
 function bandKey(analytics) {
@@ -127,7 +129,7 @@ function EveryWindow({ change, base, quote }) {
 							className="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-slate-50/70 px-2 py-2"
 							aria-label={`${label}: ${up ? "up" : down ? "down" : "no change"} ${compactPct(v)}`}
 						>
-							<span aria-hidden="true" className="whitespace-nowrap text-[11px] text-slate-600">
+							<span aria-hidden="true" className="whitespace-nowrap text-[12px] text-slate-600">
 								{label}
 							</span>
 							<span
@@ -277,7 +279,7 @@ export function PairHero({
 	const rateNote = analytics?.provenance?.rateType?.note;
 	const feed = analytics?.provenance?.feed;
 	const interpretation =
-		analytics && base && quote ? summarySentence(analytics, base, quote, { withRange: false }) : null;
+		analytics && base && quote ? summarySentence(analytics, { withRange: false }) : null;
 	const score = analytics?.score;
 	const hasScore = Number.isFinite(score);
 	const band = scoreBandName(analytics?.scoreDetail?.band) || analytics?.scoreBand;
@@ -348,7 +350,7 @@ export function PairHero({
 			</FieldLabel>
 			{range && position !== null ? (
 				<>
-					<p className="mt-1.5 text-[14px] font-semibold text-slate-900">{rangePositionPhrase(position, days)}</p>
+					<p className="mt-1.5 text-[14px] font-semibold text-slate-900">{rangePositionPhrase(position, days, { flat: range.low === range.high })}</p>
 					<RangeTrack positionPct={position * 100} rate={rate} revealed={revealed} reducedMotion={reducedMotion} />
 					<RangeExtremes range={range} rate={rate} coverageWindow={analytics?.coverage?.window} showDates={showDates} />
 				</>
@@ -375,7 +377,8 @@ export function PairHero({
 		>
 			<div className={children ? "grid xl:grid-cols-[minmax(0,1fr)_minmax(360px,440px)]" : ""}>
 				<div className="hero-body flex min-w-0 flex-col px-4 pb-5 pt-4 sm:px-7 sm:pb-6 sm:pt-6">
-					<p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-slate-500">
+					<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+					<p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-slate-600">
 						<span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
 							<CurrencyFlag code={base} />
 							{base}
@@ -401,7 +404,7 @@ export function PairHero({
 								<span data-rate-date>rate for {asOf}</span>
 								{stale && (
 									<span
-										className="rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800"
+										className="rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[12px] font-semibold text-amber-800"
 										data-stale
 									>
 										No newer rate yet
@@ -409,16 +412,19 @@ export function PairHero({
 								)}
 							</>
 						)}
-						{onTurn && (
-							<button
-								type="button"
-								onClick={onTurn}
-								className="pressable focus-ring rounded font-semibold text-measured underline underline-offset-2"
-							>
-								Show 1 {quote} in {base}
-							</button>
-						)}
 					</p>
+					{/* 44px to press. From sm up it shares the line with the rate's date, and
+					    the negative margin keeps that line from growing to match. */}
+					{onTurn && (
+						<button
+							type="button"
+							onClick={onTurn}
+							className="pressable focus-ring inline-flex min-h-[44px] items-center rounded font-semibold text-measured underline underline-offset-2 sm:-my-3"
+						>
+							Show 1 {quote} in {base}
+						</button>
+					)}
+					</div>
 
 					{failed && !analytics ? (
 						<div className="mt-2">
@@ -455,12 +461,6 @@ export function PairHero({
 
 /* ---------------------------------------------------------- full picture -- */
 
-const MOMENTUM = {
-	strong: "Speeding up",
-	moderate: "Steady pace",
-	weak: "Slowing down",
-};
-
 function Tile({ label, info, value, detail, missing }) {
 	return (
 		<div className="min-w-0 rounded-2xl bg-slate-50 px-4 py-3.5 sm:p-4">
@@ -475,7 +475,7 @@ function Tile({ label, info, value, detail, missing }) {
 				</>
 			) : (
 				<>
-					<p className="mt-1.5 text-[17px] font-semibold text-slate-400">—</p>
+					<p className="mt-1.5 text-[17px] font-semibold text-slate-600">—</p>
 					<p className="mt-1.5 text-[13.5px] leading-snug text-slate-600">{missing}</p>
 				</>
 			)}
@@ -490,14 +490,13 @@ export function FullPicture({ analytics, base, quote }) {
 	const rate = analytics.currentRate;
 	const notEnough = notReadyYet(days, analytics.coverage?.available);
 
-	// The move itself is the headline of the rate card, so Direction carries the
-	// evidence behind the label (how many days rose) rather than restating it.
-	const arrow = trendArrow(analytics.trend);
-	const trendHead = trendHeadline(analytics.trend, base, quote);
-	const trendDetail = risingDaysSentence(analytics.dayCounts);
+	// The move is the headline of the rate card and the verdict belongs to the
+	// score, so Direction is the count of days and nothing more.
+	const direction = risingDaysShort(analytics.dayCounts);
+	const directionDetail = otherDaysSentence(analytics.dayCounts);
 
-	const momentum = MOMENTUM[analytics.momentum] ?? null;
-	const momentumDetail = momentumSentence(analytics.momentum);
+	const pace = paceName(analytics.momentum);
+	const paceDetail = momentumSentence(analytics.momentum);
 
 	const swings = volatilityName(analytics.volatility);
 	const yearly = Number.isFinite(analytics.annualisedVolPct)
@@ -525,33 +524,22 @@ export function FullPicture({ analytics, base, quote }) {
 				<div className="grid min-w-0 gap-3 sm:grid-cols-3">
 					<Tile
 						label="Direction"
-						info={`Whether 1 ${base} has been buying more or less ${quote} over the period, and how consistently. A day counts as rising when the rate ended higher than the day before.`}
-						value={
-							trendHead ? (
-								<>
-									{arrow && (
-										<span aria-hidden="true" className="mr-1">
-											{arrow}
-										</span>
-									)}
-									{trendHead}
-								</>
-							) : null
-						}
-						detail={trendDetail || null}
+						info={`How many days 1 ${base} ended up buying more ${quote} than the day before. A day with no recorded rate can’t be counted.`}
+						value={direction}
+						detail={directionDetail}
 						missing={notEnough}
 					/>
 					<Tile
-						label="Momentum"
+						label="Change of pace"
 						info="Whether the latest moves are bigger or smaller than the earlier ones."
-						value={momentum}
-						detail={momentumDetail}
+						value={pace}
+						detail={paceDetail}
 						missing={notEnough}
 					/>
 					<Tile
-						label="How much it moves"
+						label="Daily movement"
 						info="How big the rate's day-to-day changes usually are. Bigger swings mean the rate you get could be quite different tomorrow."
-						value={swings ? `${swings}` : null}
+						value={swings}
 						detail={swingDetail || null}
 						missing={notEnough}
 					/>

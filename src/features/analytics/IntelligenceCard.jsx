@@ -11,13 +11,11 @@ import {
 	moveSentence,
 	notReadyYet,
 	rangePositionPhrase,
-	risingDaysSentence,
+	risingDaysShort,
 	SCORE_NOT_READY,
 	scoreBandName,
 	scoreDefinition,
 	summarySentence,
-	trendArrow,
-	trendHeadline,
 	typicalDayMove,
 	volatilityName,
 	windowPhrase,
@@ -50,8 +48,8 @@ function Measure({ label, info, value, detail, unavailable, children }) {
 			</FieldLabel>
 			{missing ? (
 				<>
-					<p className="mt-1.5 text-[19px] font-bold leading-tight text-slate-300">—</p>
-					<p className="mt-1.5 text-[12px] leading-snug text-slate-400">
+					<p className="mt-1.5 text-[19px] font-bold leading-tight text-slate-600">—</p>
+					<p className="mt-1.5 text-[12px] leading-snug text-slate-600">
 						{unavailable || notReadyYet()}
 					</p>
 				</>
@@ -91,7 +89,7 @@ export function RangeTrack({ positionPct, rate, revealed, reducedMotion }) {
 				className="absolute right-0 top-1/2 h-2 w-2 -translate-y-1/2 translate-x-1/2 rounded-full bg-measured-deep ring-2 ring-white"
 			/>
 			<span
-				className={`absolute bottom-2.5 whitespace-nowrap text-[11px] font-semibold text-measured ${labelShift}`}
+				className={`absolute bottom-2.5 whitespace-nowrap text-[12px] font-semibold text-measured ${labelShift}`}
 				style={{ left: `${at}%` }}
 			>
 				Today {fmtRate(rate)}
@@ -219,7 +217,7 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 	const currentRate = analytics.currentRate;
 	const hasRate = currentRate !== null && currentRate !== undefined && Number.isFinite(currentRate);
 	const rateLine = pairKnown && hasRate ? fmtRateLine(base, quote, currentRate) : null;
-	const summary = pairKnown ? summarySentence(analytics, base, quote) : null;
+	const summary = pairKnown ? summarySentence(analytics) : null;
 	const asOf = analytics.coverage?.last ? formatDate(analytics.coverage.last) : null;
 
 	const bandName = scoreBandName(detail?.band) || analytics.scoreBand;
@@ -235,14 +233,7 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 		return null;
 	})();
 
-	const trendHead = pairKnown ? trendHeadline(analytics.trend, base, quote) : null;
-	const arrow = trendArrow(analytics.trend);
-	const trendDetail = [
-		pairKnown ? moveSentence(analytics.move, analytics.changePct, base, quote, days) : null,
-		risingDaysSentence(analytics.dayCounts),
-	]
-		.filter(Boolean)
-		.join(" ");
+	const directionDetail = pairKnown ? moveSentence(analytics.move, analytics.changePct, base, quote, days) : null;
 
 	const notEnough = notReadyYet(days, analytics.coverage?.available);
 
@@ -251,7 +242,7 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 			{/* ---- today's rate, and what it means in one sentence ---- */}
 			<div className="px-5 pb-4 pt-5">
 				{pairKnown ? (
-					<p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] text-slate-400">
+					<p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] text-slate-600">
 						<span className="inline-flex items-center gap-1 font-semibold text-slate-600">
 							<CurrencyFlag code={base} />
 							{base}
@@ -306,7 +297,7 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 					<Measure
 						label={windowPhrase(days).replace(/^./, (c) => c.toUpperCase())}
 						info={`The lowest and highest rate recorded in the ${windowPhrase(days)}, and where today's rate sits between them.`}
-						value={range ? rangePositionPhrase(position, days) : null}
+						value={range ? rangePositionPhrase(position, days, { flat: range.low === range.high }) : null}
 						unavailable={notEnough}
 					>
 						{range && position !== null && (
@@ -325,24 +316,13 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 					<Measure
 						label="Direction"
 						info={`Whether 1 ${base ?? "unit"} has been buying more or less ${quote ?? ""} over the period, and how consistently. A day counts as rising when the rate ended higher than the day before.`}
-						value={
-							trendHead ? (
-								<>
-									{arrow && (
-										<span aria-hidden="true" className="mr-1">
-											{arrow}
-										</span>
-									)}
-									{trendHead}
-								</>
-							) : null
-						}
-						detail={trendDetail || null}
+						value={risingDaysShort(analytics.dayCounts)}
+						detail={directionDetail}
 						unavailable={notEnough}
 					/>
 
 					<Measure
-						label="How much it moves"
+						label="Daily movement"
 						info={
 							analytics.annualisedVolPct !== null && analytics.annualisedVolPct !== undefined
 								? `How big the rate's day-to-day changes usually are. Bigger swings mean the rate you get could be quite different tomorrow. Over a year that adds up to about ${analytics.annualisedVolPct.toFixed(0)}%.`
@@ -360,7 +340,7 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 						{scoreMissing ? (
 							<div className="min-w-0">
 								<div className="flex items-center gap-2">
-									<span className="text-[13px] font-bold text-slate-400">Ratevo Trend Score</span>
+									<span className="text-[13px] font-bold text-slate-600">Ratevo Trend Score</span>
 									<RegisterPill kind="possible">Not ready yet</RegisterPill>
 								</div>
 								<p className="mt-1 text-[12px] leading-snug text-possible">{SCORE_NOT_READY}</p>
@@ -370,15 +350,15 @@ export default function IntelligenceCard({ analytics, baseCurrency, quoteCurrenc
 								<ScoreGauge score={score} band={bandName} />
 								<div className="min-w-0 flex-1 basis-[14rem]">
 									<p className="text-[13px] font-bold text-slate-900">
-										Ratevo Trend Score <span className="font-medium text-slate-400">{score} / 100</span>
-										<span className="text-slate-400"> · </span>
+										Ratevo Trend Score <span className="font-medium text-slate-600">{score} / 100</span>
+										<span className="text-slate-600"> · </span>
 										<span className="text-measured">{bandName}</span>
 									</p>
 									<p className="mt-1 max-w-2xl text-[12px] leading-snug text-slate-500">
 										{pairKnown ? scoreDefinition(base, quote, days) : null}
 									</p>
 									{windowNote && (
-										<p className="mt-1 text-[11px] leading-snug text-slate-400">{windowNote}</p>
+										<p className="mt-1 text-[12px] leading-snug text-slate-600">{windowNote}</p>
 									)}
 								</div>
 							</>

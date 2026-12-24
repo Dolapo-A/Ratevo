@@ -98,7 +98,7 @@ function ChartTooltip({ active, payload, label, mode, styles }) {
 					<b className="num ml-auto pl-3 tabular-nums text-slate-900">{fmtValue(p.value, mode)}</b>
 				</p>
 			))}
-			{rows.length < payload.length && <p className="mt-1 text-slate-400">No rate recorded for the rest</p>}
+			{rows.length < payload.length && <p className="mt-1 text-slate-600">No rate recorded for the rest</p>}
 		</div>
 	);
 }
@@ -243,7 +243,7 @@ export default function ComparePage({ currencies, savedPairs: saved = [], initia
 					</h2>
 					<p className="mt-1 text-[22px] font-semibold leading-tight tracking-tight text-slate-900 sm:text-[26px]">
 						How {pairs.length === 1 ? "this pair" : `${pairs.length} pairs`} moved{" "}
-						<span className="text-slate-400">over the last</span> {period.words}
+						<span className="text-slate-600">over the last</span> {period.words}
 					</p>
 					{baselineWords && (
 						<p className="mt-1.5 text-[12.5px] text-slate-500" data-baseline>
@@ -302,14 +302,14 @@ export default function ComparePage({ currencies, savedPairs: saved = [], initia
 									<XAxis
 										dataKey="date"
 										tickFormatter={(d) => formatDate(d)}
-										tick={{ fontSize: 11, fill: "#64748b" }}
+										tick={{ fontSize: 12, fill: "#64748b" }}
 										tickLine={false}
 										axisLine={{ stroke: "#e2e8f0" }}
 										minTickGap={isPhone ? 36 : 56}
 									/>
 									<YAxis
 										tickFormatter={(v) => (mode === "index" ? v.toFixed(0) : `${v > 0 ? "+" : ""}${v.toFixed(Math.abs(v) < 10 ? 1 : 0)}%`)}
-										tick={{ fontSize: 11, fill: "#64748b" }}
+										tick={{ fontSize: 12, fill: "#64748b" }}
 										tickLine={false}
 										axisLine={false}
 										width={isPhone ? 46 : 54}
@@ -319,7 +319,7 @@ export default function ComparePage({ currencies, savedPairs: saved = [], initia
 										y={baseLevel}
 										stroke="#94a3b8"
 										strokeDasharray="3 3"
-										label={isPhone ? undefined : { value: `Start, ${formatDate(comparison.baseline)}`, position: "insideTopLeft", fontSize: 11, fill: "#64748b" }}
+										label={isPhone ? undefined : { value: `Start, ${formatDate(comparison.baseline)}`, position: "insideTopLeft", fontSize: 12, fill: "#64748b" }}
 									/>
 									{comparison.gaps.map((g) => (
 										<ReferenceArea
@@ -394,9 +394,9 @@ export default function ComparePage({ currencies, savedPairs: saved = [], initia
 							{s && (
 								<p className="num mt-1 text-[12px] tabular-nums text-slate-500">
 									1 {b} = {fmtRate(s.endRate)} {q}
-									<span className="text-slate-400"> · was {fmtRate(s.startRate, s.endRate)}</span>
+									<span className="text-slate-600"> · was {fmtRate(s.startRate, s.endRate)}</span>
 									{s.recorded < s.expected && (
-										<span className="text-slate-400"> · {s.recorded} of {s.expected} days recorded</span>
+										<span className="text-slate-600"> · {s.recorded} of {s.expected} days recorded</span>
 									)}
 								</p>
 							)}
@@ -436,7 +436,7 @@ export default function ComparePage({ currencies, savedPairs: saved = [], initia
 			<div className="mt-5 space-y-3 border-t border-slate-100 pt-4">
 				{suggestions.length > 0 && !full && (
 					<div>
-						<p className="mb-1.5 text-[11px] font-semibold text-slate-500">From your currencies</p>
+						<p className="mb-1.5 text-[12px] font-semibold text-slate-500">From your currencies</p>
 						<div className="flex flex-wrap gap-2">
 							{suggestions.map((p) => (
 								<button
@@ -455,7 +455,7 @@ export default function ComparePage({ currencies, savedPairs: saved = [], initia
 				<AddPair currencies={currencies} existing={keys} onAdd={add} disabled={full} />
 			</div>
 
-			<p className="mt-4 text-[11px] leading-relaxed text-slate-400">
+			<p className="mt-4 text-[12px] leading-relaxed text-slate-600">
 				These are Ratevo&apos;s daily mid-market rates, for information only. On shaded days at least one pair has no
 				rate. The line joins the days on either side, but we don&apos;t fill anything in.
 			</p>

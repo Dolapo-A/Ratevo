@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { isOldWording } from "../services/insightText";
 import { PAIRS } from "./pairs";
 import { pairKey } from "./snapshot";
 import { snapshotProblems } from "./snapshotShape";
@@ -75,18 +76,20 @@ export function useLatestSnapshot(stored, live = true) {
 /**
  * The AI summary for the pair on screen. A stored snapshot carries its own. A
  * refreshed one doesn't, so it is asked for separately, and only used when it was
- * written from the same day's rates.
+ * written from the same day's rates. One written before the page and the AI shared
+ * their words ("Upward", "Neutral") counts as not having one.
  */
 export function usePairInsight(snapshot, pair) {
 	const [found, setFound] = useState({});
 	const id = `${snapshot.asOf}|${pairKey(pair)}`;
-	const wanted = pair.insight === undefined && !(id in found);
+	const stored = isOldWording(pair.insight) ? undefined : pair.insight;
+	const wanted = stored === undefined && !(id in found);
 
 	useEffect(() => {
 		if (!wanted) return undefined;
 		let active = true;
 		getJson(`/api/insights?base=${pair.base}&quote=${pair.quote}&period=${snapshot.period}`)
-			.then((r) => (r?.provenance?.dataAsOf === snapshot.asOf ? r : null))
+			.then((r) => (r?.provenance?.dataAsOf === snapshot.asOf && !isOldWording(r) ? r : null))
 			.catch(() => null)
 			.then((r) => active && setFound((f) => ({ ...f, [id]: r })));
 		return () => {
@@ -94,5 +97,5 @@ export function usePairInsight(snapshot, pair) {
 		};
 	}, [wanted, id, pair.base, pair.quote, snapshot.asOf, snapshot.period]);
 
-	return { insight: pair.insight ?? found[id] ?? null, isLoading: wanted };
+	return { insight: stored ?? found[id] ?? null, isLoading: wanted };
 }

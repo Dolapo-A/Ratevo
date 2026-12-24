@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
-import { EnvelopeIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftIcon, EnvelopeIcon } from "@heroicons/react/24/outline";
 import { useAuth } from "../../auth/useAuth";
 import {
 	CODE_LENGTH,
@@ -14,7 +14,7 @@ import {
 } from "../../auth/authMessages";
 import CodeBoxes from "./CodeBoxes";
 import { ROUTES, accountHref, hrefFor } from "../../hooks/useHashRoute";
-import { takeReturnTo } from "../../services/pendingAction";
+import { clearPendingAction, readPendingAction, takeReturnTo } from "../../services/pendingAction";
 
 /**
  * Sign in, or the signed-in account, at #/account.
@@ -28,12 +28,12 @@ import { takeReturnTo } from "../../services/pendingAction";
 const RESEND_SECONDS = 60;
 
 const inputClass =
-	"focus-ring mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-[16px] text-slate-900 placeholder:text-slate-400";
+	"focus-ring mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-[16px] text-slate-900 placeholder:text-slate-500";
 const primaryClass =
 	"pressable focus-ring w-full rounded-xl bg-slate-900 px-4 py-3 text-[15.5px] font-semibold text-white hover:bg-slate-800 disabled:opacity-60";
-const linkButtonClass = "focus-ring rounded text-[14.5px] font-medium text-measured underline-offset-2 hover:underline disabled:text-slate-400 disabled:no-underline";
+const linkButtonClass = "focus-ring rounded text-[14.5px] font-medium text-measured underline-offset-2 hover:underline disabled:text-slate-500 disabled:no-underline";
 
-function Shell({ title, intro, children, aside = null }) {
+function Shell({ title, intro, children, back = null, aside = null }) {
 	const card = children ? (
 		<div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-6">{children}</div>
 	) : null;
@@ -51,6 +51,7 @@ function Shell({ title, intro, children, aside = null }) {
 	return (
 		<main className="mx-auto grid w-full max-w-[1200px] items-center gap-10 pb-10 pt-8 lg:min-h-[calc(100vh-9rem)] lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] lg:gap-16 lg:pt-4">
 			<div className="mx-auto w-full max-w-[440px]">
+				{back}
 				<h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">{title}</h1>
 				{intro ? <p className="mt-2 text-[16px] leading-relaxed text-slate-600">{intro}</p> : null}
 				{card}
@@ -399,7 +400,7 @@ function SignedIn({ user }) {
 			<p className="text-[14.5px] text-slate-500">Signed in as</p>
 			<p className="mt-0.5 break-all text-[17px] font-semibold text-slate-900">{user.email}</p>
 			<p className="mt-4 text-[14.5px] leading-relaxed text-slate-600">
-				Your saved pairs are kept in this account, so they’re there on any device you sign in on. Alerts will use it too when they launch.
+				Your saved pairs are kept in this account, so they’re there on any device you sign in on.
 			</p>
 			<ErrorNote>{error}</ErrorNote>
 			<div className="mt-5 flex flex-wrap gap-3">
@@ -423,9 +424,46 @@ const INTRO = {
 	signin: { title: "Sign in to Ratevo", email: "Enter your email and we’ll send you a code. No password needed." },
 	create: {
 		title: "Create your Ratevo account",
-		email: "Save the pairs you check often and get alerts when they launch. No password needed.",
+		email: "Save the pairs you check often and find them on any device. No password needed.",
 	},
 };
+
+const CODE_INTRO = "Enter your email and we’ll send you a code. No password needed.";
+
+/**
+ * What the page says. When something is waiting on the sign-in, it names it, so
+ * the visitor can see this is a step on the way. Opened from the header there is
+ * nothing waiting, and it says the general thing.
+ */
+function wordsFor(mode, pending) {
+	const start = mode === "create" ? "Create an account" : "Sign in";
+	if (pending?.pair) {
+		const name = `${pending.pair.base} → ${pending.pair.quote}`;
+		return { title: `${start} to save ${name}`, email: CODE_INTRO, back: name };
+	}
+	if (pending?.alerts) {
+		return {
+			title: `${start} to hear when alerts launch`,
+			email: `We’ll email you once, when they launch. ${CODE_INTRO}`,
+			back: "Alerts",
+		};
+	}
+	return { ...INTRO[mode], back: null };
+}
+
+function BackLink({ href, children }) {
+	return (
+		<a
+			href={href}
+			// Going back means not saving after all.
+			onClick={clearPendingAction}
+			className="focus-ring -ml-1 mb-2 inline-flex min-h-[44px] items-center gap-1.5 rounded px-1 text-[15px] font-medium text-measured underline-offset-2 hover:underline"
+		>
+			<ArrowLeftIcon aria-hidden="true" className="h-4 w-4" />
+			{children}
+		</a>
+	);
+}
 
 export default function AccountPage({ view = "signin" }) {
 	const { status, user } = useAuth();
@@ -462,9 +500,15 @@ export default function AccountPage({ view = "signin" }) {
 	}
 	if (status === "signedIn" && user) return <SignedIn user={user} />;
 
-	const intro = INTRO[mode];
+	const pending = readPendingAction();
+	const words = wordsFor(mode, pending);
 	return (
-		<Shell title={intro.title} intro={step === "email" ? intro.email : "Enter the code from the email."} aside={<GlobePanel />}>
+		<Shell
+			title={words.title}
+			intro={step === "email" ? words.email : "Enter the code from the email."}
+			back={words.back && pending.returnTo ? <BackLink href={pending.returnTo}>Back to {words.back}</BackLink> : null}
+			aside={<GlobePanel />}
+		>
 			{step === "email" ? <GoogleButton /> : null}
 			{step === "email" ? (
 				<EmailStep

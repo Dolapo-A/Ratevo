@@ -6,7 +6,7 @@ import { ROUTES, parseHash, replacePairInUrl, useHashLocation, useHashRoute } fr
 const pages = [
 	{ route: ROUTES.home, label: "Today" },
 	{ route: ROUTES.rankings, label: "Rankings" },
-	{ route: ROUTES.alerts, label: "Alerts" },
+	{ route: ROUTES.compare, label: "Compare" },
 ];
 
 describe("the app navigation", () => {
@@ -18,7 +18,7 @@ describe("the app navigation", () => {
 		for (const nav of navs) {
 			expect(within(nav).getByRole("link", { name: "Today" })).toHaveAttribute("href", "#/");
 			expect(within(nav).getByRole("link", { name: "Rankings" })).toHaveAttribute("href", "#/rankings");
-			expect(within(nav).getByRole("link", { name: "Alerts" })).toHaveAttribute("href", "#/alerts");
+			expect(within(nav).getByRole("link", { name: "Compare" })).toHaveAttribute("href", "#/compare");
 		}
 		expect(screen.getByText(/Rates for 5 Dec/)).toBeInTheDocument();
 	});

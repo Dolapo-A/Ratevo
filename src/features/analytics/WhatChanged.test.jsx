@@ -40,10 +40,10 @@ function analyticsWith(overrides = {}) {
 }
 
 describe("WhatChanged", () => {
-	test("leads with a verdict that names the currency, not percentage points", () => {
+	test("leads with how the two moves compare, not percentage points", () => {
 		render(<WhatChanged analytics={analyticsWith()} />);
 		expect(screen.getByText("This month vs the month before")).toBeInTheDocument();
-		expect(screen.getByText("USD rising again after a fall")).toBeInTheDocument();
+		expect(screen.getByText("A rise after a fall")).toBeInTheDocument();
 		expect(screen.queryByText(/percentage points/)).not.toBeInTheDocument();
 	});
 
@@ -54,7 +54,7 @@ describe("WhatChanged", () => {
 				analytics={analyticsWith({ changePct: 1.25, priorPeriod: 1.43, deltaPp: -0.18, dailyVolPct: 0.578 })}
 			/>
 		);
-		expect(screen.getByText("USD rising at about the same pace")).toBeInTheDocument();
+		expect(screen.getByText("About the same rise as before")).toBeInTheDocument();
 		expect(screen.getByText(/That's about the same as the 30 days before, when it gained 1\.4%\./)).toBeInTheDocument();
 	});
 
@@ -211,7 +211,7 @@ describe("WhatChanged", () => {
 				})}
 			/>
 		);
-		expect(screen.getByText("USD falling faster than before")).toBeInTheDocument();
+		expect(screen.getByText("A bigger fall than before")).toBeInTheDocument();
 		expect(screen.getByText("−2.83%")).toBeInTheDocument();
 		expect(screen.getByText(/USD lost 2\.8% against NGN/)).toBeInTheDocument();
 	});

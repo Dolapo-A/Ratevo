@@ -61,7 +61,7 @@ describe("the period filter fits its container", () => {
 			expect(button.className).toContain("min-w-0");
 
 			// The floor is retained where there is room for it.
-			expect(button.className).toContain("sm:min-w-[3.75rem]");
+			expect(button.className).toContain("sm:min-w-[4.25rem]");
 		});
 	});
 
@@ -82,13 +82,15 @@ describe("the period filter fits its container", () => {
 		expect(thirtyDay.textContent).toContain("0.11%");
 	});
 
-	test("keeps a 44px-tall touch target despite the tighter mobile padding", () => {
+	test("is at least 44px tall, and shows only the names on a phone", () => {
 		const { container } = renderFilter();
 		const button = container.querySelector('[role="group"] button');
 
-		// The padding shrinks on mobile to fit six options; the target must not.
-		// `py-1.5` plus two ~10px lines clears 44px, and the assertion is on the
-		// padding rather than a computed height because jsdom has no layout.
-		expect(button.className).toContain("py-1.5");
+		// Asserted on the class because jsdom has no layout.
+		expect(button.className).toContain("min-h-[44px]");
+		// Percentages at a readable size don't fit six across 390px.
+		const pct = button.querySelector(".num");
+		expect(pct.className).toContain("hidden");
+		expect(pct.className).toContain("sm:block");
 	});
 });

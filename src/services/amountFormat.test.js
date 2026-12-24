@@ -1,7 +1,6 @@
 import { describe, test, expect } from "vitest";
 import {
 	groupDigits,
-	sanitizeAmountInput,
 	formatConverted,
 	figureSizeClass,
 	MAX_AMOUNT,
@@ -52,58 +51,6 @@ describe("groupDigits", () => {
 	test("a negative value groups its magnitude and keeps the sign", () => {
 		// Not reachable from the amount input, but formatConverted can be handed one.
 		expect(groupDigits("-1234567")).toBe("1,234,567");
-	});
-});
-
-describe("sanitizeAmountInput", () => {
-	test("keeps digits and a single decimal point", () => {
-		expect(sanitizeAmountInput("123")).toBe("123");
-		expect(sanitizeAmountInput("123.45")).toBe("123.45");
-	});
-
-	test("preserves a trailing point so a decimal can be typed at all", () => {
-		// Stripping it would make "12." unreachable.
-		expect(sanitizeAmountInput("12.")).toBe("12.");
-	});
-
-	test("drops a second decimal point", () => {
-		expect(sanitizeAmountInput("1.2.3")).toBe("1.23");
-	});
-
-	test("removes letters, currency symbols and separators", () => {
-		expect(sanitizeAmountInput("1a2b3")).toBe("123");
-		expect(sanitizeAmountInput("$1,234")).toBe("1234");
-		expect(sanitizeAmountInput("-12")).toBe("12", "a converter takes a magnitude");
-	});
-
-	test("empty stays empty", () => {
-		expect(sanitizeAmountInput("")).toBe("");
-		expect(sanitizeAmountInput(null)).toBe("");
-	});
-
-	test("refuses amounts beyond what a double can represent", () => {
-		// 8.99e23 is far past Number.MAX_SAFE_INTEGER. Converting it produces a
-		// figure that is not the product of the two numbers on screen.
-		const capped = sanitizeAmountInput("898989898989898898989898");
-		expect(Number(capped)).toBeLessThanOrEqual(MAX_AMOUNT);
-		expect(capped).not.toBe("898989898989898898989898");
-	});
-
-	test("allows anything up to the ceiling", () => {
-		expect(Number(sanitizeAmountInput("999999999999999"))).toBeLessThanOrEqual(MAX_AMOUNT);
-		expect(sanitizeAmountInput("999999999999999")).toBe("999999999999999");
-	});
-
-	test("truncates from the right so typing stops at the ceiling", () => {
-		// Typing left to right, the field keeps responding and simply stops
-		// accepting digits rather than discarding what is already there.
-		const capped = sanitizeAmountInput("10000000000000000");
-		expect(Number(capped)).toBeLessThanOrEqual(MAX_AMOUNT);
-	});
-
-	test("an over-long amount with decimals is still capped on the integer part", () => {
-		const capped = sanitizeAmountInput("99999999999999999.25");
-		expect(Number(capped)).toBeLessThanOrEqual(MAX_AMOUNT);
 	});
 });
 

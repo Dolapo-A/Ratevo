@@ -298,13 +298,13 @@ export function RankingsTable({
 					<tr aria-hidden="true">
 						<td
 							colSpan={colCount}
-							className="border-b border-slate-100 bg-white/95 py-1.5 text-[11.5px] font-semibold text-slate-500 backdrop-blur"
+							className="border-b border-slate-100 bg-white/95 py-1.5 text-[12px] font-semibold text-slate-500 backdrop-blur"
 						>
 							{context}
 						</td>
 					</tr>
 				)}
-				<tr className="text-[11px] text-slate-500">
+				<tr className="text-[12px] text-slate-500">
 					<SortHeader
 						label="Rank"
 						sortKey="rank"
@@ -379,7 +379,7 @@ export function RankingsTable({
 									: ""
 							}`}
 						>
-							<td className={`num pr-1 text-[12px] font-semibold tabular-nums text-slate-400 ${bodyCell}`}>
+							<td className={`num pr-1 text-[12px] font-semibold tabular-nums text-slate-600 ${bodyCell}`}>
 								{row.rank}
 							</td>
 							<td className={`pl-2 ${bodyCell}`}>
@@ -401,16 +401,16 @@ export function RankingsTable({
 										{row.name}
 									</span>
 								</div>
-								<p className="mt-0.5 truncate pl-7 text-[11.5px] text-slate-500 sm:hidden">
+								<p className="mt-0.5 truncate pl-7 text-[12px] text-slate-500 sm:hidden">
 									{row.name}
 								</p>
 								{rowNote && (
-									<p className="num mt-0.5 pl-7 text-[11.5px] leading-snug tabular-nums text-slate-500">
+									<p className="num mt-0.5 pl-7 text-[12px] leading-snug tabular-nums text-slate-500">
 										{rowNote(row)}
 									</p>
 								)}
 								{isExtreme(row.changePct) && (
-									<p className="mt-0.5 pl-7 text-[11px] leading-snug text-possible sm:pl-0">
+									<p className="mt-0.5 pl-7 text-[12px] leading-snug text-possible sm:pl-0">
 										This is an unusually large move. It often comes from very high inflation or a currency being redenominated.
 									</p>
 								)}
@@ -418,7 +418,7 @@ export function RankingsTable({
 							<td className={bodyCell}>
 								<ChangeBar changePct={row.changePct} scale={scale} />
 								{showVol && (
-									<p className="num mt-0.5 text-right text-[11px] tabular-nums text-slate-500 sm:hidden">
+									<p className="num mt-0.5 text-right text-[12px] tabular-nums text-slate-500 sm:hidden">
 										Volatility {fmtVol(row.volatilityPct)}
 									</p>
 								)}
@@ -477,7 +477,7 @@ function EndList({ title, rows, base, period, empty, tone }) {
 								aria-label={`${row.code}, ${row.name}: ${fmtChange(row.changePct)} against ${base}. Open ${rowPairWords(row.code, base)}`}
 								className="focus-ring group flex min-h-[48px] items-center gap-2.5 px-3.5 py-2 transition-colors hover:bg-slate-50 focus-visible:bg-measured-soft/60"
 							>
-								<span className="num w-5 shrink-0 text-right text-[12px] font-semibold tabular-nums text-slate-400">
+								<span className="num w-5 shrink-0 text-right text-[12px] font-semibold tabular-nums text-slate-600">
 									{i + 1}
 								</span>
 								<CurrencyFlag code={row.code} className="h-3.5 w-5" />
@@ -488,7 +488,7 @@ function EndList({ title, rows, base, period, empty, tone }) {
 								{isExtreme(row.changePct) && (
 									<span
 										title="This is an unusually large move. It often comes from very high inflation or a currency being redenominated."
-										className="shrink-0 rounded-full bg-possible-soft px-1.5 py-0.5 text-[10.5px] font-semibold text-possible"
+										className="shrink-0 rounded-full bg-possible-soft px-1.5 py-0.5 text-[11px] font-semibold text-possible"
 									>
 										Unusual
 									</span>
@@ -698,7 +698,7 @@ export default function CurrencyRankings({ currencies }) {
 								</>
 							)}
 						/>{" "}
-						<span className="text-slate-400">over the last</span> {periodInfo.words}
+						<span className="text-slate-600">over the last</span> {periodInfo.words}
 					</p>
 					{strength && (
 						<p className="mt-1.5 text-[12.5px] text-slate-500">
@@ -758,7 +758,7 @@ export default function CurrencyRankings({ currencies }) {
 				<CategoryBar value={category} onChange={chooseCategory} />
 
 				<div className="flex flex-wrap items-end gap-3">
-					<label className="flex min-w-[12rem] flex-1 flex-col gap-1 text-[11px] font-semibold text-slate-500">
+					<label className="flex min-w-[12rem] flex-1 flex-col gap-1 text-[12px] font-semibold text-slate-500">
 						Search
 						<span className="relative">
 							<MagnifyingGlassIcon
@@ -959,7 +959,7 @@ export default function CurrencyRankings({ currencies }) {
 			</div>
 
 			{strength && (
-				<p className="mt-2 shrink-0 text-[11px] leading-relaxed text-slate-400">
+				<p className="mt-2 shrink-0 text-[12px] leading-relaxed text-slate-600">
 					{category !== "ends" && (filtered || cat.id !== "all")
 						? `${rows.length} of ${total} currencies shown. `
 						: ""}

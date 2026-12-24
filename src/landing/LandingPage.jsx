@@ -7,7 +7,8 @@ import { barScale, categoryRows } from "../features/rankings/rankingView";
 import { REGIONS } from "../config/currencyRegions";
 import { fmtRate } from "../services/rateFormat";
 import { rangePositionPhrase } from "../services/plainLanguage";
-import { FAQ, PLANNED } from "./content";
+import { PLANNED } from "../config/planned";
+import { FAQ } from "./content";
 import { SITE } from "./site";
 import { SNAPSHOT, pairKey, sliceHistory } from "./snapshot";
 import { useLatestSnapshot, usePairInsight } from "./latestSnapshot";
@@ -147,7 +148,9 @@ function HowItWorks({ pair, insight }) {
 	const r = analytics.range;
 	const days = r?.days ?? analytics.period;
 	const position = Number.isFinite(r?.position) ? r.position : null;
-	const summary = datelessInsight(insight)?.insight?.summary;
+	// This step says AI wrote it, so a summary from the page's own templates isn't used.
+	const byAI = insight?.provenance?.writtenBy !== "template";
+	const summary = byAI ? datelessInsight(insight)?.insight?.summary : null;
 	const steps = [
 		{
 			title: "Ratevo saves the rate once a day",
@@ -158,7 +161,7 @@ function HowItWorks({ pair, insight }) {
 		{
 			title: "Then it does the maths",
 			body: "Ratevo works out the range, the direction, how much the rate usually moves, any unusual days and the score. If a day is missing, it tells you.",
-			carry: `Low ${fmtRate(r.low, analytics.currentRate)}, high ${fmtRate(r.high, analytics.currentRate)}${position !== null ? `: ${rangePositionPhrase(position, days)}` : ""}`,
+			carry: `Low ${fmtRate(r.low, analytics.currentRate)}, high ${fmtRate(r.high, analytics.currentRate)}${position !== null ? `: ${rangePositionPhrase(position, days, { flat: r.low === r.high })}` : ""}`,
 			tone: "measured",
 			gap: true,
 		},
@@ -325,6 +328,12 @@ function ComingNext() {
 						Coming next
 					</h2>
 					<p className={lead}>We haven&apos;t built these yet, and we won&apos;t promise dates until they&apos;re ready.</p>
+					<a
+						href={SITE.alertsPath}
+						className="focus-ring mt-3 inline-flex min-h-[44px] items-center rounded text-[16px] font-semibold text-measured underline underline-offset-4"
+					>
+						Get one email when alerts launch
+					</a>
 				</div>
 				<ul className="divide-y divide-slate-200 border-y border-slate-200">
 					{PLANNED.map((p) => (

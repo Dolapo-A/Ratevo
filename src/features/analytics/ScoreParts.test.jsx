@@ -21,6 +21,7 @@ const make = (values, over) => ({
 const eurUsd = make([41, 71, 32, 3, [-2.7, 5.25, -4.5, -9.4377]], {
 	changePct: -2.23,
 	momentum: "weak",
+	volatility: "low",
 	score: 39,
 });
 const usdNgn = make([55, 60, 68, 91], {
@@ -35,7 +36,7 @@ describe("ScoreParts", () => {
 	test("a steady fall reads as points taken away, not as a low steadiness", () => {
 		const { container } = render(<ScoreParts analytics={eurUsd} base="EUR" quote="USD" />);
 		expect(
-			screen.getByText("Steadiness, minus 9.4 points. It fell steadily, with small daily moves.")
+			screen.getByText("Steadiness, minus 9.4 points. It fell, with calm daily moves.")
 		).toBeInTheDocument();
 		expect(screen.getByText("Direction, minus 4.5 points. It rose on only 10 of 28 days.")).toBeInTheDocument();
 		expect(screen.getByText("50 to start, −11.4 from these four parts = 39")).toBeInTheDocument();
@@ -62,11 +63,14 @@ describe("ScoreParts", () => {
 			"It rose on 16 of 28 days, but the falls were bigger than the rises."
 		);
 		// Too small a move to set a direction, with uneven days.
-		const flat = make([51, 51, 50, 51], { changePct: 0.1, momentum: "strong", score: 50 });
+		const flat = make([51, 51, 50, 51], { changePct: 0.1, momentum: "strong", volatility: "low", score: 50 });
 		expect(statuses({ ...flat, dayCounts: { recorded: 28, up: 20 } }).trend).toMatch(/didn’t move far enough/);
 		expect(statuses({ ...flat, dayCounts: { recorded: 28, up: 14 } }).trend).toBe("Up days and down days were about even.");
 		// Nothing happened to a pegged pair, which is steady rather than mixed.
-		expect(statuses(flat).stability).toBe("Daily moves were small, but the rate didn’t go far either way.");
+		expect(statuses(flat).stability).toBe("It had calm daily moves, but didn’t go far enough either way to count.");
+		// The same word as the "Daily movement" tile, whatever the pair's steadiness figure.
+		expect(statuses({ ...eurUsd, volatility: "moderate" }).stability).toBe("It fell, with moderate daily moves.");
+		expect(statuses({ ...eurUsd, volatility: "high" }).stability).toBe("It fell, but with large daily moves.");
 		expect(statuses(flat).performance).toBe("The rate ended close to where it started.");
 	});
 

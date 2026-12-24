@@ -40,7 +40,7 @@ export default function MissingDays({ analytics }) {
 					{days.map((iso) => (
 						<li
 							key={iso}
-							className="num rounded-md border border-possible-line bg-white px-2 py-1 text-[11px] font-semibold text-possible"
+							className="num rounded-md border border-possible-line bg-white px-2 py-1 text-[12px] font-semibold text-possible"
 						>
 							{formatDate(iso, { long: true })}
 						</li>

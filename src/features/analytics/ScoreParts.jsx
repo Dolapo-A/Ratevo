@@ -95,7 +95,7 @@ export default function ScoreParts({ analytics, base, quote }) {
 					</div>
 					<p className="mt-2">
 						We give each part a score from 0 to 100 using the rates for the {windowPhrase(days)}. A part scores 50
-						when the rate has no clear direction, and goes above or below that depending on which way it moved. Its
+						when the rate is flat, and goes above or below that depending on which way it moved. Its
 						points are how far it is from 50, times its weight: 30% for how far it moved, 25% for change of pace, 25%
 						for direction and 20% for steadiness. The weights never change, so the same rates always give the same
 						score. We round each figure for display after adding them up, so the points can look 0.1 or so out. This

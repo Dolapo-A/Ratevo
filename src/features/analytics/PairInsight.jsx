@@ -4,9 +4,9 @@ import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { formatDate } from "../../services/dateFormat";
 import {
 	FIGURE_SOURCE,
-	confidenceLabel,
 	insightState,
 	insightTokens,
+	recordedDaysLabel,
 } from "../../services/insightText";
 
 /**
@@ -98,7 +98,7 @@ function Spark({ spinning }) {
 	);
 }
 
-/** Signal bars plus the reason, e.g. "High confidence · full 30 days of data". */
+/** Signal bars plus how complete the data is: "29 of 31 days recorded". */
 function Confidence({ label, shown }) {
 	if (!label) return null;
 	const lit = { high: 3, medium: 2, low: 1 }[label.level] ?? 0;
@@ -106,7 +106,7 @@ function Confidence({ label, shown }) {
 	return (
 		<span
 			data-confidence={label.level}
-			className={`inline-flex items-center gap-1.5 text-[11.5px] font-semibold transition-all duration-500 ${
+			className={`inline-flex items-center gap-1.5 text-[12px] font-semibold transition-all duration-500 ${
 				label.level === "low" ? "text-possible" : "text-slate-500"
 			} ${shown ? "translate-y-0 opacity-100" : "-translate-y-0.5 opacity-0"}`}
 		>
@@ -119,7 +119,7 @@ function Confidence({ label, shown }) {
 					/>
 				))}
 			</span>
-			{label.title} · {label.reason}
+			{label.text}
 		</span>
 	);
 }
@@ -176,7 +176,7 @@ function Unavailable() {
 function Section({ title, children }) {
 	return (
 		<div className="insight-section border-t border-slate-100 py-3">
-			<h3 className="mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-400">
+			<h3 className="mb-1.5 text-[12px] font-bold uppercase tracking-[0.08em] text-slate-600">
 				{title}
 			</h3>
 			{children}
@@ -245,10 +245,9 @@ export default function PairInsight({ response, isLoading, error, className = ""
 
 	if (state === "hidden") return null;
 
-	const days = response?.period ?? response?.measured?.selectedPeriod?.days;
-	const missing = response?.measured?.coverage?.selectedPeriodMissingDays;
-	const expected = response?.measured?.coverage?.selectedPeriodExpectedDays;
-	const confidence = insight ? confidenceLabel(insight.confidence, days, missing, expected) : null;
+	const confidence = insight ? recordedDaysLabel(insight.confidence, response?.measured?.coverage) : null;
+	// Written by the page's own templates when the AI's text didn't pass its checks.
+	const byTemplate = response?.provenance?.writtenBy === "template";
 	const asOf = response?.provenance?.dataAsOf ? formatDate(response.provenance.dataAsOf) : null;
 	const animate = !reducedMotion;
 	const fadeIn = `transition-opacity duration-700 ${settled ? "opacity-100" : "opacity-0"}`;
@@ -259,7 +258,7 @@ export default function PairInsight({ response, isLoading, error, className = ""
 	return (
 		<section
 			ref={cardRef}
-			aria-label="AI summary of this currency pair"
+			aria-label={byTemplate ? "Summary of this currency pair" : "AI summary of this currency pair"}
 			aria-busy={state === "loading"}
 			data-insight={state}
 			className={`insight-card insight-glow relative overflow-hidden rounded-2xl ${
@@ -269,7 +268,7 @@ export default function PairInsight({ response, isLoading, error, className = ""
 			<div className="flex flex-wrap items-center gap-2 px-5 pt-4">
 				<Spark spinning={state === "loading"} />
 				<h2 className="text-[13px] font-bold text-slate-900">In plain words</h2>
-				<RegisterPill kind="ai">AI summary</RegisterPill>
+				{!byTemplate && <RegisterPill kind="ai">AI summary</RegisterPill>}
 				{/* From `lg` up the confidence moves into the side column. */}
 				<span className="w-full sm:ml-auto sm:w-auto lg:hidden">
 					<Confidence label={confidence} shown={inView} />
@@ -300,7 +299,7 @@ export default function PairInsight({ response, isLoading, error, className = ""
 								onClick={() => setOpen((v) => !v)}
 								aria-expanded={open}
 								aria-controls={moreId}
-								className={`pressable mt-3 inline-flex items-center gap-1.5 rounded-lg py-1 text-[13px] font-semibold text-ai-deep transition-opacity duration-500 ${
+								className={`pressable mt-3 inline-flex items-center gap-1.5 rounded-lg py-1 text-[13px] font-semibold text-ai-ink transition-opacity duration-500 ${
 									settled ? "opacity-100" : "opacity-0"
 								}`}
 							>
@@ -327,9 +326,9 @@ export default function PairInsight({ response, isLoading, error, className = ""
 					>
 						<Confidence label={confidence} shown={inView} />
 						{asOf && (
-							<p className="num mt-2 text-[11.5px] tabular-nums text-slate-400">Data as of {asOf}</p>
+							<p className="num mt-2 text-[12px] tabular-nums text-slate-600">Data as of {asOf}</p>
 						)}
-						<p className="mt-3 text-[11.5px] leading-relaxed text-slate-400">{insight.disclaimer}</p>
+						<p className="mt-3 text-[12px] leading-relaxed text-slate-600">{insight.disclaimer}</p>
 					</aside>
 				)}
 			</div>
@@ -346,7 +345,7 @@ export default function PairInsight({ response, isLoading, error, className = ""
 						{/* Two columns from `lg` up, so each paragraph keeps a comfortable
 						    line length and the breakdown is half as tall. */}
 						<div className="grid pb-2 lg:grid-cols-2 lg:gap-x-10">
-							<Section title="The trend, in plain words">
+							<Section title="The score, in plain words">
 								<p className="text-[13.5px] leading-[1.65] text-slate-600">
 									<InsightText text={insight.trendExplanation} />
 								</p>
@@ -390,7 +389,7 @@ export default function PairInsight({ response, isLoading, error, className = ""
 
 			{state === "ready" && (
 				<footer
-					className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-slate-100 px-5 py-3 text-[11.5px] leading-relaxed text-slate-400 lg:hidden ${fadeIn}`}
+					className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-slate-100 px-5 py-3 text-[12px] leading-relaxed text-slate-600 lg:hidden ${fadeIn}`}
 				>
 					<p className="min-w-0 flex-[1_1_320px]">{insight.disclaimer}</p>
 					{asOf && <span className="num whitespace-nowrap tabular-nums">Data as of {asOf}</span>}

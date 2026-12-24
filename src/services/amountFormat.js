@@ -8,9 +8,8 @@
  * converted figure is the entire answer the product exists to give, so it has to
  * be legible at a glance at any size.
  *
- * The input is kept as raw digits and formatted on the way out. Storing the
- * formatted string instead would put grouping commas back into the value on the
- * next keystroke, which is the usual way this goes wrong.
+ * What someone types is read by services/readAmount.js, which turns it into plain
+ * digits first. Nothing here is given raw input.
  */
 
 /**
@@ -58,42 +57,6 @@ export function groupDigits(raw) {
  * looks right.
  */
 export const MAX_AMOUNT = 1e15;
-
-/**
- * Reduce typed input to something `groupDigits` can format safely, within the
- * amount the converter can actually represent.
- *
- * Keeps at most one decimal point and drops the second if one is typed after the
- * first. The trailing point is deliberately preserved so a decimal can be typed
- * in the first place — stripping it would make "12." impossible to reach.
- *
- * Over-long input is truncated from the right rather than rejected outright, so
- * the field keeps responding while someone is still typing. Typing left to
- * right therefore stops accepting digits at the ceiling instead of silently
- * discarding what came before.
- *
- * @param {string} typed raw value from the input
- * @returns {string} digits, with at most one trailing decimal point
- */
-export function sanitizeAmountInput(typed) {
-	if (typed === null || typed === undefined) return "";
-
-	const cleaned = String(typed)
-		.replace(/[^\d.]/g, "")
-		.replace(/(\..*)\./g, "$1");
-
-	const dot = cleaned.indexOf(".");
-	const integerPart = (dot === -1 ? cleaned : cleaned.slice(0, dot)).replace(/\D/g, "");
-	const decimals = dot === -1 ? "" : cleaned.slice(dot + 1);
-
-	if (Number(integerPart || "0") <= MAX_AMOUNT) {
-		return integerPart + (dot === -1 ? "" : `.${decimals}`);
-	}
-
-	// Keep the most significant digits; the result is always <= MAX_AMOUNT.
-	const capped = String(MAX_AMOUNT).slice(0, -1);
-	return capped + (dot === -1 ? "" : `.${decimals}`);
-}
 
 /**
  * The converted figure: fixed to two decimals and grouped.

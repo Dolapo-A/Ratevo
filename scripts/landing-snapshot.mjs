@@ -52,7 +52,11 @@ function trimInsight(r) {
 		provenance: r.provenance ?? null,
 		measured: r.measured
 			? {
-					coverage: { selectedPeriodMissingDays: r.measured.coverage?.selectedPeriodMissingDays ?? null },
+					coverage: {
+						selectedPeriodMissingDays: r.measured.coverage?.selectedPeriodMissingDays ?? null,
+						selectedPeriodRecordedDays: r.measured.coverage?.selectedPeriodRecordedDays ?? null,
+						selectedPeriodExpectedDays: r.measured.coverage?.selectedPeriodExpectedDays ?? null,
+					},
 					selectedPeriod: { days: r.measured.selectedPeriod?.days ?? null },
 				}
 			: null,

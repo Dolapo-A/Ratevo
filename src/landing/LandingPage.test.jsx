@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { pickOption } from "../test/pick";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import LandingPage from "./LandingPage";
-import { FAQ, PLANNED, COMMON_CURRENCIES } from "./content";
+import { PLANNED } from "../config/planned";
+import { FAQ, COMMON_CURRENCIES } from "./content";
 import fixture from "./__fixtures__/snapshot.fixture.json";
 
 const renderPage = () => render(<LandingPage snapshot={fixture} />);
@@ -123,7 +124,7 @@ describe("LandingPage", () => {
 		const { container } = renderPage();
 		expect(container.querySelector("#pair-rate")).toHaveTextContent("1,365.57");
 		expect(container.querySelector("#pair-rate").tagName).toBe("H3");
-		expect(container.querySelector("[data-insight-summary]").textContent).toContain("USD/NGN rose 1.3%");
+		expect(container.querySelector("[data-insight-summary]").textContent).toContain("USD rose 1.3% against NGN");
 		expect(container.querySelector("#full-picture")).toBeInTheDocument();
 		expect(container.querySelectorAll('a[href^="/app/#/pair/"]').length).toBeGreaterThanOrEqual(3);
 	});

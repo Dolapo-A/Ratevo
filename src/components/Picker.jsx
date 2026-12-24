@@ -52,7 +52,7 @@ export default function Picker({
 	renderValue,
 	className = "",
 	buttonClassName,
-	labelClassName = "text-[11px] font-semibold text-slate-500",
+	labelClassName = "text-[12px] font-semibold text-slate-600",
 	minWidth = 260,
 	name,
 	disabled = false,

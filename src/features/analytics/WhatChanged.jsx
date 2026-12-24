@@ -86,8 +86,8 @@ function WindowBars({ now, prior, days, nowMove, priorMove }) {
 			<div key={isNow ? "now" : "prior"} data-window={isNow ? "now" : "prior"}>
 				<div className="grid grid-cols-[96px_1fr_58px] items-center gap-3">
 					<span
-						className={`text-[11.5px] leading-tight ${
-							isNow ? "font-bold text-slate-700" : "text-slate-400"
+						className={`text-[12px] leading-tight ${
+							isNow ? "font-bold text-slate-700" : "text-slate-600"
 						}`}
 					>
 						{isNow ? windowPhrase(days).replace(/^./, (c) => c.toUpperCase()) : `The ${spanPhrase(days)} before`}
@@ -106,7 +106,7 @@ function WindowBars({ now, prior, days, nowMove, priorMove }) {
 						/>
 					</span>
 					<span
-						className={`num text-right text-[11.5px] font-bold tabular-nums ${
+						className={`num text-right text-[12px] font-bold tabular-nums ${
 							direction > 0 ? "text-direction-up" : direction < 0 ? "text-direction-down" : "text-slate-600"
 						}`}
 					>
@@ -116,7 +116,7 @@ function WindowBars({ now, prior, days, nowMove, priorMove }) {
 				{levelText && (
 					<p
 						data-levels={isNow ? "now" : "prior"}
-						className="num mt-0.5 pl-[108px] text-right text-[11px] leading-tight tabular-nums text-slate-400"
+						className="num mt-0.5 pl-[108px] text-right text-[12px] leading-tight tabular-nums text-slate-600"
 					>
 						{levelText}
 					</p>
@@ -146,7 +146,7 @@ export default function WhatChanged({ analytics }) {
 				<FieldLabel className="mb-2">{comparisonTitle(days)}</FieldLabel>
 				<div className="rounded-xl border border-possible-line bg-possible-soft px-3 py-2.5">
 					<p className="text-[12px] font-bold text-possible">Not enough history to compare yet</p>
-					<p className="mt-0.5 text-[11.5px] leading-relaxed text-possible/90">
+					<p className="mt-0.5 text-[12px] leading-relaxed text-possible">
 						To compare the {windowPhrase(days)} with the {spanPhrase(days)} before, we need more days
 						of rates. You’ll see it here once we have them.
 					</p>
@@ -182,7 +182,7 @@ export default function WhatChanged({ analytics }) {
 					}`}
 					data-verdict={verdict.key}
 				>
-					{base ? `${base} ${verdict.headline.charAt(0).toLowerCase()}${verdict.headline.slice(1)}` : verdict.headline}
+					{verdict.headline}
 				</p>
 			)}
 

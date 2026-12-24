@@ -32,13 +32,6 @@ export const COMMON_CURRENCIES = [
 	["MXN", "Mexican peso"],
 ];
 
-export const PLANNED = [
-	{ title: "Rate alerts", body: "Tell me when a rate reaches the number I'm waiting for." },
-	{ title: "Unusual-day alerts", body: "Tell me when one of my pairs moves far more in a day than it normally does." },
-	{ title: "Morning brief", body: "One short note when my currencies have moved since yesterday." },
-	{ title: "What a past conversion is worth now", body: "See what money I changed in the past would get me today." },
-];
-
 export const FAQ = [
 	{
 		q: "Are the rates live?",
@@ -58,7 +51,7 @@ export const FAQ = [
 	},
 	{
 		q: "How is the Ratevo Trend Score worked out?",
-		a: "It's a number from 0 to 100 that describes how a pair has moved over a period. Four things go into it, each with a fixed weight: how far the rate moved (30%), its change of pace (25%), its direction (25%) and how steady it's been (20%). A score of 50 means no clear direction, 100 means rising strongly and steadily, and 0 means falling strongly and steadily. It describes the past and doesn't predict the future.",
+		a: "It's a number from 0 to 100 that describes how a pair has moved over a period. Four things go into it, each with a fixed weight: how far the rate moved (30%), its change of pace (25%), its direction (25%) and how steady it's been (20%). A score of 50 means flat, 100 means rising strongly and steadily, and 0 means falling strongly and steadily. It describes the past and doesn't predict the future.",
 	},
 	{
 		q: "What does the AI do?",

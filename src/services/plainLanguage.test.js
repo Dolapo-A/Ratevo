@@ -5,12 +5,13 @@ import {
 	moveDirection,
 	moveSentence,
 	pctMagnitude,
+	otherDaysSentence,
 	risingDaysSentence,
+	risingDaysShort,
 	paceVerdict,
 	rangePositionPhrase,
 	scoreBandName,
 	summarySentence,
-	trendHeadline,
 	typicalDayMove,
 	unusualDaySentence,
 	volatilityName,
@@ -18,11 +19,12 @@ import {
 } from "./plainLanguage";
 
 describe("plain-language wording", () => {
-	test("every direction names the currency that moved", () => {
-		expect(trendHeadline("upward", "USD", "NGN")).toBe("USD rising against NGN");
-		expect(trendHeadline("strong_downward", "EUR", "GBP")).toBe("EUR falling sharply against GBP");
-		expect(trendHeadline("neutral", "USD", "NGN")).toBe("No clear direction");
-		expect(trendHeadline(null, "USD", "NGN")).toBeNull();
+	test("direction is a count of days, not a second verdict", () => {
+		const days = { recorded: 28, up: 11, down: 16, flat: 1 };
+		expect(risingDaysShort(days)).toBe("Rose on 11 of 28 days");
+		expect(otherDaysSentence(days)).toBe("It fell on 16 and stayed level on 1.");
+		expect(otherDaysSentence({ recorded: 2, up: 2, down: 0, flat: 0 })).toBeNull();
+		expect(risingDaysShort(null)).toBeNull();
 	});
 
 	test("range position uses the engine's cut points, in words", () => {
@@ -32,6 +34,10 @@ describe("plain-language wording", () => {
 		expect(rangePositionPhrase(0.2, 7)).toBe("Lower than most of the last 7 days");
 		expect(rangePositionPhrase(0.05, 180)).toBe("Near its 6-month low");
 		expect(rangePositionPhrase(null, 30)).toBeNull();
+		// Only a rate that is the high or low is "at" it.
+		expect(rangePositionPhrase(1, 30)).toBe("At its 30-day high");
+		expect(rangePositionPhrase(0, 30)).toBe("At its 30-day low");
+		expect(rangePositionPhrase(0.5, 30, { flat: true })).toBe("The same all through the last 30 days");
 	});
 
 	test("volatility becomes a typical day's move in money", () => {
@@ -66,17 +72,15 @@ describe("plain-language wording", () => {
 		expect(moveDirection({ to: 1.0678, abs: -0.0243 }, -2.23)).toBe(-1);
 	});
 
-	test("the summary combines position, direction and swings", () => {
+	test("the summary combines position, rising days and daily movement, with no verdict of its own", () => {
 		expect(
 			summarySentence(
-				{ range: { days: 7, position: 0.9 }, trend: "strong_downward", volatility: "high" },
-				"GBP",
-				"JPY"
+				{ range: { days: 7, position: 0.9 }, dayCounts: { up: 2, recorded: 7 }, volatility: "high" }
 			)
 		).toBe(
-			"Today's rate is close to the highest it's been in the last 7 days. GBP has been losing ground fast to JPY, with large day-to-day swings."
+			"Today's rate is close to the highest it's been in the last 7 days. It rose on 2 of the 7 days we could compare, with large daily moves."
 		);
-		expect(summarySentence({ range: null, trend: null, volatility: null }, "A", "B")).toBeNull();
+		expect(summarySentence({ range: null, trend: null, volatility: null })).toBeNull();
 	});
 
 	test("a tiny difference between windows is not announced as a change of pace", () => {
@@ -111,7 +115,7 @@ describe("plain-language wording", () => {
 		expect(windowPhrase(1)).toBe("since yesterday");
 		expect(chipLabel("24H")).toBe("1D");
 		expect(chipLabel("30D")).toBe("30D");
-		expect(scoreBandName("balanced")).toBe("Steady");
+		expect(scoreBandName("balanced")).toBe("Flat");
 		expect(scoreBandName("weak")).toBe("Falling");
 	});
 });
@@ -119,7 +123,7 @@ describe("plain-language wording", () => {
 describe("derived figures read off the engine (backlog item 2)", () => {
 	test("rising days are counted, not estimated from a share", () => {
 		expect(risingDaysSentence({ recorded: 25, up: 14, down: 11, flat: 0 })).toBe(
-			"It went up on 14 of the 25 days we could compare."
+			"It rose on 14 of the 25 days we could compare."
 		);
 		expect(risingDaysSentence(null)).toBeNull();
 	});

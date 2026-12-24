@@ -1,4 +1,5 @@
-import { FAQ, PLANNED } from "./content";
+import { PLANNED } from "../config/planned";
+import { FAQ } from "./content";
 import { SITE, SITE_URL, abs } from "./site";
 
 /**

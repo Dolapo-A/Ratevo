@@ -53,6 +53,9 @@ export default {
 				ai: {
 					DEFAULT: "#4a9eff",
 					deep: "#2b7fd4",
+					// Words on `soft` or white. DEFAULT and `deep` are too pale to read
+					// at text size (2.4 and 4.1 to 1), so they are for icons and lines.
+					ink: "#1d4ed8",
 					soft: "#e4f1ff",
 					line: "#b3d7fb",
 				},

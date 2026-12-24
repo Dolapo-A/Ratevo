@@ -8,8 +8,9 @@ import {
 	pairsToImport,
 	removeAccountPair,
 } from "../services/accountPairs";
-import { setPendingAction, takePendingPair } from "../services/pendingAction";
-import { pairHref, hrefFor, ROUTES } from "./useHashRoute";
+import { readPendingAction, setPendingAction, takePendingPair } from "../services/pendingAction";
+import { EVENTS, track } from "../services/track";
+import { pairHref, hrefFor, parseHash, ROUTES } from "./useHashRoute";
 import { useAuth } from "../auth/useAuth";
 import { supabase } from "../services/supabaseClient";
 
@@ -27,6 +28,10 @@ import { supabase } from "../services/supabaseClient";
  * On the first sign-in on a browser, pairs that were saved on it before
  * accounts existed are copied into the account and the local copy is cleared.
  * `localCount` tells a guest how many such pairs are waiting.
+ *
+ * `notice` is what happened to the pair a guest pressed Save on, once they are
+ * signed in: `{ kind: "saved" | "already" | "failed" | "full", pair }`. A pair that
+ * couldn't be saved stays waiting, so `retrySave` (or a refresh) can finish it.
  */
 export function useSavedPairs({ client = supabase } = {}) {
 	const auth = useAuth();
@@ -37,6 +42,8 @@ export function useSavedPairs({ client = supabase } = {}) {
 	const [account, setAccount] = useState({ userId: null, pairs: [], loading: false });
 	const pairsRef = useRef(account.pairs);
 	pairsRef.current = account.pairs;
+	const [notice, setNotice] = useState(null);
+	const [attempt, setAttempt] = useState(0);
 
 	useEffect(() => {
 		if (mode !== "account" || !client) return undefined;
@@ -46,8 +53,12 @@ export function useSavedPairs({ client = supabase } = {}) {
 		(async () => {
 			const loaded = await fetchAccountPairs(client);
 			if (!active) return;
+			// The pair a guest pressed Save on before signing in. It stays stored until
+			// it is saved, so nothing is lost if this doesn't work.
+			const pending = readPendingAction()?.pair ?? null;
 			if (loaded.error) {
-				toast.error("Couldn't load your saved pairs. Refresh the page to try again.");
+				if (pending) setNotice({ kind: "failed", pair: pending });
+				else toast.error("Couldn't load your saved pairs. Refresh the page to try again.");
 				setAccount({ userId, pairs: [], loading: false });
 				return;
 			}
@@ -62,15 +73,21 @@ export function useSavedPairs({ client = supabase } = {}) {
 				clearPairs();
 			}
 
-			// The pair a guest pressed Save on before signing in.
-			const pending = takePendingPair();
-			if (pending && !hasPair(pairs, pending) && pairs.length < MAX_PAIRS) {
-				const saved = await addAccountPair(client, pending, pairs.length);
-				if (!active) return;
-				if (!saved.error) {
-					pairs = [...pairs, pending];
-					toast.success(`Saved ${pending.base} → ${pending.quote} to your account.`);
+			if (pending) {
+				let kind = "saved";
+				if (hasPair(loaded.pairs, pending)) kind = "already";
+				else if (!hasPair(pairs, pending)) {
+					if (pairs.length >= MAX_PAIRS) kind = "full";
+					else {
+						const saved = await addAccountPair(client, pending, pairs.length);
+						if (!active) return;
+						if (saved.error) kind = "failed";
+						else pairs = [...pairs, pending];
+					}
 				}
+				if (kind !== "failed") takePendingPair();
+				if (kind === "saved") track(EVENTS.pairSaved, { pair: `${pending.base}-${pending.quote}`, state: "after sign-in" });
+				setNotice({ kind, pair: pending });
 			}
 
 			setAccount({ userId, pairs, loading: false });
@@ -79,7 +96,19 @@ export function useSavedPairs({ client = supabase } = {}) {
 		return () => {
 			active = false;
 		};
-	}, [mode, userId, client]);
+	}, [mode, userId, client, attempt]);
+
+	const retrySave = useCallback(() => {
+		// Stored again, so the 30 minutes start from this press.
+		if (notice) setPendingAction({ pair: notice.pair });
+		setNotice(null);
+		setAttempt((n) => n + 1);
+	}, [notice]);
+
+	const dismissNotice = useCallback(() => {
+		takePendingPair();
+		setNotice(null);
+	}, []);
 
 	const accountAdd = useCallback(
 		async (pair) => {
@@ -91,6 +120,8 @@ export function useSavedPairs({ client = supabase } = {}) {
 			if (error) {
 				setAccount((a) => ({ ...a, pairs: removePair(a.pairs, pair) }));
 				toast.error(`Couldn't save ${pair.base} → ${pair.quote}. Check your connection and try again.`);
+			} else {
+				track(EVENTS.pairSaved, { pair: `${pair.base}-${pair.quote}`, state: "signed in" });
 			}
 		},
 		[client]
@@ -109,13 +140,16 @@ export function useSavedPairs({ client = supabase } = {}) {
 		[client]
 	);
 
-	// A guest's Save: remember the pair, then go and sign in.
-	const guestAdd = useCallback((pair) => {
-		setPendingAction({ pair, returnTo: pairHref(pair.base, pair.quote) });
+	// A guest's Save: remember the pair, the typed amount and the page (with its
+	// period, when the address has one), then go and sign in.
+	const guestAdd = useCallback((pair, { amount = null } = {}) => {
+		const here = parseHash(window.location.hash).pair;
+		const onPair = here && here.base === pair.base && here.quote === pair.quote;
+		setPendingAction({ pair, amount, returnTo: onPair ? window.location.hash : pairHref(pair.base, pair.quote) });
 		window.location.hash = hrefFor(ROUTES.account);
 	}, []);
 
-	if (mode === "device") return { mode, loading: false, localCount: 0, ...device };
+	if (mode === "device") return { mode, loading: false, localCount: 0, notice: null, retrySave, dismissNotice, ...device };
 
 	if (mode === "guest") {
 		return {
@@ -128,6 +162,9 @@ export function useSavedPairs({ client = supabase } = {}) {
 			add: guestAdd,
 			remove: () => {},
 			has: () => false,
+			notice: null,
+			retrySave,
+			dismissNotice,
 		};
 	}
 
@@ -141,6 +178,9 @@ export function useSavedPairs({ client = supabase } = {}) {
 		add: accountAdd,
 		remove: accountRemove,
 		has: (pair) => hasPair(account.pairs, pair),
+		notice,
+		retrySave,
+		dismissNotice,
 	};
 }
 

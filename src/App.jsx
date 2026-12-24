@@ -19,6 +19,7 @@ import YourCurrencies from "./features/today/YourCurrencies";
 import { OlderRatesNotice, RatesFailed, SectionFailed, UnknownPair } from "./features/today/PairMessage";
 import AlertsPage from "./features/alerts/AlertsPage";
 import AccountPage from "./features/account/AccountPage";
+import SaveNotice from "./features/account/SaveNotice";
 import ComparePage from "./features/compare/ComparePage";
 import { ROUTES, pairHref, replacePairInUrl, useHashLocation } from "./hooks/useHashRoute";
 import { useSavedPairs } from "./hooks/useSavedPairs";
@@ -28,8 +29,10 @@ import { DEFAULT_PERIOD, getPeriod } from "./config/periods";
 import { useInsight } from "./hooks/useInsight";
 import { pickTargetCurrency, selectCurrency } from "./services/currencyPair";
 import { pastAmounts } from "./services/pastAmounts";
+import { readAmount } from "./services/readAmount";
 import { weakSide } from "./services/highInflation";
 import { anomaliesInView, notReadyYet } from "./services/plainLanguage";
+import { clearPendingAction, readPendingAction } from "./services/pendingAction";
 import { EVENTS, track } from "./services/track";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { IntelligenceCardSkeleton, NoteSkeleton } from "./components/Skeleton";
@@ -40,7 +43,9 @@ function App() {
 
 	// Starts at 100 so the converter shows a real figure on arrival rather than an
 	// empty dash.
-	const [amount, setAmount] = useState("100");
+	// Back from Google the page has reloaded, so the amount typed before signing in
+	// is read from where it was kept.
+	const [amount, setAmount] = useState(() => readPendingAction()?.amount ?? "100");
 	// Which pair opens: the one in the link (#/pair/GBP-NGN), else the first the
 	// visitor saved, else USD to their local currency (worked out below).
 	const { route, pair: urlPair, period: urlPeriod, pairs: urlPairs, seq: urlSeq, view: urlView, unknown: urlUnknown } = useHashLocation();
@@ -56,7 +61,8 @@ function App() {
 		{ route: ROUTES.home, label: "Today" },
 		...(FEATURES.STRENGTH ? [{ route: ROUTES.rankings, label: "Rankings" }] : []),
 		{ route: ROUTES.compare, label: "Compare" },
-		{ route: ROUTES.alerts, label: "Alerts" },
+		// Alerts comes back here when the first alert type works. Until then the page
+		// is at #/alerts, linked from the homepage.
 	];
 	const onRankings = FEATURES.STRENGTH && route === ROUTES.rankings;
 	const onCompare = route === ROUTES.compare;
@@ -88,8 +94,13 @@ function App() {
 		if (urlPeriod) setPeriod(getPeriod(urlPeriod).historyDays);
 	}, [urlPair?.base, urlPair?.quote, urlPeriod, urlSeq]); // eslint-disable-line react-hooks/exhaustive-deps
 
-	// The address bar follows the pair on screen, so it can always be shared.
+	// The address bar follows the pair on screen, so it can always be shared. Not
+	// from another page: coming back from signing in, the address already names the
+	// pair to open, and the default pair would overwrite it before it was read.
+	const routeRef = useRef(route);
+	routeRef.current = route;
 	useEffect(() => {
+		if (routeRef.current !== ROUTES.home) return;
 		if (unknown || !fromCurrency || !toCurrency || fromCurrency === toCurrency) return;
 		// The period rides along only when it isn't the default, so everyday
 		// links stay short (#/pair/USD-NGN) and a 90D view can still be shared.
@@ -152,12 +163,21 @@ function App() {
 	// On a first visit the pair also becomes the first of "Your currencies", so
 	// the list isn't empty the first time someone sees it. Only once it has loaded:
 	// a pair that can't be shown isn't worth keeping.
-	const { isFirstVisit, add: savePair } = savedPairs;
+	const { isFirstVisit, add: savePair, mode: pairsMode, loading: pairsLoading } = savedPairs;
 	const hasRates = state === PAGE.ready || state === PAGE.older;
 	useEffect(() => {
 		if (!isFirstVisit || !hasRates || fromCurrency === toCurrency) return;
 		savePair({ base: fromCurrency, quote: toCurrency });
 	}, [isFirstVisit, hasRates, fromCurrency, toCurrency, savePair]);
+
+	// Leaving the sign-in page without signing in means the visitor changed their
+	// mind, so nothing they were asked to sign in for is kept.
+	const isGuest = pairsMode === "guest" && !pairsLoading;
+	const wasOnAccount = useRef(onAccount);
+	useEffect(() => {
+		if (wasOnAccount.current && !onAccount && isGuest) clearPendingAction();
+		wasOnAccount.current = onAccount;
+	}, [onAccount, isGuest]);
 
 	const pairName = `${fromCurrency}-${toCurrency}`;
 	useEffect(() => {
@@ -177,11 +197,12 @@ function App() {
 		FEATURES.INSIGHT_PANEL && !unknown
 	);
 
-	// The input is held as raw digits and grouped for display, so grouping commas
-	// never re-enter the value on the next keystroke.
-	const amountNumber = Number(amount) || 0;
+	// `amount` is what was typed. Every figure comes from what it was read as, and
+	// an amount that can't be read has no result at all.
+	const amountRead = readAmount(amount).value;
+	const amountNumber = amountRead ?? 0;
 
-	const convertedAmount = !amount
+	const convertedAmount = amountRead === null
 		? null
 		: amountNumber <= 0 || fromCurrency === toCurrency
 			? amountNumber
@@ -200,7 +221,8 @@ function App() {
 	};
 
 	useEffect(() => {
-		if (hasSetInitialCurrency || savedPairs.loading) return;
+		// A pair in the address wins over any default.
+		if (hasSetInitialCurrency || savedPairs.loading || urlPair) return;
 
 		// A signed-in visitor's pairs arrive after the page has started, so the
 		// first of them is applied here rather than in startPair above.
@@ -241,6 +263,7 @@ function App() {
 		fromCurrency,
 		savedPairs.loading,
 		savedPairs.pairs,
+		urlPair,
 	]);
 
 	// What the same amount got at the start of each longer window. Only when both
@@ -300,7 +323,10 @@ function App() {
 					current={currentPair}
 					isCurrentSaved={savedPairs.has(currentPair)}
 					save={hasRates ? "on" : state === PAGE.loading ? "disabled" : "hidden"}
-					onSave={savedPairs.add}
+					onSave={(wanted) => {
+						track(EVENTS.saveTapped, { pair: `${wanted.base}-${wanted.quote}`, state: pairsMode });
+						savePair(wanted, { amount });
+					}}
 					onRemove={savedPairs.remove}
 				/>
 			</aside>
@@ -326,6 +352,7 @@ function App() {
 				<Converter
 					amount={amount}
 					onAmountChange={handleAmountChange}
+					onAmountProblem={(problem) => track(EVENTS.amountMessage, { pair: pairName, state: problem })}
 					fromCurrency={fromCurrency}
 					toCurrency={toCurrency}
 					currencies={currencies}
@@ -391,6 +418,8 @@ function App() {
 					},
 				}}
 			/>
+
+			<SaveNotice notice={savedPairs.notice} onRetry={savedPairs.retrySave} onDismiss={savedPairs.dismissNotice} />
 
 			<div className="flex flex-col min-h-screen bg-slate-50 px-4 pb-28 md:pb-0 lg:px-6">
 				<Analytics />
@@ -525,19 +554,19 @@ function App() {
 						</a>
 					</div> */}
 
-					<p className="text-xs text-gray-500 mt-3">
+					<p className="text-xs text-slate-600 mt-3">
 						Rates from{" "}
 						<a
 							href="https://www.exchangerate-api.com"
 							target="_blank"
 							rel="noopener noreferrer"
-							className="underline hover:text-gray-700"
+							className="underline hover:text-slate-900"
 						>
 							ExchangeRate-API
 						</a>
 						{pair.date ? `, updated ${formatDate(pair.date, { long: true })}` : ""}.
 					</p>
-					<p className="text-xs text-gray-500">
+					<p className="text-xs text-slate-600">
 						These are mid-market rates, the midpoint between buying and selling prices. They&apos;re for
 						information only and aren&apos;t financial advice.
 					</p>

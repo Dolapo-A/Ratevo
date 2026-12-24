@@ -6,8 +6,10 @@ import { pctSign } from "../services/percentFormat";
  * The chart's period filter — a segmented control, and the single control for
  * both the chart and the analytics panel.
  *
- * Each option carries the change for its own window beneath the label, so the
- * control also answers "what did this period do?" without a second lookup. The
+ * From `sm` up each option carries the change for its own window beneath the
+ * label, so the control also answers "what did this period do?". Six of those don't
+ * fit across a phone at a size anyone can read, so there it shows the names only:
+ * the selected period's change is already in the line above the chart. The
  * numbers come from the analytics response's `change` map, which the engine
  * populates for every window on every request — so all of them are shown
  * whatever period is selected, and nothing here recomputes a percentage.
@@ -44,18 +46,15 @@ function PeriodFilter({ value, onchange, change, base, quote, status = "loaded",
 				// On the selected segment the percentage sits on a solid blue field,
 				// where the usual direction colours have too little contrast to be
 				// worth reading. The selection itself already carries the meaning.
-				// On the selected segment the percentage sits on a solid blue field,
-				// where the usual direction colours have too little contrast to be
-				// worth reading. The selection itself already carries the meaning.
 				const pctTone = isActive
-					? "text-blue-100"
+					? "text-white"
 					: !hasPct
-						? "text-slate-400"
+						? "text-slate-600"
 						: sign > 0
 							? "text-direction-up"
 							: sign < 0
 								? "text-direction-down"
-								: "text-slate-500";
+								: "text-slate-600";
 
 				const span = spanPhrase(days);
 				const unavailable = hasPct || status !== "loaded" ? undefined : notReadyYet(days, available);
@@ -73,15 +72,15 @@ function PeriodFilter({ value, onchange, change, base, quote, status = "loaded",
 						aria-pressed={isActive}
 						onClick={() => onchange(option.historyDays)}
 						title={unavailable || described}
-						className={`pressable flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors sm:min-w-[3.75rem] sm:flex-none sm:px-2.5 sm:text-xs ${
+						className={`pressable focus-ring flex min-h-[44px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[13px] font-bold uppercase tracking-wide transition-colors sm:min-w-[4.25rem] sm:flex-none sm:px-2.5 sm:text-xs ${
 							isActive
-								? "bg-blue-500 text-white"
+								? "bg-blue-600 text-white"
 								: "text-slate-600 hover:bg-slate-200 active:bg-slate-300"
 						}`}
 					>
 						<span className="leading-tight">{label}</span>
 						<span
-							className={`num text-[9.5px] font-bold leading-tight tabular-nums sm:text-[10px] ${pctTone}`}
+							className={`num hidden text-[12px] font-bold leading-tight tabular-nums sm:block ${pctTone}`}
 						>
 							{hasPct
 								? `${sign > 0 ? "↑ " : sign < 0 ? "↓ " : ""}${Math.abs(pct).toFixed(2)}%`

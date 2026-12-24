@@ -89,7 +89,7 @@ describe("the rate card leads with the answer", () => {
 
 		expect(document.querySelector("[data-rate-line]")).toHaveTextContent("1 USD = 1,363.10 NGN");
 		expect(document.querySelector("[data-summary]")).toHaveTextContent(
-			"Today's rate is about average for the last 30 days. USD has been slowly gaining against NGN, with moderate day-to-day swings."
+			"Today's rate is about average for the last 30 days. It rose on 16 of the 30 days we could compare, with moderate daily moves."
 		);
 	});
 
@@ -132,14 +132,14 @@ describe("the three measures speak in days and money", () => {
 		expect(range.getByText("1,380.14")).toBeInTheDocument();
 	});
 
-	test("direction names which currency is gaining", () => {
+	test("direction counts the days that rose", () => {
 		render(<IntelligenceCard analytics={fullAnalytics()} />);
 		const dir = within(measure("Direction"));
 
-		expect(dir.getByText("USD rising against NGN")).toBeInTheDocument();
+		expect(dir.getByText("Rose on 16 of 30 days")).toBeInTheDocument();
 		expect(
 			dir.getByText(
-				"+1.3%: 1 USD now buys 16.88 more NGN than 30 days ago. It went up on 16 of the 30 days we could compare."
+				"+1.3%: 1 USD now buys 16.88 more NGN than 30 days ago."
 			)
 		).toBeInTheDocument();
 	});
@@ -155,13 +155,12 @@ describe("the three measures speak in days and money", () => {
 			/>
 		);
 		const dir = within(measure("Direction"));
-		expect(dir.getByText("USD falling sharply against NGN")).toBeInTheDocument();
 		expect(dir.getByText(/−4\.2%: 1 USD now buys 58\.80 fewer NGN than 30 days ago/)).toBeInTheDocument();
 	});
 
 	test("volatility is a typical day's move, in the quote currency", () => {
 		render(<IntelligenceCard analytics={fullAnalytics()} />);
-		const vol = within(measure("How much it moves"));
+		const vol = within(measure("Daily movement"));
 
 		expect(vol.getByText("Moderate swings")).toBeInTheDocument();
 		expect(
@@ -180,7 +179,7 @@ describe("the three measures speak in days and money", () => {
 	test("unmeasurable measures read as a dash with when they'll appear, never 0", () => {
 		render(<IntelligenceCard analytics={emptyAnalytics()} />);
 
-		for (const label of ["Last 90 days", "Direction", "How much it moves"]) {
+		for (const label of ["Last 90 days", "Direction", "Daily movement"]) {
 			const m = within(measure(label));
 			expect(m.getByText("—")).toBeInTheDocument();
 			expect(m.getByText("We have 12 days of rates for this pair. The 90-day view needs more.")).toBeInTheDocument();
@@ -193,8 +192,8 @@ describe("the score says what it means", () => {
 	test("score, band and definition sit together", () => {
 		render(<IntelligenceCard analytics={fullAnalytics()} />);
 
-		expect(screen.getByLabelText("Ratevo Trend Score 55 out of 100, Steady")).toBeInTheDocument();
-		expect(screen.getByText(/50 means no clear direction, 100 means rising strongly and steadily/)).toBeInTheDocument();
+		expect(screen.getByLabelText("Ratevo Trend Score 55 out of 100, Flat")).toBeInTheDocument();
+		expect(screen.getByText(/50 means flat, 100 means rising strongly and steadily/)).toBeInTheDocument();
 		expect(screen.getByText(/doesn't predict the future/)).toBeInTheDocument();
 	});
 

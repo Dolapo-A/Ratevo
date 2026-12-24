@@ -1,6 +1,7 @@
-import { BellIcon, ChartBarIcon, HomeIcon, PresentationChartLineIcon } from "@heroicons/react/24/outline";
+import { ChartBarIcon, HomeIcon, PresentationChartLineIcon } from "@heroicons/react/24/outline";
 import { ROUTES, hrefFor } from "../hooks/useHashRoute";
 import { useAuth } from "../auth/useAuth";
+import { clearPendingAction } from "../services/pendingAction";
 
 /**
  * The app's navigation: a top bar on wider screens and a tab bar along the
@@ -13,7 +14,6 @@ const ICONS = {
 	[ROUTES.home]: HomeIcon,
 	[ROUTES.rankings]: ChartBarIcon,
 	[ROUTES.compare]: PresentationChartLineIcon,
-	[ROUTES.alerts]: BellIcon,
 };
 
 function DataDate({ asOf }) {
@@ -29,7 +29,7 @@ function DataDate({ asOf }) {
 
 /**
  * Sign in, or the signed-in account. Shown in the top bar on every screen size
- * (the phone tab bar keeps to the four pages). Hidden while the saved session is
+ * (the phone tab bar keeps to the main pages). Hidden while the saved session is
  * still being read, so it never flashes "Sign in" at someone who is signed in,
  * and hidden entirely when accounts aren't configured.
  */
@@ -42,6 +42,8 @@ function AccountLink({ route }) {
 		return (
 			<a
 				href={hrefFor(ROUTES.account)}
+				// Signing in from here is just signing in: nothing is saved with it.
+				onClick={clearPendingAction}
 				aria-current={active ? "page" : undefined}
 				className="pressable focus-ring whitespace-nowrap rounded-full border border-slate-300 bg-white px-4 py-1.5 text-[14px] font-semibold text-slate-800 hover:bg-slate-100 max-[389px]:px-3"
 			>
@@ -118,8 +120,8 @@ export default function AppNav({ pages, route, asOf }) {
 							key={p.route}
 							href={hrefFor(p.route)}
 							aria-current={active ? "page" : undefined}
-							className={`pressable focus-ring flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[11.5px] font-semibold ${
-								active ? "text-measured" : "text-slate-500"
+							className={`pressable focus-ring flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[12px] font-semibold ${
+								active ? "text-measured" : "text-slate-600"
 							}`}
 						>
 							{Icon && <Icon aria-hidden="true" className={`h-6 w-6 transition-transform duration-200 ${active ? "scale-105" : ""}`} />}

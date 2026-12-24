@@ -14,7 +14,7 @@ const response = {
 	insight: {
 		summary:
 			"Over the last 30 days USD/NGN rose 1.67% to 1369.03 naira per dollar, meaning the US dollar strengthened against the Nigerian naira.",
-		trendExplanation: "Ratevo classifies the trend as Upward.",
+		trendExplanation: "Ratevo calls this Rising.",
 		performanceSummary: "The rise grows with each window: 0.21% over 1 day.",
 		keyObservations: ["The rate is 0.81% below its 30-day high, set on 2026-11-24.", "Second fact."],
 		historicalContext: "Ratevo holds 353 observations for this pair.",
@@ -22,7 +22,7 @@ const response = {
 		disclaimer: "AI-written description of Ratevo's measured data.",
 	},
 	insightUnavailable: null,
-	measured: { coverage: { selectedPeriodMissingDays: 0 } },
+	measured: { coverage: { selectedPeriodMissingDays: 0, selectedPeriodExpectedDays: 31 } },
 	provenance: { dataAsOf: "2026-12-05", generatedAt: "2026-12-05T13:54:12Z", cached: true },
 };
 
@@ -44,21 +44,27 @@ describe("PairInsight", () => {
 		]);
 	});
 
-	test("says how confident it is, and why", () => {
+	test("says how many days it is based on", () => {
 		render(<PairInsight response={response} />);
 		// Shown in the header on small screens and the side column on wide ones.
-		expect(screen.getAllByText(/High confidence · all 30 days recorded/).length).toBeGreaterThan(0);
+		expect(screen.getAllByText(/31 of 31 days recorded/).length).toBeGreaterThan(0);
 	});
 
-	test("counts missing days in the confidence reason", () => {
+	test("counts the days with no rate, without naming a confidence level", () => {
 		const gappy = {
 			...response,
 			insight: { ...response.insight, confidence: "medium" },
-			measured: { coverage: { selectedPeriodMissingDays: 5 } },
+			measured: { coverage: { selectedPeriodMissingDays: 5, selectedPeriodExpectedDays: 31 } },
 		};
 		render(<PairInsight response={gappy} />);
-		expect(screen.getAllByText(/Medium confidence · 25 of 30 days recorded/).length).toBeGreaterThan(0);
-		expect(screen.queryByText(/full 30 days/)).not.toBeInTheDocument();
+		expect(screen.getAllByText(/26 of 31 days recorded/).length).toBeGreaterThan(0);
+		expect(screen.queryByText(/confidence/i)).not.toBeInTheDocument();
+	});
+
+	test("a summary from the page's own templates isn't labelled as AI", () => {
+		render(<PairInsight response={{ ...response, provenance: { ...response.provenance, writtenBy: "template" } }} />);
+		expect(screen.queryByText("AI summary")).not.toBeInTheDocument();
+		expect(screen.getByRole("region", { name: "Summary of this currency pair" })).toBeInTheDocument();
 	});
 
 	test("keeps the disclaimer and the data date with the text", () => {

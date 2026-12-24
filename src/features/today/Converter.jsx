@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowsUpDownIcon, InformationCircleIcon } from "@heroicons/react/24/outline";
 import CurrencyFlag from "../../components/CurrencyFlag";
 import Picker, { currencyOptions } from "../../components/Picker";
 import { fmtRate } from "../../services/rateFormat";
 import { formatDate } from "../../services/dateFormat";
 import { isHighInflation } from "../../services/highInflation";
-import { groupDigits, sanitizeAmountInput, formatConverted, figureSizeClass } from "../../services/amountFormat";
+import { groupDigits, formatConverted, figureSizeClass } from "../../services/amountFormat";
+import { AMOUNT_MESSAGES, readAmount } from "../../services/readAmount";
 import { useSettled } from "../../hooks/useAfter";
 import { AmountSkeleton, CurrencyChipSkeleton, InlineValueSkeleton, LoadingRegion, SkeletonBlock } from "../../components/Skeleton";
 
@@ -20,6 +21,12 @@ import { AmountSkeleton, CurrencyChipSkeleton, InlineValueSkeleton, LoadingRegio
  *
  * The result changes on every key, but it is only read out once typing pauses:
  * the visible figure is silent and a hidden status line repeats it.
+ *
+ * The field holds exactly what was typed; services/readAmount.js works out what it
+ * means. Thousands commas are only put in once the reader leaves the field and are
+ * taken out when they come back, because a comma left behind by a deleted digit
+ * would change the reading (1,500 to 1,50). The line above the result repeats the
+ * amount as it was read, so a wrong guess can be seen.
  *
  * The "indicative" note sits right under the result rather than at the foot of
  * the card, because that is the moment a reader decides what the figure means.
@@ -63,6 +70,8 @@ function useResultAboveKeyboard(amountRef, resultRef) {
 export default function Converter({
 	amount,
 	onAmountChange,
+	// Told which message was shown, to count them. Never given the amount.
+	onAmountProblem,
 	fromCurrency,
 	toCurrency,
 	currencies,
@@ -91,10 +100,21 @@ export default function Converter({
 	const amountRef = useRef(null);
 	const resultRef = useRef(null);
 	useResultAboveKeyboard(amountRef, resultRef);
+	const [isEditing, setIsEditing] = useState(false);
+	const read = readAmount(amount);
+	const readText = groupDigits(read.text);
+	const shownAmount = isEditing || !readText ? amount : readText;
+	// A message waits until typing has paused.
+	const settledAmount = useSettled(amount, 500);
+	const problem = settledAmount === amount ? read.problem : null;
+	const message = problem ? AMOUNT_MESSAGES[problem] : null;
+	useEffect(() => {
+		if (problem) onAmountProblem?.(problem);
+	}, [problem]); // eslint-disable-line react-hooks/exhaustive-deps
 	const samePair = fromCurrency === toCurrency;
 	const units = reverseUnits(toCurrency, conversionRate);
 	const spoken = useSettled(
-		!isConverting && convertedFigure ? `${groupDigits(amount)} ${fromCurrency} is ${convertedFigure} ${toCurrency}` : "",
+		!isConverting && convertedFigure ? `${readText} ${fromCurrency} is ${convertedFigure} ${toCurrency}` : "",
 		500
 	);
 
@@ -115,7 +135,13 @@ export default function Converter({
 				<label htmlFor="convert-amount" className="mt-3 block text-[13px] font-semibold text-slate-600">
 					You convert
 				</label>
-				<div className="converter-field figure-fit mt-1.5 flex items-center justify-between gap-3 rounded-[14px] border border-slate-300 bg-white px-2.5 py-2 transition-colors focus-within:border-measured hover:border-slate-400">
+				<div
+					className={`converter-field figure-fit mt-1.5 flex items-center justify-between gap-3 rounded-[14px] border bg-white px-2.5 py-2 transition-colors ${
+						message
+							? "border-direction-down"
+							: "border-slate-300 focus-within:border-measured hover:border-slate-400"
+					}`}
+				>
 					<Picker
 						label="Currency you convert"
 						value={fromCurrency}
@@ -133,11 +159,26 @@ export default function Converter({
 						type="text"
 						inputMode="decimal"
 						autoComplete="off"
-						value={groupDigits(amount)}
-						onChange={(e) => onAmountChange(sanitizeAmountInput(e.target.value))}
-						className={`figure-fit__value num min-w-0 flex-1 bg-transparent text-right font-semibold tabular-nums text-slate-900 focus:outline-none ${figureSizeClass(groupDigits(amount))}`}
+						value={shownAmount}
+						onFocus={() => setIsEditing(true)}
+						onChange={(e) => onAmountChange(e.target.value)}
+						onBlur={() => {
+							setIsEditing(false);
+							// From here on the field holds the amount as it was read.
+							if (read.text && read.text !== amount) onAmountChange(read.text);
+						}}
+						aria-invalid={message ? "true" : undefined}
+						aria-describedby={message ? "convert-amount-message" : undefined}
+						className={`figure-fit__value num min-w-0 flex-1 bg-transparent text-right font-semibold tabular-nums text-slate-900 focus:outline-none ${figureSizeClass(shownAmount)}`}
 						placeholder="0.00"
 					/>
+				</div>
+				<div aria-live="polite">
+					{message && (
+						<p id="convert-amount-message" className="mt-1.5 text-[13px] font-medium leading-snug text-direction-down">
+							{message}
+						</p>
+					)}
 				</div>
 
 				<div className="relative z-[1] -my-2.5 flex justify-center">
@@ -153,9 +194,16 @@ export default function Converter({
 					</button>
 				</div>
 
-				<span className="block text-[13px] font-semibold text-slate-600" id="convert-result-label">
-					You get
-				</span>
+				<div className="flex items-baseline justify-between gap-3">
+					<span className="shrink-0 text-[13px] font-semibold text-slate-600" id="convert-result-label">
+						You get
+					</span>
+					{readText && (
+						<span className="num min-w-0 text-right text-[13px] tabular-nums text-slate-600 [overflow-wrap:anywhere]" data-amount-read>
+							{readText} {fromCurrency} =
+						</span>
+					)}
+				</div>
 				<div className="converter-field figure-fit mt-1.5 flex items-center justify-between gap-3 rounded-[14px] border border-measured-line bg-measured-soft/60 px-2.5 py-2">
 					{isPickingTarget ? (
 						<CurrencyChipSkeleton />
@@ -187,7 +235,7 @@ export default function Converter({
 								<span className={figureSizeClass(convertedFigure)} title={convertedFigure ?? undefined}>
 									{convertedFigure ?? "—"}
 								</span>
-								<span className="figure-fit__unit ml-1.5 text-sm font-semibold text-slate-500">{toCurrency}</span>
+								<span className="figure-fit__unit ml-1.5 text-sm font-semibold text-slate-600">{toCurrency}</span>
 							</>
 						)}
 					</output>

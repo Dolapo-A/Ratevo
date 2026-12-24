@@ -189,7 +189,7 @@ A cool, mostly neutral palette in which colour is reserved for meaning: each hue
 - **Ledger Wash** (measured-soft) and **Ledger Rule** (measured-line): the selected pair row, the score chip, the end of the range-track gradient, quiet text on the deep band.
 
 ### Secondary
-- **Explanation Blue** (ai, with ai-deep, ai-soft, ai-line): anything a language model wrote. The AI summary sits in an ai-soft block bordered in ai-line, introduced by an ai dot; the AI insight card's light wash and shimmer use the same family. Also the text-selection highlight.
+- **Explanation Blue** (ai, with ai-deep, ai-soft, ai-line): anything a language model wrote. The AI summary sits in an ai-soft block bordered in ai-line, introduced by an ai dot; words in this family use ai-ink (#1d4ed8), because ai and ai-deep are too pale to read at text size; the AI insight card's light wash and shimmer use the same family. Also the text-selection highlight.
 
 ### Tertiary
 - **Source Teal** (evidence family): reserved for statements attributed to an external, citable source. Defined and wired into the register pill; not yet used on shipped surfaces.
@@ -261,6 +261,8 @@ A hybrid of tonal layering and two soft shadows. The slate ground, white cards a
 ## Shapes
 
 Rounded, never sharp, and never blobby. Containers run 20px (cards), 16px (tiles, pair rows, the AI summary block, inner figure boxes) and 14px (inputs, method boxes, window tiles). Every control that a finger presses is a full pill: buttons, nav links, chips, tags, the score chip. Flags are tiny rectangles at 2 to 5px. Borders are 1px hairlines; dashed borders are reserved for absence and potential: a missing day, a "save this pair" button, the dashed divider between score parts.
+
+**The Readable Text Rule.** No text under 11px, and 12px for labels, dates and figures. Text on white or ground is slate-600 (#475569) or darker when it carries information; slate-400 is for arrows, dots and icons only. Anything tapped has a 44px area, even when the mark is 16px, and two areas never overlap.
 
 **The Honest Gap Rule.** Missing data is drawn, not filled: a dashed outline where a day has no rate, an em dash with its reason where a figure cannot be measured. Never a zero, never a blank.
 

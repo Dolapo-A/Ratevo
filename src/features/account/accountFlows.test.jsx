@@ -3,22 +3,27 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AuthProvider } from "../../auth/AuthProvider";
 import AccountPage from "./AccountPage";
+import SaveNotice from "./SaveNotice";
 import AlertsPage from "../alerts/AlertsPage";
+import { PLANNED } from "../../config/planned";
 import { useSavedPairs } from "../../hooks/useSavedPairs";
 import { STORAGE_KEY } from "../../services/savedPairs";
 import { pairsToImport } from "../../services/accountPairs";
 import { firstNameOf } from "../../auth/authMessages";
-import { readPendingAction, setPendingAction } from "../../services/pendingAction";
+import { PENDING_MINUTES, readPendingAction, setPendingAction } from "../../services/pendingAction";
 
 /**
  * A stand-in for Supabase: the auth calls Ratevo uses, and a `saved_pairs`
  * table that behaves like the real one for one signed-in person.
  */
-function fakeClient({ session = null, rows = [], sendError = null, registered = [] } = {}) {
+function fakeClient({ session = null, rows = [], sendError = null, registered = [], asked = false } = {}) {
 	let listener = null;
-	const table = { rows: [...rows] };
+	// `failing` makes every write to the table fail, as when the connection drops.
+	const table = { rows: [...rows], failing: false };
+	const launch = { asked, failing: false };
 	const client = {
 		table,
+		launch,
 		rpc: vi.fn(async (name, { check_email }) =>
 			name === "account_exists" ? { data: registered.includes(check_email), error: null } : { data: null, error: { code: "PGRST202" } }
 		),
@@ -42,7 +47,7 @@ function fakeClient({ session = null, rows = [], sendError = null, registered = 
 			}),
 			signOut: vi.fn(async () => ({ error: null })),
 		},
-		from: () => ({
+		from: (name) => (name === "alert_launch_requests" ? launchTable(launch) : {
 			select: () => {
 				const q = {
 					order: () => q,
@@ -51,6 +56,7 @@ function fakeClient({ session = null, rows = [], sendError = null, registered = 
 				return q;
 			},
 			upsert: async (input) => {
+				if (table.failing) return { error: { message: "offline" } };
 				for (const r of [].concat(input)) {
 					if (!table.rows.some((x) => x.base === r.base && x.quote === r.quote)) table.rows.push(r);
 				}
@@ -73,6 +79,24 @@ function fakeClient({ session = null, rows = [], sendError = null, registered = 
 		}),
 	};
 	return client;
+}
+
+/** The launch-email table, as one signed-in person sees it: their row or nothing. */
+function launchTable(launch) {
+	const answer = (data) => (launch.failing ? { data: null, error: { message: "offline" } } : { data, error: null });
+	return {
+		select: () => ({ limit: async () => answer(launch.asked ? [{ user_id: "u1" }] : []) }),
+		insert: async () => {
+			if (!launch.failing) launch.asked = true;
+			return answer(null);
+		},
+		delete: () => ({
+			eq: async () => {
+				if (!launch.failing) launch.asked = false;
+				return answer(null);
+			},
+		}),
+	};
 }
 
 const signedIn = { user: { id: "u1", email: "ada@example.com", user_metadata: { first_name: "Ada" } } };
@@ -195,12 +219,13 @@ function Pairs({ client }) {
 			<p data-testid="mode">{saved.mode}</p>
 			<p data-testid="pairs">{saved.loading ? "loading" : saved.pairs.map((p) => `${p.base}-${p.quote}`).join(",")}</p>
 			<p data-testid="local">{saved.localCount}</p>
-			<button type="button" onClick={() => saved.add({ base: "USD", quote: "NGN" })}>
+			<button type="button" onClick={() => saved.add({ base: "USD", quote: "NGN" }, { amount: "1,50" })}>
 				save
 			</button>
 			<button type="button" onClick={() => saved.remove({ base: "GBP", quote: "NGN" })}>
 				remove
 			</button>
+			<SaveNotice notice={saved.notice} onRetry={saved.retrySave} onDismiss={saved.dismissNotice} />
 		</div>
 	);
 }
@@ -221,7 +246,12 @@ describe("saving pairs", () => {
 
 		await user.click(screen.getByRole("button", { name: "save" }));
 		expect(window.location.hash).toBe("#/account");
-		expect(readPendingAction()).toEqual({ pair: { base: "USD", quote: "NGN" }, returnTo: "#/pair/USD-NGN" });
+		expect(readPendingAction()).toEqual({
+			pair: { base: "USD", quote: "NGN" },
+			amount: "1,50",
+			alerts: false,
+			returnTo: "#/pair/USD-NGN",
+		});
 	});
 
 	test("on sign-in, brings this browser's pairs into the account and saves the pending pair", async () => {
@@ -237,7 +267,7 @@ describe("saving pairs", () => {
 		expect(client.table.rows.map((r) => `${r.base}-${r.quote}`)).toEqual(["EUR-USD", "GBP-NGN", "USD-NGN"]);
 		expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
 		// The pair is used once; the page to go back to is still waiting.
-		expect(readPendingAction()).toEqual({ pair: null, returnTo: "#/pair/USD-NGN" });
+		expect(readPendingAction()).toMatchObject({ pair: null, returnTo: "#/pair/USD-NGN" });
 	});
 
 	test("signed in, saving and removing change the account", async () => {
@@ -286,35 +316,177 @@ describe("after signing in", () => {
 	});
 });
 
-describe("alerts", () => {
-	test("guests can read the page and are asked to create an account", async () => {
+describe("a pair on its way through sign-in", () => {
+	const usdNgn = { base: "USD", quote: "NGN" };
+	const signInPage = (view, client = fakeClient()) =>
+		render(
+			<AuthProvider client={client}>
+				<AccountPage view={view} />
+			</AuthProvider>
+		);
+
+	test("both pages name the pair, and Back forgets it", async () => {
 		const user = userEvent.setup();
+		setPendingAction({ pair: usdNgn, amount: "250", returnTo: "#/pair/USD-NGN/90" });
+		const { unmount } = signInPage("signin");
+		expect(await screen.findByRole("heading", { name: "Sign in to save USD → NGN" })).toBeInTheDocument();
+		unmount();
+		signInPage("create");
+		expect(await screen.findByRole("heading", { name: "Create an account to save USD → NGN" })).toBeInTheDocument();
+		const back = screen.getByRole("link", { name: "Back to USD → NGN" });
+		expect(back).toHaveAttribute("href", "#/pair/USD-NGN/90");
+		await user.click(back);
+		expect(readPendingAction()).toBeNull();
+	});
+
+	test("with nothing waiting, the page is the general one", async () => {
+		signInPage("signin");
+		expect(await screen.findByRole("heading", { name: "Sign in to Ratevo" })).toBeInTheDocument();
+		expect(screen.queryByRole("link", { name: /^Back to/ })).not.toBeInTheDocument();
+	});
+
+	test("is forgotten after 30 minutes", () => {
+		setPendingAction({ pair: usdNgn, returnTo: "#/pair/USD-NGN" });
+		const now = Date.now();
+		const clock = vi.spyOn(Date, "now").mockReturnValue(now + (PENDING_MINUTES - 1) * 60_000);
+		expect(readPendingAction().pair).toEqual(usdNgn);
+		clock.mockReturnValue(now + PENDING_MINUTES * 60_000 + 1);
+		expect(readPendingAction()).toBeNull();
+		clock.mockRestore();
+	});
+
+	test("keeps only currencies Ratevo has, and only Ratevo pages", () => {
+		setPendingAction({ pair: { base: "USD", quote: "XXQ" }, returnTo: "https://example.com/" });
+		expect(readPendingAction()).toBeNull();
+	});
+
+	const savedAfterSignIn = (client) => {
+		setPendingAction({ pair: usdNgn });
+		return render(
+			<AuthProvider client={client}>
+				<Pairs client={client} />
+			</AuthProvider>
+		);
+	};
+
+	test("says it was saved, in a status region, for five seconds", async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		try {
+			savedAfterSignIn(fakeClient({ session: signedIn }));
+			const status = screen.getByRole("status");
+			await waitFor(() => expect(status).toHaveTextContent("USD → NGN saved"));
+			expect(document.body).toHaveFocus();
+			act(() => vi.advanceTimersByTime(4000));
+			expect(status).toHaveTextContent("USD → NGN saved");
+			act(() => vi.advanceTimersByTime(1100));
+			expect(status).toHaveTextContent("");
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	test("a pair they already had stays one entry, and says so", async () => {
+		const client = fakeClient({ session: signedIn, rows: [{ ...usdNgn, position: 0 }] });
+		savedAfterSignIn(client);
+		expect(await screen.findByText("USD → NGN is already in your currencies")).toBeInTheDocument();
+		expect(client.table.rows).toHaveLength(1);
+	});
+
+	test("a failed save stays on screen, and Try again finishes it", async () => {
+		const user = userEvent.setup();
+		const client = fakeClient({ session: signedIn });
+		client.table.failing = true;
+		savedAfterSignIn(client);
+		expect(await screen.findByText("You’re signed in, but we couldn’t save USD → NGN.")).toBeInTheDocument();
+		expect(readPendingAction().pair).toEqual(usdNgn);
+		client.table.failing = false;
+		await user.click(screen.getByRole("button", { name: "Try again" }));
+		expect(await screen.findByText("USD → NGN saved")).toBeInTheDocument();
+		expect(client.table.rows).toHaveLength(1);
+		expect(readPendingAction()).toBeNull();
+	});
+
+	test("dismissing a failed save forgets the pair", async () => {
+		const user = userEvent.setup();
+		const client = fakeClient({ session: signedIn });
+		client.table.failing = true;
+		savedAfterSignIn(client);
+		await user.click(await screen.findByRole("button", { name: "Dismiss" }));
+		expect(screen.getByRole("status")).toHaveTextContent("");
+		expect(readPendingAction()).toBeNull();
+	});
+});
+
+describe("alerts", () => {
+	const page = (client) =>
+		render(
+			<AuthProvider client={client}>
+				<AlertsPage client={client} />
+			</AuthProvider>
+		);
+
+	test("a guest is asked about the launch email, not about an account", async () => {
+		const user = userEvent.setup();
+		page(fakeClient());
+		expect(screen.getByRole("heading", { name: "Alerts are coming" })).toBeInTheDocument();
+		const button = await screen.findByRole("link", { name: "Tell me when alerts launch" });
+		expect(button).toHaveAttribute("href", "#/account/create");
+		expect(screen.getByText(/You’ll need a free account/)).toBeInTheDocument();
+		await user.click(button);
+		expect(readPendingAction()).toMatchObject({ pair: null, alerts: true, returnTo: "#/alerts" });
+	});
+
+	test("the sign-up it leads to says what it is for", async () => {
+		setPendingAction({ alerts: true, returnTo: "#/alerts" });
 		render(
 			<AuthProvider client={fakeClient()}>
-				<AlertsPage />
+				<AccountPage view="create" />
 			</AuthProvider>
 		);
-		const create = await screen.findByRole("link", { name: "Create a free account" });
-		expect(create).toHaveAttribute("href", "#/account/create");
-		expect(screen.getByText(/Tell me when a rate reaches my number/)).toBeInTheDocument();
-		await user.click(create);
-		expect(readPendingAction()).toEqual({ pair: null, returnTo: "#/alerts" });
+		expect(await screen.findByRole("heading", { name: "Create an account to hear when alerts launch" })).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: "Back to Alerts" })).toHaveAttribute("href", "#/alerts");
 	});
 
-	test("signed in, it names the account alerts will use", async () => {
-		render(
-			<AuthProvider client={fakeClient({ session: signedIn })}>
-				<AlertsPage />
-			</AuthProvider>
-		);
-		expect(await screen.findByText("ada@example.com")).toBeInTheDocument();
-		expect(screen.queryByRole("link", { name: "Create a free account" })).not.toBeInTheDocument();
+	test("after signing up, the request is recorded once", async () => {
+		setPendingAction({ alerts: true, returnTo: "#/alerts" });
+		const client = fakeClient({ session: signedIn });
+		page(client);
+		expect(await screen.findByText("Done. We’ll email you once, when alerts launch.")).toBeInTheDocument();
+		expect(client.launch.asked).toBe(true);
+		expect(readPendingAction()?.alerts ?? false).toBe(false);
 	});
 
-	test("without accounts configured, nothing changes", () => {
-		render(<AlertsPage />);
-		expect(screen.queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument();
-		act(() => {});
+	test("having an account isn't asking: it takes one press, and can be undone", async () => {
+		const user = userEvent.setup();
+		const client = fakeClient({ session: signedIn });
+		page(client);
+		const button = await screen.findByRole("button", { name: "Tell me when alerts launch" });
+		await waitFor(() => expect(button).toBeEnabled());
+		expect(client.launch.asked).toBe(false);
+		await user.click(button);
+		expect(await screen.findByText(/^Done\./)).toBeInTheDocument();
+		expect(client.launch.asked).toBe(true);
+		await user.click(screen.getByRole("button", { name: "Don’t email me" }));
+		expect(await screen.findByRole("button", { name: "Tell me when alerts launch" })).toBeInTheDocument();
+		expect(client.launch.asked).toBe(false);
+	});
+
+	test("a request that can't be recorded never says Done", async () => {
+		const user = userEvent.setup();
+		const client = fakeClient({ session: signedIn });
+		client.launch.failing = true;
+		page(client);
+		const button = await screen.findByRole("button", { name: "Tell me when alerts launch" });
+		await waitFor(() => expect(button).toBeEnabled());
+		await user.click(button);
+		expect(await screen.findByRole("alert")).toHaveTextContent("We couldn’t save that");
+		expect(screen.queryByText(/^Done\./)).not.toBeInTheDocument();
+	});
+
+	test("shows the same planned list as the homepage", () => {
+		page(fakeClient());
+		for (const p of PLANNED) expect(screen.getByRole("heading", { name: p.title })).toBeInTheDocument();
+		expect(screen.getAllByText("Planned")).toHaveLength(PLANNED.length);
 	});
 });
 

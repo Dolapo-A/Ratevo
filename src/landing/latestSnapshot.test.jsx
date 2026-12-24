@@ -44,10 +44,13 @@ describe("the landing page follows the newest snapshot", () => {
 			throw new TypeError("offline");
 		};
 		const { container } = render(<LandingPage />);
-		const before = container.textContent;
+		// The summary is asked for on its own, so its place settles separately.
+		const figures = () => ["#pair-rate", "[data-code]"].map((q) => [...container.querySelectorAll(q)].map((n) => n.textContent));
+		const before = figures();
 		await waitFor(() => expect(fetch).toHaveBeenCalled());
 		await Promise.resolve();
-		expect(container.textContent).toBe(before);
+		expect(figures()).toEqual(before);
+		expect(before.flat().length).toBeGreaterThan(5);
 		expect(container.querySelector("#pair-rate")).toHaveTextContent(/1 USD = [\d,.]+ NGN/);
 	});
 
