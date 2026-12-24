@@ -215,7 +215,7 @@ export function fmtVol(volatilityPct) {
  * The pair page for a row, quoted currency-first (1 NGN in USD) so the chart
  * moves the same way as the ranking: a currency that gained shows a rising
  * line. The exception is a high-inflation currency, which goes second as it does
- * everywhere (1 USD = 1,384 NGN), so its fall shows there as the other rising.
+ * wherever the app picks the order (1 USD = 1,384 NGN), so its fall shows there as the other rising.
  * The period goes with it.
  */
 export function rowHref(code, base, days) {

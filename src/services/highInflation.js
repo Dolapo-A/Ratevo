@@ -42,8 +42,10 @@ export function weakSide(a, b) {
 }
 
 /**
- * The way round a pair is quoted: "1 USD = 1,384 NGN", never "1 NGN = 0.000722
- * USD", so the high-inflation currency goes second. Other pairs stay as given.
+ * The way round to quote a pair when the app picks the order (Rankings links,
+ * a new Compare pair): "1 USD = 1,384 NGN" rather than "1 NGN = 0.000722 USD",
+ * so the high-inflation currency goes second. Other pairs stay as given. A
+ * direction the visitor chose (the converter, a saved pair) is never changed.
  *
  * @returns {{ base: string, quote: string, flipped: boolean }}
  */

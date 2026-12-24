@@ -19,19 +19,17 @@ export const PAST_WINDOWS = [30, 90, 180, 365];
  * @param {number} args.amount
  * @param {number|null} args.rate       today's rate in the converter's direction
  * @param {string|null} args.rateDate   the day that rate is from (YYYY-MM-DD)
- * @param {object|null} args.moves      analytics.moves
- * @param {boolean} args.inverted       true when the analytics quote the pair the
- *                                      other way round from the converter
+ * @param {object|null} args.moves      analytics.moves, for the same direction
  * @returns {{ amount: number, rows: Array<{ days: number, date: string, then: number, diff: number }> }}
  */
-export function pastAmounts({ amount, rate, rateDate, moves, inverted = false }) {
+export function pastAmounts({ amount, rate, rateDate, moves }) {
 	if (!(amount > 0) || !(rate > 0) || !rateDate || !moves) return { amount, rows: [] };
 	let units = amount;
 	while (units * rate < 1 && units < 1e12) units *= 1000;
 	const rows = PAST_WINDOWS.flatMap((days) => {
 		const move = moves[days];
 		if (!move || !(move.from > 0) || move.toDate !== rateDate) return [];
-		const then = units * (inverted ? 1 / move.from : move.from);
+		const then = units * move.from;
 		return [{ days, date: move.fromDate, then, diff: units * rate - then }];
 	});
 	return { amount: units, rows };

@@ -28,7 +28,7 @@ import { useAnalytics } from "./hooks/useAnalytics";
 import { useInsight } from "./hooks/useInsight";
 import { pickTargetCurrency, selectCurrency } from "./services/currencyPair";
 import { pastAmounts } from "./services/pastAmounts";
-import { quoteOrder, weakSide } from "./services/highInflation";
+import { weakSide } from "./services/highInflation";
 import { anomaliesInView } from "./services/plainLanguage";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { IntelligenceCardSkeleton, NoteSkeleton } from "./components/Skeleton";
@@ -107,16 +107,10 @@ function App() {
 	const currentPair = { base: fromCurrency, quote: toCurrency };
 	const analyticsPeriod = getPeriod(period).analyticsDays;
 
-	// The way round the rate, chart and analysis are quoted. A pair with a
-	// high-inflation currency puts the other currency first (1 USD = 1,384 NGN)
-	// even when the converter goes from NGN to USD. The visitor can turn it
-	// round; `turnedPair` remembers which pair they did that for, so the choice
-	// doesn't carry over to the next one.
-	const [turnedPair, setTurnedPair] = useState(null);
-	const pairId = `${fromCurrency}-${toCurrency}`;
-	const defaultView = quoteOrder(fromCurrency, toCurrency);
-	const isTurned = turnedPair === pairId;
-	const view = isTurned ? { base: defaultView.quote, quote: defaultView.base } : defaultView;
+	// The rate, chart and analysis are quoted the way the converter runs, so
+	// swapping turns the whole page. A pair with a high-inflation currency also
+	// gets a button by the rate that does the same swap, since one way round
+	// reads much better than the other.
 	const canTurn = fromCurrency !== toCurrency && weakSide(fromCurrency, toCurrency) !== null;
 
 	// Below lg the pair view shows one section at a time (Overview, Analysis,
@@ -157,16 +151,16 @@ function App() {
 	// card both read from it, and the panel below receives it rather than asking
 	// again — so there is one source for the figures on screen.
 	const { analytics, isLoadingAnalytics } = useAnalytics(
-		view.base,
-		view.quote,
+		fromCurrency,
+		toCurrency,
 		analyticsPeriod
 	);
 
 	// The AI pair summary, for the same pair and window as the analytics above,
 	// so the words always describe the figures on screen. Behind its own flag.
 	const insight = useInsight(
-		view.base,
-		view.quote,
+		fromCurrency,
+		toCurrency,
 		analyticsPeriod,
 		FEATURES.INSIGHT_PANEL
 	);
@@ -175,7 +169,7 @@ function App() {
 		history,
 		queryError: historyError,
 		isLoading: isLoadingHistory,
-	} = useConversionHistory(view.base, view.quote, period);
+	} = useConversionHistory(fromCurrency, toCurrency, period);
 
 	const {
 		quote,
@@ -266,7 +260,6 @@ function App() {
 					rate: conversionRate,
 					rateDate: quoteDay,
 					moves: analytics?.moves,
-					inverted: view.base !== fromCurrency,
 				});
 
 	// What the converter is still waiting on. Kept separate from the analytics and
@@ -389,11 +382,11 @@ function App() {
 						<div className="today-hero min-w-0">
 							<PairHero
 								analytics={analytics}
-								base={view.base}
-								quote={view.quote}
+								base={fromCurrency}
+								quote={toCurrency}
 								isLoading={isLoadingAnalytics}
 								onOpenDetail={openDetail}
-								onTurn={canTurn ? () => setTurnedPair(isTurned ? null : pairId) : undefined}
+								onTurn={canTurn ? handleSwapCurrencies : undefined}
 							/>
 						</div>
 
@@ -421,8 +414,8 @@ function App() {
 									/* The selected pair, not `history.base` / `history.quote`: the
 									   history payload only echoes them once it resolves, and a window
 									   change drops `data` to undefined for a frame. */
-									base={view.base}
-									quote={view.quote}
+									base={fromCurrency}
+									quote={toCurrency}
 									isLoading={isLoadingHistory}
 									error={historyError}
 									period={period}
@@ -448,7 +441,7 @@ function App() {
 							<div className="today-full min-w-0">
 								<ErrorBoundary label="We couldn't show the full picture.">
 									{analytics ? (
-										<FullPicture analytics={analytics} base={view.base} quote={view.quote} />
+										<FullPicture analytics={analytics} base={fromCurrency} quote={toCurrency} />
 									) : isLoadingAnalytics ? (
 										<IntelligenceCardSkeleton />
 									) : null}

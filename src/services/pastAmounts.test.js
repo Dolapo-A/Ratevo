@@ -16,14 +16,9 @@ describe("what the same amount got before", () => {
 		]);
 	});
 
-	test("turns the rate over when the analysis quotes the pair the other way round", () => {
-		const { rows } = pastAmounts({ amount: 5000, rate: 1 / 1250, rateDate: "2026-12-21", moves, inverted: true });
-		expect(rows[0].then).toBeCloseTo(5);
-		expect(rows[0].diff).toBeCloseTo(-1);
-	});
-
 	test("scales up an amount worth less than 1, and says which amount it used", () => {
-		const out = pastAmounts({ amount: 100, rate: 1 / 1250, rateDate: "2026-12-21", moves, inverted: true });
+		const small = { 30: { ...moves[30], from: 1 / 1000 } };
+		const out = pastAmounts({ amount: 100, rate: 1 / 1250, rateDate: "2026-12-21", moves: small });
 		expect(out.amount).toBe(100000);
 		expect(out.rows[0].then).toBeCloseTo(100);
 		expect(out.rows[0].diff).toBeCloseTo(-20);
